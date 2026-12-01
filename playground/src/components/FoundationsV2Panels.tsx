@@ -110,11 +110,11 @@ export function MotifsSubView({
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: 14 }}>
         {filtered.map((mot) => (
-          <article key={mot.id} className="vault-card" style={{ display: "flex", flexDirection: "column" }}>
-            <div className="card-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <article key={mot.id} className="fui-card fnd-card" style={{ display: "flex", flexDirection: "column" }}>
+            <div className="fnd-card-head" style={{ padding: "12px 14px", margin: 0 }}>
               <div>
-                <div className="card-title">{mot.name}</div>
-                <div className="fui-mono-label" style={{ opacity: 0.72 }}>
+                <div className="fnd-card-title">{mot.name}</div>
+                <div className="fui-mono-label" style={{ opacity: 0.72, marginTop: 2 }}>
                   {mot.group} · SVG/CSS
                 </div>
               </div>
@@ -123,10 +123,10 @@ export function MotifsSubView({
 
             <div style={stageStyle}>{renderMotifWidget(mot.id, scale)}</div>
 
-            <div className="card-footer" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 10, justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "10px 14px", justifyContent: "space-between", alignItems: "center" }}>
+              <div className="fnd-chip-row" style={{ margin: 0 }}>
                 {mot.pairsWith.slice(0, 2).map((p) => (
-                  <button key={p} type="button" className="chip-link" onClick={() => onJumpToNode(p)}>
+                  <button key={p} type="button" className="rel-chip rel-chip-pair" onClick={() => onJumpToNode(p)}>
                     {p}
                   </button>
                 ))}
@@ -284,11 +284,11 @@ export function AudioSubView({
           const bars = meta?.waveformPreview ?? [0.4, 0.8, 0.5, 0.3, 0.2, 0.1];
           const isPulsing = pulsingId === aud.id;
           return (
-            <article key={aud.id} className="vault-card" style={{ display: "flex", flexDirection: "column" }}>
-              <div className="card-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <article key={aud.id} className="fui-card fnd-card" style={{ display: "flex", flexDirection: "column" }}>
+              <div className="fnd-card-head" style={{ padding: "12px 14px", margin: 0 }}>
                 <div>
-                  <div className="card-title">{aud.name}</div>
-                  <div className="fui-mono-label" style={{ opacity: 0.72 }}>
+                  <div className="fnd-card-title">{aud.name}</div>
+                  <div className="fui-mono-label" style={{ opacity: 0.72, marginTop: 2 }}>
                     {aud.group} · {meta?.durationMs ? `${meta.durationMs}ms` : "Engine"} · 0 assets
                   </div>
                 </div>
@@ -332,10 +332,10 @@ export function AudioSubView({
                 </span>
               </button>
 
-              <div className="card-footer" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 10, justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: "10px 14px", justifyContent: "space-between", alignItems: "center" }}>
+                <div className="fnd-chip-row" style={{ margin: 0 }}>
                   {aud.pairsWith.slice(0, 2).map((p) => (
-                    <button key={p} type="button" className="chip-link" onClick={() => onJumpToNode(p)}>
+                    <button key={p} type="button" className="rel-chip rel-chip-pair" onClick={() => onJumpToNode(p)}>
                       {p}
                     </button>
                   ))}

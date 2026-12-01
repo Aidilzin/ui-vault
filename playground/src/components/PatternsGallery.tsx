@@ -92,22 +92,33 @@ export function PatternsGallery({
   }, [activeDrawer]);
 
   return (
-    <section className="vault-section">
-      <div className="filter-bar">
+    <section aria-label="Functional UX Patterns Gallery">
+      <div className="section-bar">
+        <div>
+          <h1 className="section-title">Patterns</h1>
+          <p className="section-subtitle">
+            {patternNodes.length} keyboard-first, ARIA-compliant UX workflows and hard-state primitives parameterized by adaptive --pat-* tokens with zero external dependencies.
+          </p>
+        </div>
+        <span className="badge badge-cyan">{patternNodes.length} PATTERNS // 0 DEPS</span>
+      </div>
+
+      <div className="filter-row">
         <div className="filter-group">
+          <span className="filter-label">Group</span>
           <button
             type="button"
-            className="filter-pill"
+            className="pill-btn"
             data-active={groupFilter === "all"}
             onClick={() => setGroupFilter("all")}
           >
-            All Patterns ({patternNodes.length})
+            All ({patternNodes.length})
           </button>
           {groups.map((grp) => (
             <button
               key={grp}
               type="button"
-              className="filter-pill"
+              className="pill-btn"
               data-active={groupFilter === grp}
               onClick={() => setGroupFilter(grp)}
             >
@@ -117,19 +128,20 @@ export function PatternsGallery({
         </div>
 
         <div className="filter-group">
+          <span className="filter-label">Tier</span>
           <button
             type="button"
-            className="filter-pill"
+            className="pill-btn"
             data-active={tierFilter === "all"}
             onClick={() => setTierFilter("all")}
           >
-            All Tiers
+            all
           </button>
           {TIER_LIST.map((t) => (
             <button
               key={t}
               type="button"
-              className="filter-pill"
+              className="pill-btn"
               data-active={tierFilter === t}
               onClick={() => setTierFilter(t)}
             >
@@ -161,11 +173,11 @@ export function PatternsGallery({
           const addCmd = getShadcnAddCommand(pat.registryItem);
           const hint = PATTERN_KEYBOARD_HINTS[pat.id];
           return (
-            <article key={pat.id} className="vault-card" style={{ display: "flex", flexDirection: "column" }}>
-              <div className="card-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <article key={pat.id} className="fui-card fnd-card" style={{ display: "flex", flexDirection: "column" }}>
+              <div className="fnd-card-head" style={{ padding: "12px 14px", margin: 0 }}>
                 <div>
-                  <div className="card-title">{pat.name}</div>
-                  <div className="fui-mono-label" style={{ opacity: 0.72 }}>
+                  <div className="fnd-card-title">{pat.name}</div>
+                  <div className="fui-mono-label" style={{ opacity: 0.72, marginTop: 2 }}>
                     {pat.group} · 0 deps
                   </div>
                 </div>
@@ -193,7 +205,7 @@ export function PatternsGallery({
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
-                    padding: "7px 12px",
+                    padding: "7px 14px",
                     fontSize: 10.5,
                     fontFamily: "var(--font-mono)",
                     color: "var(--fui-ink-muted)",
@@ -205,20 +217,20 @@ export function PatternsGallery({
                 </div>
               )}
 
-              <div className="card-footer" style={{ display: "flex", flexWrap: "wrap", gap: 6, padding: 10, justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "10px 14px", justifyContent: "space-between", alignItems: "center" }}>
+                <div className="fnd-chip-row" style={{ margin: 0 }}>
                   {pat.pairsWith.slice(0, 3).map((target) => (
                     <button
                       key={target}
                       type="button"
-                      className="chip-link"
+                      className="rel-chip rel-chip-pair"
                       onClick={() => onJumpToNode(target)}
                     >
                       {target}
                     </button>
                   ))}
                 </div>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <div className="fnd-card-actions" style={{ margin: 0, display: "flex", gap: 6, flexWrap: "wrap" }}>
                   <button
                     type="button"
                     className="btn-fui"
@@ -266,14 +278,17 @@ export function PatternsGallery({
               </button>
             </div>
             <div className="drawer-tabs" style={{ display: "flex", gap: 6, padding: "10px 16px", borderBottom: "1px solid var(--fui-border)" }}>
-              <button type="button" className="filter-pill" data-active={drawerTab === "spec"} onClick={() => setDrawerTab("spec")}>
-                <FileText size={11} /> PATTERN.md
+              <button type="button" className="pill-btn" data-active={drawerTab === "spec"} onClick={() => setDrawerTab("spec")}>
+                <FileText size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                PATTERN.md
               </button>
-              <button type="button" className="filter-pill" data-active={drawerTab === "tsx"} onClick={() => setDrawerTab("tsx")}>
-                <Code2 size={11} /> {activeDrawer.id}.tsx
+              <button type="button" className="pill-btn" data-active={drawerTab === "tsx"} onClick={() => setDrawerTab("tsx")}>
+                <Code2 size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                {activeDrawer.id}.tsx
               </button>
-              <button type="button" className="filter-pill" data-active={drawerTab === "css"} onClick={() => setDrawerTab("css")}>
-                <Code2 size={11} /> {activeDrawer.id}.css
+              <button type="button" className="pill-btn" data-active={drawerTab === "css"} onClick={() => setDrawerTab("css")}>
+                <Code2 size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                {activeDrawer.id}.css
               </button>
               <button
                 type="button"
