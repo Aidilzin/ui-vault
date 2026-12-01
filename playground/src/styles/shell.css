@@ -2763,3 +2763,16 @@ a {
   min-width: 0;
   overflow: hidden;
 }
+
+/* Keep sticky layout chrome static inside miniature Foundations gallery preview cards */
+.fnd-layout-stage-frame .lay-masonry-filter,
+.fnd-layout-stage-frame .lay-scrolly-stage-sticky,
+.fnd-layout-stage-frame .lay-swiss-index-sticky,
+.fnd-layout-stage-frame .lay-ctl-rail,
+.fnd-layout-stage-frame .lay-docs-nav,
+.fnd-layout-stage-frame .lay-docs-toc,
+.fnd-layout-stage-frame .lay-split-hero-pinned,
+.fnd-layout-stage-frame .lay-eip-preview {
+  position: static;
+  top: auto;
+}

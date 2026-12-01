@@ -20,7 +20,7 @@
 
 .lay-masonry-filter {
   position: sticky;
-  top: 48px;
+  top: var(--lay-sticky-top, 0px);
   z-index: 10;
   border-bottom: var(--lay-border-width, 1px) solid var(--lay-border, currentColor);
   background: var(--lay-surface, transparent);
