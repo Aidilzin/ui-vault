@@ -71,13 +71,13 @@ Jump to: [Textures (23)](#textures) · [Typography (16)](#typography) · [Layout
 | **Floating OS Desktop** (`floating-os-desktop`) | `experimental` | Spatial / retro desktop canvas with menu bar, framed windows, and scoped bottom dock | `menuBar`, `primaryWindow`, `secondaryWindow`, `dock` | `layout-floating-os-desktop` |
 | **Command HUD Dashboard** (`command-hud-dashboard`) | `experimental` | Dense 4-quadrant FUI mission-control instrumentation grid | `ticker`, `quadrants`, `eventRail` | `layout-command-hud-dashboard` |
 | **Masonry Archive** (`masonry-archive`) | `production` | Curated catalog with sticky filter bar, multi-column waterfall grid, and detail rail | `header`, `filterBar`, `items`, `detailRail`, `footer` | `layout-masonry-archive` |
-| **Docs Three Column** (`docs-three-column`) | `production` |  |  | `layout-docs-three-column` |
-| **Split Hero Feed** (`split-hero-feed`) | `viral` |  |  | `layout-split-hero-feed` |
-| **Kanban Swimlanes** (`kanban-swimlanes`) | `production` |  |  | `layout-kanban-swimlanes` |
-| **Cinema Media Stage** (`cinema-media-stage`) | `viral` |  |  | `layout-cinema-media-stage` |
-| **Trading Terminal Grid** (`trading-terminal-grid`) | `experimental` |  |  | `layout-trading-terminal-grid` |
-| **Comparison Matrix Split** (`comparison-matrix-split`) | `production` |  |  | `layout-comparison-matrix-split` |
-| **Editorial Index Preview** (`editorial-index-preview`) | `experimental` |  |  | `layout-editorial-index-preview` |
+| **Docs Three Column** (`docs-three-column`) | `production` |  | `header`, `navTree`, `prose`, `toc` | `layout-docs-three-column` |
+| **Split Hero Feed** (`split-hero-feed`) | `viral` |  | `pinnedHero`, `feedItems` | `layout-split-hero-feed` |
+| **Kanban Swimlanes** (`kanban-swimlanes`) | `production` |  | `header`, `lanes` | `layout-kanban-swimlanes` |
+| **Cinema Media Stage** (`cinema-media-stage`) | `viral` |  | `topBar`, `stage`, `utilityDock`, `captionRail` | `layout-cinema-media-stage` |
+| **Trading Terminal Grid** (`trading-terminal-grid`) | `experimental` |  | `tickerTape`, `orderBook`, `primaryChart`, `executionTicket`, `positionsTable` | `layout-trading-terminal-grid` |
+| **Comparison Matrix Split** (`comparison-matrix-split`) | `production` |  | `tierCards`, `rows` | `layout-comparison-matrix-split` |
+| **Editorial Index Preview** (`editorial-index-preview`) | `experimental` |  | `header`, `items` | `layout-editorial-index-preview` |
 | **Changelog Timeline Shell** (`changelog-timeline-shell`) | `production` | sticky-version-rail-plus-release-cards | `header`, `rail`, `entries` | `layout-changelog-timeline-shell` |
 
 ## Telemetry

@@ -4195,6 +4195,12 @@
       "clashesWith": [
         "avant-poster",
         "console-2001"
+      ],
+      "slots": [
+        "header",
+        "navTree",
+        "prose",
+        "toc"
       ]
     },
     {
@@ -4221,6 +4227,10 @@
       "clashesWith": [
         "os-core",
         "retro-web-96"
+      ],
+      "slots": [
+        "pinnedHero",
+        "feedItems"
       ]
     },
     {
@@ -4246,6 +4256,10 @@
       "clashesWith": [
         "warm-manuscript",
         "avant-poster"
+      ],
+      "slots": [
+        "header",
+        "lanes"
       ]
     },
     {
@@ -4273,6 +4287,12 @@
       "clashesWith": [
         "retro-web-96",
         "neo-swiss"
+      ],
+      "slots": [
+        "topBar",
+        "stage",
+        "utilityDock",
+        "captionRail"
       ]
     },
     {
@@ -4304,6 +4324,13 @@
         "warm-manuscript",
         "pastel-playful",
         "tactile-soft"
+      ],
+      "slots": [
+        "tickerTape",
+        "orderBook",
+        "primaryChart",
+        "executionTicket",
+        "positionsTable"
       ]
     },
     {
@@ -4330,6 +4357,10 @@
       "clashesWith": [
         "ditherpunk",
         "phosphor-terminal"
+      ],
+      "slots": [
+        "tierCards",
+        "rows"
       ]
     },
     {
@@ -4356,6 +4387,10 @@
       "clashesWith": [
         "liquid-glass",
         "console-2001"
+      ],
+      "slots": [
+        "header",
+        "items"
       ]
     },
     {

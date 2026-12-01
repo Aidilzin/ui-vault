@@ -21,8 +21,10 @@ export function SignatureInkPad({
   const [exported, setExported] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  const getPoint = (e: React.PointerEvent<SVGSVGElement>): Point => {
-    const rect = e.currentTarget.getBoundingClientRect();
+  const getPoint = (e: React.PointerEvent<SVGSVGElement>): Point | null => {
+    const el = svgRef.current ?? e.currentTarget;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
     return {
       x: Math.round((e.clientX - rect.left) * 10) / 10,
       y: Math.round((e.clientY - rect.top) * 10) / 10,
@@ -31,13 +33,17 @@ export function SignatureInkPad({
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    const pt = getPoint(e);
+    if (!pt) return;
     setExported(false);
-    setActiveStroke([getPoint(e)]);
+    setActiveStroke([pt]);
   };
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!activeStroke) return;
-    setActiveStroke((prev) => (prev ? [...prev, getPoint(e)] : null));
+    const pt = getPoint(e);
+    if (!pt) return;
+    setActiveStroke((prev) => (prev ? [...prev, pt] : null));
   };
 
   const finishStroke = () => {

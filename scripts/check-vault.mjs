@@ -194,6 +194,9 @@ for (const lay of layoutNodes) {
   if (!layoutsInIndex.has(lay.id)) {
     errors.push(`Layout "${lay.id}" is missing from relations.layouts index`);
   }
+  if (!Array.isArray(lay.slots) || lay.slots.length === 0) {
+    errors.push(`Layout "${lay.id}" is missing non-empty slots array in relations.json`);
+  }
   const layMdPath = path.join(rootDir, lay.path);
   const layDir = path.dirname(layMdPath);
   const layTsxPath = path.join(layDir, `${lay.id}.tsx`);

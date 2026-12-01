@@ -921,7 +921,7 @@ export function FoundationsView({
                   </div>
 
                   <div className="fnd-chip-row">
-                    {lay.slots.map((slot) => (
+                    {(lay.slots ?? []).map((slot) => (
                       <span key={slot} className="badge" style={{ fontSize: 9 }}>
                         {slot}
                       </span>
