@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface MeasurementRulerProps {
   ticks?: number;
   unit?: string;

@@ -7,6 +7,7 @@ import { BorderBeam } from "@vault/animations/cursor-reactive/border-beam";
 import { KineticCardTrail } from "@vault/animations/cursor-reactive/kinetic-card-trail";
 import { RotaryTypeDial } from "@vault/animations/cursor-reactive/rotary-type-dial";
 import { TargetBracketCursor } from "@vault/animations/cursor-reactive/target-bracket-cursor";
+import { ScratchRevealCard } from "@vault/animations/cursor-reactive/scratch-reveal-card";
 import "@vault/animations/cursor-reactive/sibling-dim.css";
 import type { DemoMap } from "./types";
 
@@ -165,4 +166,5 @@ export const cursorReactiveDemos: DemoMap = {
   "target-bracket-cursor": () => (
     <TargetBracketCursor style={{ width: "100%", maxWidth: 330 }} />
   ),
+  "scratch-reveal-card": () => <ScratchRevealCard />,
 };

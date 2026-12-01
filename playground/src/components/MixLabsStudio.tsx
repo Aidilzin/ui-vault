@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
+  Blocks,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -19,22 +20,28 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Shapes,
   Smartphone,
   Sparkles,
   Tablet,
   Terminal,
   Trash2,
   Type,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import {
   TIER_LIST,
   animationNodes,
+  audioNodes,
   clusterList,
   formatNodeLabel,
   getRelationStatus,
   layoutNodes,
+  motifNodes,
   nodeById,
+  patternNodes,
   styleNodes,
   telemetryNodes,
   textureNodes,
@@ -49,6 +56,8 @@ import { resolveStyleTheme } from "../lib/style-theme";
 import { loadGoogleFonts } from "../lib/font-loader";
 import {
   MAX_LAB_ANIMATIONS,
+  MAX_LAB_MOTIFS,
+  MAX_LAB_PATTERNS,
   MAX_LAB_TELEMETRY,
   buildLabAgentPrompt,
   buildLabShadcnCommand,
@@ -61,6 +70,7 @@ import {
   type LabTemplateId,
   type LabViewportMode,
 } from "../lib/lab-helpers";
+import { triggerVaultAudioById } from "../lib/v2-registry";
 import { getSlotBadgeLabel, resolveLabSlots } from "../lib/lab-slots";
 import { DummySitePreview } from "./DummySitePreview";
 
@@ -92,6 +102,9 @@ export function MixLabsStudio({
   const [textureOpen, setTextureOpen] = useState(false);
   const [typographyOpen, setTypographyOpen] = useState(false);
   const [telemetryOpen, setTelemetryOpen] = useState(false);
+  const [patternsOpen, setPatternsOpen] = useState(false);
+  const [motifsOpen, setMotifsOpen] = useState(false);
+  const [audioOpen, setAudioOpen] = useState(false);
   const [telemetrySeed, setTelemetrySeed] = useState(0);
 
   const [animSearch, setAnimSearch] = useState("");
@@ -128,7 +141,10 @@ export function MixLabsStudio({
         labState.textureId,
         labState.typographyId,
         labState.layoutId,
-        labState.telemetryIds
+        labState.telemetryIds,
+        labState.patternIds,
+        labState.motifIds,
+        labState.audioId
       ),
     [
       labState.styleId,
@@ -137,6 +153,9 @@ export function MixLabsStudio({
       labState.typographyId,
       labState.layoutId,
       labState.telemetryIds,
+      labState.patternIds,
+      labState.motifIds,
+      labState.audioId,
     ]
   );
 
@@ -181,6 +200,21 @@ export function MixLabsStudio({
 
   const sortedTelemetry = useMemo(
     () => [...telemetryNodes].sort((a, b) => rankAgainstStyle(a.id) - rankAgainstStyle(b.id)),
+    [labState.styleId]
+  );
+
+  const sortedPatterns = useMemo(
+    () => [...patternNodes].sort((a, b) => rankAgainstStyle(a.id) - rankAgainstStyle(b.id)),
+    [labState.styleId]
+  );
+
+  const sortedMotifs = useMemo(
+    () => [...motifNodes].sort((a, b) => rankAgainstStyle(a.id) - rankAgainstStyle(b.id)),
+    [labState.styleId]
+  );
+
+  const sortedAudio = useMemo(
+    () => [...audioNodes].sort((a, b) => rankAgainstStyle(a.id) - rankAgainstStyle(b.id)),
     [labState.styleId]
   );
 
@@ -255,6 +289,42 @@ export function MixLabsStudio({
     });
   };
 
+  const handleTogglePattern = (patId: string) => {
+    setSelectedPresetId("");
+    onUpdateLabState((prev) => {
+      const exists = prev.patternIds.includes(patId);
+      if (exists) {
+        return { ...prev, patternIds: prev.patternIds.filter((id) => id !== patId) };
+      }
+      if (prev.patternIds.length >= MAX_LAB_PATTERNS) return prev;
+      return { ...prev, patternIds: [...prev.patternIds, patId] };
+    });
+  };
+
+  const handleToggleMotif = (motId: string) => {
+    setSelectedPresetId("");
+    onUpdateLabState((prev) => {
+      const exists = prev.motifIds.includes(motId);
+      if (exists) {
+        return { ...prev, motifIds: prev.motifIds.filter((id) => id !== motId) };
+      }
+      if (prev.motifIds.length >= MAX_LAB_MOTIFS) return prev;
+      return { ...prev, motifIds: [...prev.motifIds, motId] };
+    });
+  };
+
+  const handleSelectAudio = (audId: string | null) => {
+    setSelectedPresetId("");
+    onUpdateLabState((prev) => ({
+      ...prev,
+      audioId: audId,
+      audioMuted: audId ? false : true,
+    }));
+    if (audId) {
+      triggerVaultAudioById(audId);
+    }
+  };
+
   const handleToggleAnimation = (animId: string) => {
     setSelectedPresetId("");
     onUpdateLabState((prev) => {
@@ -287,6 +357,9 @@ export function MixLabsStudio({
       textureOpacity: mix.textureOpacity ?? prev.textureOpacity,
       typographyId: mix.typographyId,
       telemetryIds: mix.telemetryIds,
+      patternIds: mix.patternIds,
+      motifIds: mix.motifIds,
+      audioId: mix.audioId,
       template: mix.suggestedTemplate ?? prev.template,
     }));
   };
@@ -320,6 +393,10 @@ export function MixLabsStudio({
       textureId: null,
       typographyId: null,
       telemetryIds: [],
+      patternIds: [],
+      motifIds: [],
+      audioId: null,
+      audioMuted: true,
     }));
   };
 
@@ -330,6 +407,9 @@ export function MixLabsStudio({
     (labState.textureId ? 1 : 0) +
     (labState.typographyId ? 1 : 0) +
     labState.telemetryIds.length +
+    labState.patternIds.length +
+    labState.motifIds.length +
+    (labState.audioId ? 1 : 0) +
     labState.animationIds.length;
 
   return (
@@ -786,11 +866,164 @@ export function MixLabsStudio({
               )}
             </div>
 
-            {/* 6. Animation Stack */}
+            {/* 6. Functional UX Patterns (Collapsible, Max 2) */}
+            <div className="lab-rail-section">
+              <button
+                type="button"
+                className="lab-rail-collapse-btn"
+                onClick={() => setPatternsOpen((v) => !v)}
+                aria-expanded={patternsOpen}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  {patternsOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                  <Blocks size={11} />
+                  <span className="fui-mono-label" style={{ color: "var(--fui-ink)" }}>
+                    6. Patterns
+                  </span>
+                </span>
+                <span className={`badge ${labState.patternIds.length > 0 ? "badge-cyan" : ""}`} style={{ fontSize: 9 }}>
+                  {labState.patternIds.length}/{MAX_LAB_PATTERNS}
+                </span>
+              </button>
+
+              {patternsOpen && (
+                <div className="lab-compact-list">
+                  {sortedPatterns.map((pat) => {
+                    const selected = labState.patternIds.includes(pat.id);
+                    const disabled = !selected && labState.patternIds.length >= MAX_LAB_PATTERNS;
+                    const rel = getRelationStatus(labState.styleId, pat.id);
+                    return (
+                      <button
+                        key={pat.id}
+                        type="button"
+                        className="lab-rail-row"
+                        data-active={selected}
+                        disabled={disabled}
+                        onClick={() => handleTogglePattern(pat.id)}
+                      >
+                        <span className="lab-rail-row-left">
+                          <span className="lab-check-box" data-checked={selected} aria-hidden="true">
+                            {selected && <Check size={9} strokeWidth={3} />}
+                          </span>
+                          <span className="lab-rail-row-name">{pat.name}</span>
+                        </span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          {rel === "pairs" && <span className="badge badge-emerald rel-status-tag">PAIR</span>}
+                          {rel === "clashes" && <span className="badge badge-crimson rel-status-tag">CLASH</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 7. Structural Motifs (Collapsible, Max 2) */}
+            <div className="lab-rail-section">
+              <button
+                type="button"
+                className="lab-rail-collapse-btn"
+                onClick={() => setMotifsOpen((v) => !v)}
+                aria-expanded={motifsOpen}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  {motifsOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                  <Shapes size={11} />
+                  <span className="fui-mono-label" style={{ color: "var(--fui-ink)" }}>
+                    7. Motifs
+                  </span>
+                </span>
+                <span className={`badge ${labState.motifIds.length > 0 ? "badge-cyan" : ""}`} style={{ fontSize: 9 }}>
+                  {labState.motifIds.length}/{MAX_LAB_MOTIFS}
+                </span>
+              </button>
+
+              {motifsOpen && (
+                <div className="lab-compact-list">
+                  {sortedMotifs.map((mot) => {
+                    const selected = labState.motifIds.includes(mot.id);
+                    const disabled = !selected && labState.motifIds.length >= MAX_LAB_MOTIFS;
+                    const rel = getRelationStatus(labState.styleId, mot.id);
+                    return (
+                      <button
+                        key={mot.id}
+                        type="button"
+                        className="lab-rail-row"
+                        data-active={selected}
+                        disabled={disabled}
+                        onClick={() => handleToggleMotif(mot.id)}
+                      >
+                        <span className="lab-rail-row-left">
+                          <span className="lab-check-box" data-checked={selected} aria-hidden="true">
+                            {selected && <Check size={9} strokeWidth={3} />}
+                          </span>
+                          <span className="lab-rail-row-name">{mot.name}</span>
+                        </span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          {rel === "pairs" && <span className="badge badge-emerald rel-status-tag">PAIR</span>}
+                          {rel === "clashes" && <span className="badge badge-crimson rel-status-tag">CLASH</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 8. Micro-Audio (Collapsible, Muted by Default) */}
+            <div className="lab-rail-section">
+              <button
+                type="button"
+                className="lab-rail-collapse-btn"
+                onClick={() => setAudioOpen((v) => !v)}
+                aria-expanded={audioOpen}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  {audioOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                  {labState.audioMuted || !labState.audioId ? <VolumeX size={11} /> : <Volume2 size={11} />}
+                  <span className="fui-mono-label" style={{ color: "var(--fui-ink)" }}>
+                    8. Micro-Audio
+                  </span>
+                </span>
+                <span className={`badge ${labState.audioId && !labState.audioMuted ? "badge-emerald" : ""}`} style={{ fontSize: 9 }}>
+                  {labState.audioId ? (labState.audioMuted ? "MUTED" : "ON") : "OFF"}
+                </span>
+              </button>
+
+              {audioOpen && (
+                <div className="lab-compact-list">
+                  <button
+                    type="button"
+                    className="lab-rail-row"
+                    data-active={!labState.audioId}
+                    onClick={() => handleSelectAudio(null)}
+                  >
+                    <span className="lab-rail-row-name">Muted (Default)</span>
+                  </button>
+                  {sortedAudio.map((aud) => {
+                    const selected = labState.audioId === aud.id;
+                    return (
+                      <button
+                        key={aud.id}
+                        type="button"
+                        className="lab-rail-row"
+                        data-active={selected}
+                        onClick={() => handleSelectAudio(aud.id)}
+                      >
+                        <span className="lab-rail-row-name">{aud.name}</span>
+                        <span className={`tier-dot tier-dot-${aud.tier}`} />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* 9. Animation Stack */}
             <div className="lab-rail-section">
               <div className="lab-rail-section-head">
                 <span className="fui-mono-label" style={{ color: "var(--fui-ink)" }}>
-                  6. Animation Stack
+                  9. Animation Stack
                 </span>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <button
@@ -976,6 +1209,35 @@ export function MixLabsStudio({
               <button
                 type="button"
                 className="pill-btn rel-mini-pill"
+                data-active={Boolean(labState.audioId && !labState.audioMuted)}
+                title={
+                  labState.audioId
+                    ? labState.audioMuted
+                      ? "Unmute Micro-Audio feedback"
+                      : "Mute Micro-Audio feedback"
+                    : "Enable default Ceramic Soft Tap audio"
+                }
+                onClick={() => {
+                  if (!labState.audioId) {
+                    handleSelectAudio("ceramic-soft-tap");
+                  } else {
+                    const nextMuted = !labState.audioMuted;
+                    onUpdateLabState((prev) => ({ ...prev, audioMuted: nextMuted }));
+                    if (!nextMuted) triggerVaultAudioById(labState.audioId);
+                  }
+                }}
+              >
+                {labState.audioId && !labState.audioMuted ? (
+                  <Volume2 size={11} style={{ marginRight: 3, verticalAlign: "-1px" }} />
+                ) : (
+                  <VolumeX size={11} style={{ marginRight: 3, verticalAlign: "-1px" }} />
+                )}
+                {labState.audioId && !labState.audioMuted ? "Audio" : "Muted"}
+              </button>
+
+              <button
+                type="button"
+                className="pill-btn rel-mini-pill"
                 data-active={inspectSlots}
                 onClick={() => setInspectSlots((v) => !v)}
               >
@@ -1133,6 +1395,10 @@ export function MixLabsStudio({
                 textureOpacity={labState.textureOpacity}
                 typographyId={labState.typographyId}
                 telemetryIds={labState.telemetryIds}
+                patternIds={labState.patternIds}
+                motifIds={labState.motifIds}
+                audioId={labState.audioId}
+                audioMuted={labState.audioMuted}
                 telemetrySeed={telemetrySeed}
                 onSimulateTelemetry={() => setTelemetrySeed((n) => n + 1)}
                 template={labState.template}
@@ -1203,7 +1469,10 @@ export function MixLabsStudio({
                   labState.textureId,
                   labState.typographyId,
                   labState.layoutId,
-                  labState.telemetryIds
+                  labState.telemetryIds,
+                  labState.patternIds,
+                  labState.motifIds,
+                  labState.audioId
                 ),
                 `Copied shadcn add (${totalShadcnItems} items)`
               )
@@ -1227,9 +1496,12 @@ export function MixLabsStudio({
                   labState.textureOpacity,
                   labState.typographyId,
                   labState.layoutId,
-                  labState.telemetryIds
+                  labState.telemetryIds,
+                  labState.patternIds,
+                  labState.motifIds,
+                  labState.audioId
                 ),
-                `Copied 6-Layer Agent Prompt for ${labState.styleId}`
+                `Copied 9-Layer Agent Prompt for ${labState.styleId}`
               )
             }
           >

@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface KpiProvenanceCardProps {
   label?: string;
   value?: string;

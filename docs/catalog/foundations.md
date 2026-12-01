@@ -1,12 +1,12 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (79)](./animations.md) · [Foundations (71)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (87)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
-# Foundations Catalog (71)
+# Foundations Catalog (95)
 
-Jump to: [Textures (21)](#textures) · [Typography (16)](#typography) · [Layouts (15)](#layouts) · [Telemetry (19)](#telemetry)
+Jump to: [Textures (23)](#textures) · [Typography (16)](#typography) · [Layouts (16)](#layouts) · [Telemetry (23)](#telemetry) · [Motifs (10)](#motifs) · [Audio (7)](#audio)
 
 ## Textures
 
-21 zero-JS adaptive CSS surface layers parameterized by `--tx-color`, `--tx-opacity`, and `--tx-size`.
+23 zero-JS adaptive CSS surface layers parameterized by `--tx-color`, `--tx-opacity`, and `--tx-size`.
 
 | Texture | Tier | Layer | Mechanism | Key Pairings | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -31,6 +31,8 @@ Jump to: [Textures (21)](#textures) · [Typography (16)](#typography) · [Layout
 | **blueprint-margin-ruler** (`blueprint-margin-ruler`) | `production` | `ground` | `css` | `blueprint-cyanotype`, `industrial-hardware`, `fui-tactical`, `transit-precision` | `texture-blueprint-margin-ruler` |
 | **mineral-terrazzo-speckle** (`mineral-terrazzo-speckle`) | `production` | `ground` | `css` | `gallery-curated-sand`, `risograph-print`, `warm-manuscript`, `tactile-studio-warm` | `texture-mineral-terrazzo-speckle` |
 | **carbon-twill-weave** (`carbon-twill-weave`) | `viral` | `ground` | `css` | `industrial-hardware`, `command-dark`, `cinema-noir-motion`, `dark-gallery-index` | `texture-carbon-twill-weave` |
+| **Stripe Guide Rails** (`stripe-guide-rails`) | `production` | `ground` | `css-gradient` | `neo-swiss`, `kinetic-studio-white`, `motion-slate-minimal`, `monolith-dark` | `texture-stripe-guide-rails` |
+| **Dappled Canopy Light** (`dappled-canopy-light`) | `viral` | `overlay` | `css-gradient` | `warm-manuscript`, `archival-paper`, `gallery-curated-sand`, `tactile-studio-warm` | `texture-dappled-canopy-light` |
 
 ## Typography
 
@@ -57,7 +59,7 @@ Jump to: [Textures (21)](#textures) · [Typography (16)](#typography) · [Layout
 
 ## Layouts
 
-15 container-query (`@container`) page shells driven by `--lay-*` tokens with zero hardcoded palettes.
+16 container-query (`@container`) page shells driven by `--lay-*` tokens with zero hardcoded palettes.
 
 | Layout | Tier | Pattern | Slots | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- |
@@ -76,10 +78,11 @@ Jump to: [Textures (21)](#textures) · [Typography (16)](#typography) · [Layout
 | **Trading Terminal Grid** (`trading-terminal-grid`) | `experimental` |  |  | `layout-trading-terminal-grid` |
 | **Comparison Matrix Split** (`comparison-matrix-split`) | `production` |  |  | `layout-comparison-matrix-split` |
 | **Editorial Index Preview** (`editorial-index-preview`) | `experimental` |  |  | `layout-editorial-index-preview` |
+| **Changelog Timeline Shell** (`changelog-timeline-shell`) | `production` | sticky-version-rail-plus-release-cards | `header`, `rail`, `entries` | `layout-changelog-timeline-shell` |
 
 ## Telemetry
 
-19 zero-library SVG/React micro-charts driven by adaptive `--tel-*` tokens.
+23 zero-library SVG/React micro-charts driven by adaptive `--tel-*` tokens.
 
 | Telemetry | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -102,3 +105,38 @@ Jump to: [Textures (21)](#textures) · [Typography (16)](#typography) · [Layout
 | **Step Line Throughput** (`step-line-throughput`) | `production` | `react`, `svg` | `low` | `static-svg` | `telemetry-step-line-throughput` |
 | **Funnel Conversion Strip** (`funnel-conversion-strip`) | `production` | `react`, `svg` | `low` | `static-svg` | `telemetry-funnel-conversion-strip` |
 | **Live Equalizer Bars** (`live-equalizer-bars`) | `viral` | `react`, `svg` | `medium` | `static-snapshot` | `telemetry-live-equalizer-bars` |
+| **Audio Scrub Meter** (`audio-scrub-meter`) | `production` | `react`, `svg` | `low` | `static-readout` | `telemetry-audio-scrub-meter` |
+| **Slope Comparison Chart** (`slope-comparison-chart`) | `production` | `react`, `svg` | `low` | `static-readout` | `telemetry-slope-comparison-chart` |
+| **Radial Arc Gauge** (`radial-arc-gauge`) | `production` | `react`, `svg` | `low` | `static-readout` | `telemetry-radial-arc-gauge` |
+| **KPI Provenance Card** (`kpi-provenance-card`) | `production` | `react`, `svg` | `low` | `static-readout` | `telemetry-kpi-provenance-card` |
+
+## Motifs
+
+10 pure SVG/CSS structural chrome ornaments and non-generic loaders adapting to `currentColor` and `--mot-accent`.
+
+| Motif | Group | Tier | Key Pairings | `shadcn` Item |
+| :--- | :--- | :--- | :--- | :--- |
+| **HUD Corner Brackets** (`hud-corner-brackets`) | `structural-chrome` | `production` | `fui-tactical`, `telemetry-fault`, `industrial-hardware`, `command-hud-dashboard` | `motif-hud-corner-brackets` |
+| **Braille Spinner** (`braille-spinner`) | `non-generic-loaders` | `production` | `phosphor-terminal`, `code-forge`, `editorial-mono`, `ditherpunk` | `motif-braille-spinner` |
+| **Stepped Block Loader** (`stepped-block-loader`) | `non-generic-loaders` | `viral` | `industrial-hardware`, `fui-tactical`, `eight-bit-arcade`, `telemetry-fault` | `motif-stepped-block-loader` |
+| **Orbital Ring Loader** (`orbital-ring-loader`) | `non-generic-loaders` | `production` | `ambient-orbit`, `orbital-ceramic`, `command-dark`, `liquid-glass` | `motif-orbital-ring-loader` |
+| **Measurement Ruler** (`measurement-ruler`) | `structural-chrome` | `production` | `blueprint-cyanotype`, `neo-swiss`, `transit-precision`, `industrial-hardware` | `motif-measurement-ruler` |
+| **Tactile Kbd Cap** (`tactile-kbd-cap`) | `structural-chrome` | `production` | `command-palette`, `shortcut-cheat-sheet`, `code-forge`, `monolith-dark` | `motif-tactile-kbd-cap` |
+| **Editorial Fleuron** (`editorial-fleuron`) | `editorial-ornaments` | `production` | `warm-manuscript`, `archival-paper`, `wordmark-press`, `editorial-serif` | `motif-editorial-fleuron` |
+| **Status Beacon Pill** (`status-beacon-pill`) | `signal-ornaments` | `production` | `monolith-dark`, `telemetry-fault`, `fui-tactical`, `copyable-terminal` | `motif-status-beacon-pill` |
+| **Serial Barcode Tag** (`serial-barcode-tag`) | `structural-chrome` | `viral` | `industrial-hardware`, `transit-precision`, `neo-swiss`, `neo-brutalism` | `motif-serial-barcode-tag` |
+| **Empty Glyph Frame** (`empty-glyph-frame`) | `editorial-ornaments` | `production` | `hard-state-surface`, `motion-slate-minimal`, `neo-swiss`, `monolith-dark` | `motif-empty-glyph-frame` |
+
+## Audio
+
+7 zero-asset procedural Web Audio API micro-sound recipes — SSR-safe, gesture-unlocked, muted by default, `dependencies: []`.
+
+| Audio Recipe | Group | Tier | Key Pairings | `shadcn` Item |
+| :--- | :--- | :--- | :--- | :--- |
+| **Micro Audio Engine** (`micro-engine`) | `audio-engine` | `production` | `mechanical-key-tick`, `ceramic-soft-tap`, `tactile-toggle-thock`, `harmonic-confirm-chime` | `audio-micro-engine` |
+| **Mechanical Key Tick** (`mechanical-key-tick`) | `tactile-clicks` | `production` | `code-forge`, `industrial-hardware`, `fui-tactical`, `command-palette` | `audio-mechanical-key-tick` |
+| **Ceramic Soft Tap** (`ceramic-soft-tap`) | `tactile-clicks` | `production` | `orbital-ceramic`, `tactile-soft`, `motion-slate-minimal`, `liquid-glass` | `audio-ceramic-soft-tap` |
+| **Tactile Toggle Thock** (`tactile-toggle-thock`) | `tactile-clicks` | `production` | `industrial-hardware`, `bento-grid`, `contextual-action-dock`, `detent-rotary-knob` | `audio-tactile-toggle-thock` |
+| **Harmonic Confirm Chime** (`harmonic-confirm-chime`) | `feedback-tones` | `production` | `mesh-craft`, `aurora-mesh`, `inline-undo-bar`, `signature-ink-pad` | `audio-harmonic-confirm-chime` |
+| **Retro Arcade Blip** (`retro-arcade-blip`) | `feedback-tones` | `experimental` | `eight-bit-arcade`, `retro-web-96`, `ditherpunk`, `phosphor-terminal` | `audio-retro-arcade-blip` |
+| **Subtle Fault Thud** (`subtle-fault-thud`) | `feedback-tones` | `production` | `telemetry-fault`, `hard-state-surface`, `inline-undo-bar`, `monolith-dark` | `audio-subtle-fault-thud` |

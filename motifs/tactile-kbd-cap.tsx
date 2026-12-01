@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface TactileKbdCapProps {
   keys?: string[];
   className?: string;

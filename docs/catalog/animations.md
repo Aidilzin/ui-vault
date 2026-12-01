@@ -1,10 +1,10 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (79)](./animations.md) · [Foundations (71)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (87)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
-# Animations Catalog (79)
+# Animations Catalog (87)
 
-All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component includes an explicit `prefers-reduced-motion` fallback. Install with `npx shadcn@latest add Aidilzin/ui-vault/<item>`.
+All 87 zero-bloat motion primitives grouped across 8 mechanics. Every component includes an explicit `prefers-reduced-motion` fallback. Install with `npx shadcn@latest add Aidilzin/ui-vault/<item>`.
 
-## `cursor-reactive` (10)
+## `cursor-reactive` (11)
 
 | Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -18,6 +18,7 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Kinetic Card Trail | `experimental` | `react`, `css` | `low` | `disabled-trail` | `kinetic-card-trail` |
 | Rotary Typographic Dial | `experimental` | `react`, `css` | `low` | `stepped-dial` | `rotary-type-dial` |
 | Target Bracket Cursor | `viral` | `react`, `css` | `low` | `instant-snap` | `target-bracket-cursor` |
+| Scratch Reveal Card | `experimental` | `react`, `canvas` | `medium` | `click-to-reveal` | `scratch-reveal-card` |
 
 ## `text-kinetic` (11)
 
@@ -51,7 +52,7 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Expandable Toolbar | `production` | `react`, `css` | `low` | `instant-expand` | `expandable-toolbar` |
 | Folder Paper Fan | `viral` | `react`, `css` | `low` | `instant-fan` | `folder-paper-fan` |
 
-## `shader-canvas` (11)
+## `shader-canvas` (12)
 
 | Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -66,8 +67,9 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Nocturnal Meteor Shower | `viral` | `css` | `low` | `static-streaks` | `meteor-shower` |
 | Eclipse Corona Orb | `viral` | `css` | `low` | `static-orb` | `eclipse-orb` |
 | Flickering Telemetry Grid | `viral` | `canvas-2d` | `medium` | `static-grid-snapshot` | `flickering-telemetry-grid` |
+| Caustics Shader BG | `experimental` | `canvas` | `medium` | `static-caustics-frame` | `caustics-shader-bg` |
 
-## `physics-optics` (12)
+## `physics-optics` (14)
 
 | Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -83,6 +85,8 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Gooey Metaball Pill Nav | `experimental` | `svg`, `react`, `css` | `medium` | `instant-pill` | `gooey-pill-nav` |
 | 3D Perspective Hardcover Book | `viral` | `react`, `css` | `low` | `static-book` | `perspective-book` |
 | Optical Zoom Lens | `viral` | `react`, `pointer` | `medium` | `direct-track` | `optical-zoom-lens` |
+| Coverflow Carousel | `viral` | `react`, `css` | `low` | `instant-slide-focus` | `coverflow-carousel` |
+| Fluted Glass Panel | `viral` | `react`, `css` | `low` | `static-rib-gradient` | `fluted-glass-panel` |
 
 ## `scroll-driven` (6)
 
@@ -95,7 +99,7 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Scroll Sticky Scale Card | `viral` | `react`, `css` | `low` | `static-scale` | `scroll-sticky-scale` |
 | Vertical Tracing Scroll Beam | `viral` | `react`, `css` | `low` | `full-beam` | `tracing-scroll-beam` |
 
-## `micro-feedback` (11)
+## `micro-feedback` (14)
 
 | Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -110,8 +114,11 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Stacked Hover-Expand Toast Deck | `production` | `react`, `css` | `low` | `instant-stack` | `stacked-toast-deck` |
 | Magnetic Copy Checkmark Spell | `viral` | `svg`, `react`, `css` | `low` | `instant-check` | `magnetic-copy-spell` |
 | Slide To Commit | `production` | `react`, `pointer` | `low` | `keyboard-click-toggle` | `slide-to-commit` |
+| Detent Rotary Knob | `viral` | `react`, `svg` | `low` | `instant-angle-step` | `detent-rotary-knob` |
+| Liquid Fill Button | `production` | `react`, `css` | `low` | `instant-fill-swap` | `liquid-fill-button` |
+| Pull Cord Switch | `viral` | `react`, `svg` | `low` | `instant-toggle` | `pull-cord-switch` |
 
-## `ai-agentic` (7)
+## `ai-agentic` (8)
 
 | Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -122,3 +129,4 @@ All 79 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Inline Agent Code Diff | `production` | `react`, `css` | `low` | `instant-state` | `inline-code-diff` |
 | Slash Prompt Composer | `production` | `react`, `css` | `low` | `instant-menu` | `slash-prompt-composer` |
 | Chain-of-Thought Execution Rail | `viral` | `react`, `css` | `low` | `static-rail` | `chain-of-thought-rail` |
+| Voice Waveform Bars | `viral` | `react` | `low` | `static-waveform` | `voice-waveform-bars` |

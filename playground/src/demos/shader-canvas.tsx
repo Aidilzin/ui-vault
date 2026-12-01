@@ -13,6 +13,7 @@ import { SvgRipplePulse } from "@vault/animations/shader-canvas/svg-ripple-pulse
 import { MeteorShower } from "@vault/animations/shader-canvas/meteor-shower";
 import { EclipseOrb } from "@vault/animations/shader-canvas/eclipse-orb";
 import { FlickeringTelemetryGrid } from "@vault/animations/shader-canvas/flickering-telemetry-grid";
+import { CausticsShaderBg } from "@vault/animations/shader-canvas/caustics-shader-bg";
 import type { DemoMap, DemoProps } from "./types";
 
 const SAMPLE_ORBIT_HUBS: OrbitHub[] = [
@@ -240,6 +241,11 @@ export const shaderCanvasDemos: DemoMap = {
   "flickering-telemetry-grid": ({ motionEpoch }) => (
     <div style={{ width: "100%", maxWidth: 330, height: 144, border: "1px solid var(--fui-border-strong)", borderRadius: 4, overflow: "hidden", background: "#090a0c" }}>
       <FlickeringTelemetryGrid key={motionEpoch} squareSize={4} gridGap={6} color="#38bdf8" />
+    </div>
+  ),
+  "caustics-shader-bg": ({ motionEpoch }) => (
+    <div style={{ width: "100%", maxWidth: 330, height: 144, border: "1px solid var(--fui-border-strong)", borderRadius: 6, overflow: "hidden", background: "#07101d" }}>
+      <CausticsShaderBg key={motionEpoch} accent="#38bdf8" />
     </div>
   ),
 };

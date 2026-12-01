@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface StatusBeaconPillProps {
   label?: string;
   tone?: "ok" | "warn" | "fault" | "idle";

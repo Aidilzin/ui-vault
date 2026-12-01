@@ -10,20 +10,24 @@ import {
   Monitor,
   Moon,
   RefreshCw,
+  Shapes,
   Smartphone,
   Sun,
   Terminal,
   Type,
+  Volume2,
   X,
 } from "lucide-react";
 import {
   TIER_LIST,
+  audioNodes,
   formatNodeLabel,
   getShadcnAddCommand,
   layoutCssById,
   layoutMdById,
   layoutNodes,
   layoutTsxById,
+  motifNodes,
   telemetryNodes,
   telemetryRawById,
   textureNodes,
@@ -43,9 +47,16 @@ import {
   renderLayoutMiniPreview,
   renderTelemetryWidget,
 } from "../lib/foundations-registry";
+import { AudioSubView, MotifsSubView } from "./FoundationsV2Panels";
 import { LazyStage } from "./LazyStage";
 
-export type FoundationsSubView = "textures" | "typography" | "layouts" | "telemetry";
+export type FoundationsSubView =
+  | "textures"
+  | "typography"
+  | "layouts"
+  | "telemetry"
+  | "motifs"
+  | "audio";
 
 interface FoundationsViewProps {
   subView: FoundationsSubView;
@@ -235,7 +246,9 @@ export function FoundationsView({
     textureNodes.length +
     typographyNodes.length +
     layoutNodes.length +
-    telemetryNodes.length;
+    telemetryNodes.length +
+    motifNodes.length +
+    audioNodes.length;
 
   return (
     <section aria-label="Foundations Gallery">
@@ -289,6 +302,28 @@ export function FoundationsView({
                 <Activity size={11} style={{ marginRight: 5, verticalAlign: "-1px" }} />
                 Telemetry ({telemetryNodes.length})
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subView === "motifs"}
+                className="pill-btn"
+                data-active={subView === "motifs"}
+                onClick={() => onSubViewChange("motifs")}
+              >
+                <Shapes size={11} style={{ marginRight: 5, verticalAlign: "-1px" }} />
+                Motifs ({motifNodes.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subView === "audio"}
+                className="pill-btn"
+                data-active={subView === "audio"}
+                onClick={() => onSubViewChange("audio")}
+              >
+                <Volume2 size={11} style={{ marginRight: 5, verticalAlign: "-1px" }} />
+                Audio ({audioNodes.length})
+              </button>
             </div>
           </div>
           <p className="section-subtitle">
@@ -300,9 +335,13 @@ export function FoundationsView({
               `${layoutNodes.length} container-query (@container) page shells driven by --lay-* tokens with zero hardcoded palettes.`}
             {subView === "telemetry" &&
               `${telemetryNodes.length} zero-library SVG/React telemetry micro-charts with WCAG-safe light & dark --tel-* tokens.`}
+            {subView === "motifs" &&
+              `${motifNodes.length} pure SVG/CSS structural chrome ornaments and non-generic loaders adapting to currentColor & --mot-accent.`}
+            {subView === "audio" &&
+              `${audioNodes.length} zero-asset procedural Web Audio API micro-sound recipes — SSR-safe, gesture-unlocked, muted by default.`}
           </p>
         </div>
-        <span className="badge badge-cyan">{totalFoundations} FOUNDATIONS // 4 CATEGORIES</span>
+        <span className="badge badge-cyan">{totalFoundations} FOUNDATIONS // 6 CATEGORIES</span>
       </div>
 
       {/* SUB-VIEW CONTROLS BAR */}
@@ -1388,6 +1427,26 @@ export function FoundationsView({
       )}
 
       {/* TELEMETRY CODE DRAWER */}
+      {subView === "motifs" && (
+        <MotifsSubView
+          searchQuery={searchQuery}
+          tierFilter={tierFilter}
+          onCopy={onCopy}
+          onJumpToNode={onJumpToNode}
+          onOpenNodeInLab={onOpenNodeInLab}
+        />
+      )}
+
+      {subView === "audio" && (
+        <AudioSubView
+          searchQuery={searchQuery}
+          tierFilter={tierFilter}
+          onCopy={onCopy}
+          onJumpToNode={onJumpToNode}
+          onOpenNodeInLab={onOpenNodeInLab}
+        />
+      )}
+
       {activeTelemetryDrawer && (
         <div
           className="drawer-backdrop"

@@ -11,6 +11,9 @@ import { SpringNumberFlow } from "@vault/animations/micro-feedback/spring-number
 import { StackedToastDeck } from "@vault/animations/micro-feedback/stacked-toast-deck";
 import { MagneticCopySpell } from "@vault/animations/micro-feedback/magnetic-copy-spell";
 import { SlideToCommit } from "@vault/animations/micro-feedback/slide-to-commit";
+import { DetentRotaryKnob } from "@vault/animations/micro-feedback/detent-rotary-knob";
+import { LiquidFillButton } from "@vault/animations/micro-feedback/liquid-fill-button";
+import { PullCordSwitch } from "@vault/animations/micro-feedback/pull-cord-switch";
 import type { DemoMap, DemoProps } from "./types";
 
 function ClickSparkDemo() {
@@ -126,4 +129,7 @@ export const microFeedbackDemos: DemoMap = {
       <span className="fui-mono-label">Drag thumb across rail (click to reset)</span>
     </div>
   ),
+  "detent-rotary-knob": () => <DetentRotaryKnob />,
+  "liquid-fill-button": () => <LiquidFillButton />,
+  "pull-cord-switch": () => <PullCordSwitch />,
 };

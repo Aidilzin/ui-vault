@@ -24,6 +24,11 @@ import type { LabTemplateId, LabViewportMode } from "../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../lib/lab-slots";
 import { formatNodeLabel, nodeById, type TextureNode } from "../lib/vault-data";
 import { renderTelemetryWidget } from "../lib/foundations-registry";
+import {
+  renderMotifWidget,
+  renderPatternSandbox,
+  triggerVaultAudioById,
+} from "../lib/v2-registry";
 import { LabBackdropLayer } from "./LabBackdropLayer";
 import {
   DummyFeatureGrid,
@@ -50,6 +55,10 @@ interface DummySitePreviewProps {
   textureOpacity: number;
   typographyId: string | null;
   telemetryIds: string[];
+  patternIds?: string[];
+  motifIds?: string[];
+  audioId?: string | null;
+  audioMuted?: boolean;
   telemetrySeed: number;
   onSimulateTelemetry: () => void;
   template: LabTemplateId;
@@ -207,6 +216,10 @@ export function DummySitePreview({
   textureOpacity,
   typographyId,
   telemetryIds,
+  patternIds = [],
+  motifIds = [],
+  audioId = null,
+  audioMuted = true,
   telemetrySeed,
   onSimulateTelemetry,
   template,
@@ -1920,7 +1933,27 @@ export function DummySitePreview({
           data-light={theme.isLight}
           data-type-override={Boolean(typographyId)}
           data-texture-id={textureId ?? undefined}
-          style={scopedStyle}
+          onClickCapture={(e) => {
+            if (!audioMuted && audioId) {
+              const target = e.target as HTMLElement | null;
+              if (target?.closest("button, a, [role='tab'], [role='option'], [role='switch']")) {
+                triggerVaultAudioById(audioId);
+              }
+            }
+          }}
+          style={{
+            ...scopedStyle,
+            "--pat-canvas": theme.canvas,
+            "--pat-surface": theme.surface,
+            "--pat-elevated": theme.elevated,
+            "--pat-border": theme.border,
+            "--pat-ink": theme.ink,
+            "--pat-muted": theme.inkMuted,
+            "--pat-accent": theme.accent,
+            "--pat-radius": theme.radius,
+            "--mot-ink": theme.ink,
+            "--mot-accent": theme.accent,
+          } as CSSProperties}
         >
           {activeTexture && (
             <div
@@ -1941,29 +1974,74 @@ export function DummySitePreview({
             />
           )}
 
-          {inspectSlots && (layoutId || activeTexture || typographyId || telemetryIds.length > 0) && (
-            <div className="dummy-foundations-inspector" aria-hidden="true">
-              {layoutId && (
-                <span className="slot-inspector-tag" style={{ position: "static" }}>
-                  LAYOUT: {layoutId}
-                </span>
-              )}
-              {activeTexture && (
-                <span className="slot-inspector-tag" style={{ position: "static" }}>
-                  TEXTURE ({activeTexture.layer.toUpperCase()}): {activeTexture.id} ·{" "}
-                  {Math.round(textureOpacity * 100)}%
-                </span>
-              )}
-              {typographyId && (
-                <span className="slot-inspector-tag" style={{ position: "static" }}>
-                  TYPOGRAPHY: {typographyId}
-                </span>
-              )}
-              {telemetryIds.length > 0 && (
-                <span className="slot-inspector-tag" style={{ position: "static" }}>
-                  TELEMETRY: {telemetryIds.join(" + ")}
-                </span>
-              )}
+          {inspectSlots &&
+            (layoutId ||
+              activeTexture ||
+              typographyId ||
+              telemetryIds.length > 0 ||
+              patternIds.length > 0 ||
+              motifIds.length > 0 ||
+              audioId) && (
+              <div className="dummy-foundations-inspector" aria-hidden="true">
+                {layoutId && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    LAYOUT: {layoutId}
+                  </span>
+                )}
+                {activeTexture && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    TEXTURE ({activeTexture.layer.toUpperCase()}): {activeTexture.id} ·{" "}
+                    {Math.round(textureOpacity * 100)}%
+                  </span>
+                )}
+                {typographyId && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    TYPOGRAPHY: {typographyId}
+                  </span>
+                )}
+                {telemetryIds.length > 0 && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    TELEMETRY: {telemetryIds.join(" + ")}
+                  </span>
+                )}
+                {patternIds.length > 0 && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    PATTERNS: {patternIds.join(" + ")}
+                  </span>
+                )}
+                {motifIds.length > 0 && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    MOTIFS: {motifIds.join(" + ")}
+                  </span>
+                )}
+                {audioId && (
+                  <span className="slot-inspector-tag" style={{ position: "static" }}>
+                    AUDIO: {audioId} ({audioMuted ? "MUTED" : "LIVE"})
+                  </span>
+                )}
+              </div>
+            )}
+
+          {motifIds.length > 0 && (
+            <div
+              data-testid="dummy-motifs-strip"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                padding: "10px 18px",
+                borderBottom: `1px solid ${theme.border}`,
+                position: "relative",
+                zIndex: 2,
+              }}
+            >
+              {motifIds.map((mId) => (
+                <div key={mId} style={{ display: "inline-flex", alignItems: "center" }}>
+                  {renderMotifWidget(mId, 0.9)}
+                </div>
+              ))}
             </div>
           )}
 
@@ -1976,6 +2054,24 @@ export function DummySitePreview({
               {template === "workbench" && renderWorkbenchTemplate()}
               {template === "editorial" && renderEditorialTemplate()}
             </>
+          )}
+
+          {patternIds.length > 0 && (
+            <section
+              data-testid="dummy-patterns-band"
+              style={{
+                padding: "16px 20px 24px",
+                display: "grid",
+                gridTemplateColumns: patternIds.length > 1 ? "repeat(auto-fit, minmax(280px, 1fr))" : "1fr",
+                gap: 14,
+                position: "relative",
+                zIndex: 2,
+              }}
+            >
+              {patternIds.map((pId) => (
+                <div key={pId}>{renderPatternSandbox(pId)}</div>
+              ))}
+            </section>
           )}
         </div>
       </div>

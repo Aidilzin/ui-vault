@@ -14,6 +14,7 @@ import { CinemaMediaStage } from "@vault/layouts/cinema-media-stage/cinema-media
 import { TradingTerminalGrid } from "@vault/layouts/trading-terminal-grid/trading-terminal-grid";
 import { ComparisonMatrixSplit } from "@vault/layouts/comparison-matrix-split/comparison-matrix-split";
 import { EditorialIndexPreview } from "@vault/layouts/editorial-index-preview/editorial-index-preview";
+import { ChangelogTimelineShell } from "@vault/layouts/changelog-timeline-shell/changelog-timeline-shell";
 
 import { InlineSparkline } from "@vault/telemetry/inline-sparkline";
 import { UptimeStrip, type UptimeSegment, type UptimeStatus } from "@vault/telemetry/uptime-strip";
@@ -34,6 +35,10 @@ import { CompactRadarPolygon } from "@vault/telemetry/compact-radar-polygon";
 import { StepLineThroughput } from "@vault/telemetry/step-line-throughput";
 import { FunnelConversionStrip } from "@vault/telemetry/funnel-conversion-strip";
 import { LiveEqualizerBars } from "@vault/telemetry/live-equalizer-bars";
+import { AudioScrubMeter } from "@vault/telemetry/audio-scrub-meter";
+import { SlopeComparisonChart } from "@vault/telemetry/slope-comparison-chart";
+import { RadialArcGauge } from "@vault/telemetry/radial-arc-gauge";
+import { KpiProvenanceCard } from "@vault/telemetry/kpi-provenance-card";
 
 const WIRE_BLOCK: CSSProperties = {
   fontFamily: "var(--font-mono)",
@@ -368,6 +373,25 @@ export function renderLayoutMiniPreview(layoutId: string): ReactNode {
         />
       );
 
+    case "changelog-timeline-shell":
+      return (
+        <ChangelogTimelineShell
+          header={<span style={WIRE_BLOCK}>RELEASES // v2.0.0</span>}
+          rail={
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <WirePill accent>v2.0.0</WirePill>
+              <WirePill>v1.7.0</WirePill>
+            </div>
+          }
+          entries={
+            <>
+              <div style={{ ...WIRE_BLOCK, color: "var(--fui-ink)" }}>9-Layer Architecture</div>
+              <div style={WIRE_BLOCK}>+ Patterns · Motifs · Audio</div>
+            </>
+          }
+        />
+      );
+
     default:
       return null;
   }
@@ -591,6 +615,38 @@ export function renderTelemetryWidget(
 
     case "live-equalizer-bars":
       return <LiveEqualizerBars channels={8} reducedMotion={reducedMotion} seed={seed} />;
+
+    case "audio-scrub-meter": {
+      const peaks = Array.from({ length: 24 }, (_, i) =>
+        Number((0.2 + seededNoise(seed, i) * 0.78).toFixed(2))
+      );
+      return <AudioScrubMeter peaks={peaks} label="AUDIO STREAM" />;
+    }
+
+    case "slope-comparison-chart":
+      return (
+        <SlopeComparisonChart
+          series={[
+            { id: "p95", label: "p95", before: 84, after: Math.round(34 + seededNoise(seed, 1) * 18) },
+            { id: "ttfb", label: "TTFB", before: 62, after: Math.round(24 + seededNoise(seed, 2) * 16) },
+            { id: "cold", label: "Cold", before: 48, after: Math.round(42 + seededNoise(seed, 3) * 20) },
+          ]}
+        />
+      );
+
+    case "radial-arc-gauge":
+      return <RadialArcGauge value={Math.round(52 + seededNoise(seed, 4) * 42)} label="CLUSTER LOAD" />;
+
+    case "kpi-provenance-card": {
+      const pct = Number((92 + seededNoise(seed, 5) * 7.5).toFixed(1));
+      return (
+        <KpiProvenanceCard
+          value={`${pct}%`}
+          delta={`+${(pct - 91.2).toFixed(1)}%`}
+          currentRatio={pct / 100}
+        />
+      );
+    }
 
     default:
       return null;

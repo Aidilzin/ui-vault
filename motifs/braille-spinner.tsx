@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface BrailleSpinnerProps {
   size?: number;
   label?: string;

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import {
   Activity,
   BookOpen,
+  Blocks,
   FlaskConical,
   GitFork,
   Grid2x2,
@@ -14,7 +15,10 @@ import {
 } from "lucide-react";
 import {
   animationNodes,
+  audioNodes,
   layoutNodes,
+  motifNodes,
+  patternNodes,
   styleNodes,
   telemetryNodes,
   textureNodes,
@@ -26,6 +30,7 @@ import { MAX_LAB_ANIMATIONS } from "../lib/lab-helpers";
 export type ActiveTab =
   | "animations"
   | "styles"
+  | "patterns"
   | "foundations"
   | "relations"
   | "labs"
@@ -82,7 +87,9 @@ export function TopCommandBar({
     textureNodes.length +
     typographyNodes.length +
     layoutNodes.length +
-    telemetryNodes.length;
+    telemetryNodes.length +
+    motifNodes.length +
+    audioNodes.length;
 
   return (
     <header className="cmd-header">
@@ -122,6 +129,17 @@ export function TopCommandBar({
           <button
             type="button"
             className="cmd-tab"
+            data-active={activeTab === "patterns"}
+            onClick={() => onTabChange("patterns")}
+          >
+            <Blocks size={13} />
+            <span>Patterns</span>
+            <span className="cmd-tab-count">{patternNodes.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className="cmd-tab"
             data-active={activeTab === "foundations"}
             onClick={() => onTabChange("foundations")}
           >
@@ -138,8 +156,8 @@ export function TopCommandBar({
             onClick={() => onTabChange("relations")}
           >
             <GitFork size={13} />
-            <span className="cmd-tab-label-full">Relations &amp; Hybrids</span>
-            <span className="cmd-tab-label-short">Relations</span>
+            <span className="cmd-tab-label-full">Relations</span>
+            <span className="cmd-tab-label-short">Rels</span>
           </button>
 
           <button
@@ -153,17 +171,6 @@ export function TopCommandBar({
             <span className="cmd-tab-count">
               {labAnimCount}/{MAX_LAB_ANIMATIONS}
             </span>
-          </button>
-
-          <button
-            type="button"
-            className="cmd-tab"
-            data-active={activeTab === "references"}
-            onClick={() => onTabChange("references")}
-          >
-            <BookOpen size={13} />
-            <span className="cmd-tab-label-full">References</span>
-            <span className="cmd-tab-label-short">Refs</span>
           </button>
         </nav>
 
@@ -213,6 +220,18 @@ export function TopCommandBar({
             <span className="cmd-motion-label-short">
               {reducedMotion ? "RM: ON" : "Motion"}
             </span>
+          </button>
+
+          <button
+            type="button"
+            className="cmd-motion-btn"
+            data-active={activeTab === "references"}
+            onClick={() => onTabChange("references")}
+            title="Curated References & Inspiration Directory"
+            aria-label="Open References"
+            style={{ padding: "5px 8px" }}
+          >
+            <BookOpen size={13} />
           </button>
 
           <span className="badge badge-emerald cmd-live-badge" title="Synced directly with parent vault">

@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface SteppedBlockLoaderProps {
   size?: number;
   label?: string;

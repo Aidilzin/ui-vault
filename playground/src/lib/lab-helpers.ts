@@ -6,8 +6,11 @@ import {
   styleNodes,
   vaultRelations,
   type AnimationNode,
+  type AudioNode,
   type HybridRecipe,
   type LayoutNode,
+  type MotifNode,
+  type PatternNode,
   type StyleNode,
   type TelemetryNode,
   type TextureNode,
@@ -18,6 +21,8 @@ import { getSlotBadgeLabel } from "./lab-slots";
 
 export const MAX_LAB_ANIMATIONS = 6;
 export const MAX_LAB_TELEMETRY = 3;
+export const MAX_LAB_PATTERNS = 2;
+export const MAX_LAB_MOTIFS = 2;
 
 export type LabTemplateId = "landing" | "workbench" | "editorial";
 
@@ -31,6 +36,10 @@ export interface LabState {
   textureOpacity: number;
   typographyId: string | null;
   telemetryIds: string[];
+  patternIds: string[];
+  motifIds: string[];
+  audioId: string | null;
+  audioMuted: boolean;
   template: LabTemplateId;
   backdropOpacity: number;
   viewport: LabViewportMode;
@@ -44,6 +53,10 @@ export const DEFAULT_LAB_STATE: LabState = {
   textureOpacity: 0.16,
   typographyId: null,
   telemetryIds: [],
+  patternIds: [],
+  motifIds: [],
+  audioId: null,
+  audioMuted: true,
   template: "landing",
   backdropOpacity: 0.38,
   viewport: "desktop",
@@ -72,7 +85,10 @@ export function evaluateLabMix(
   textureId: string | null = null,
   typographyId: string | null = null,
   layoutId: string | null = null,
-  telemetryIds: string[] = []
+  telemetryIds: string[] = [],
+  patternIds: string[] = [],
+  motifIds: string[] = [],
+  audioId: string | null = null
 ): LabMixEvaluation {
   const pairs: LabPairEdge[] = [];
   const clashes: LabPairEdge[] = [];
@@ -124,12 +140,28 @@ export function evaluateLabMix(
     if (layoutId) checkEdge(layoutId, telId, false);
   }
 
+  for (const patId of patternIds) {
+    checkEdge(styleId, patId, true);
+    if (layoutId) checkEdge(layoutId, patId, false);
+  }
+
+  for (const motId of motifIds) {
+    checkEdge(styleId, motId, true);
+  }
+
+  if (audioId) {
+    checkEdge(styleId, audioId, true);
+  }
+
   const hasExtras =
     animationIds.length > 0 ||
     Boolean(layoutId) ||
     Boolean(textureId) ||
     Boolean(typographyId) ||
-    telemetryIds.length > 0;
+    telemetryIds.length > 0 ||
+    patternIds.length > 0 ||
+    motifIds.length > 0 ||
+    Boolean(audioId);
 
   let status: LabCompatibilityStatus = "EXPERIMENTAL MIX";
   if (clashes.length > 0) {
@@ -239,6 +271,9 @@ export function resolveHybridToLabMix(hybrid: HybridRecipe): {
   textureOpacity?: number;
   typographyId: string | null;
   telemetryIds: string[];
+  patternIds: string[];
+  motifIds: string[];
+  audioId: string | null;
   suggestedTemplate?: LabTemplateId;
 } {
   const styleExists = nodeById.get(hybrid.baseStyle)?.kind === "style";
@@ -267,6 +302,19 @@ export function resolveHybridToLabMix(hybrid: HybridRecipe): {
     .filter((id) => nodeById.get(id)?.kind === "telemetry")
     .slice(0, MAX_LAB_TELEMETRY);
 
+  const patternIds = (hybrid.patterns ?? [])
+    .filter((id) => nodeById.get(id)?.kind === "pattern")
+    .slice(0, MAX_LAB_PATTERNS);
+
+  const motifIds = (hybrid.motifs ?? [])
+    .filter((id) => nodeById.get(id)?.kind === "motif")
+    .slice(0, MAX_LAB_MOTIFS);
+
+  const audioId =
+    hybrid.audio && nodeById.get(hybrid.audio)?.kind === "audio"
+      ? hybrid.audio
+      : null;
+
   const hasAgentic = animationIds.some(
     (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "ai-agentic"
   );
@@ -285,6 +333,9 @@ export function resolveHybridToLabMix(hybrid: HybridRecipe): {
     textureOpacity,
     typographyId,
     telemetryIds,
+    patternIds,
+    motifIds,
+    audioId,
     suggestedTemplate,
   };
 }
@@ -295,7 +346,10 @@ export function buildLabShadcnCommand(
   textureId: string | null = null,
   typographyId: string | null = null,
   layoutId: string | null = null,
-  telemetryIds: string[] = []
+  telemetryIds: string[] = [],
+  patternIds: string[] = [],
+  motifIds: string[] = [],
+  audioId: string | null = null
 ): string {
   const items: string[] = [];
   const style = nodeById.get(styleId);
@@ -316,6 +370,18 @@ export function buildLabShadcnCommand(
     const tel = nodeById.get(id);
     if (tel) items.push(tel.registryItem);
   }
+  for (const id of patternIds) {
+    const pat = nodeById.get(id);
+    if (pat) items.push(pat.registryItem);
+  }
+  for (const id of motifIds) {
+    const mot = nodeById.get(id);
+    if (mot) items.push(mot.registryItem);
+  }
+  if (audioId) {
+    const aud = nodeById.get(audioId);
+    if (aud) items.push(aud.registryItem);
+  }
   for (const id of animationIds) {
     const anim = nodeById.get(id);
     if (anim) items.push(anim.registryItem);
@@ -332,7 +398,10 @@ export function buildLabAgentPrompt(
   textureOpacity = DEFAULT_LAB_STATE.textureOpacity,
   typographyId: string | null = null,
   layoutId: string | null = null,
-  telemetryIds: string[] = []
+  telemetryIds: string[] = [],
+  patternIds: string[] = [],
+  motifIds: string[] = [],
+  audioId: string | null = null
 ): string {
   const style = nodeById.get(styleId) as StyleNode | undefined;
   const layout = layoutId
@@ -347,6 +416,15 @@ export function buildLabAgentPrompt(
   const telemetries = telemetryIds
     .map((id) => nodeById.get(id))
     .filter((n): n is TelemetryNode => Boolean(n && n.kind === "telemetry"));
+  const patterns = patternIds
+    .map((id) => nodeById.get(id))
+    .filter((n): n is PatternNode => Boolean(n && n.kind === "pattern"));
+  const motifs = motifIds
+    .map((id) => nodeById.get(id))
+    .filter((n): n is MotifNode => Boolean(n && n.kind === "motif"));
+  const audio = audioId
+    ? (nodeById.get(audioId) as AudioNode | undefined)
+    : undefined;
   const clusterMeta = style ? vaultRelations.clusters[style.cluster] : null;
   const anims = animationIds
     .map((id) => nodeById.get(id))
@@ -358,7 +436,10 @@ export function buildLabAgentPrompt(
     textureId,
     typographyId,
     layoutId,
-    telemetryIds
+    telemetryIds,
+    patternIds,
+    motifIds,
+    audioId
   );
 
   const animLines =
@@ -386,7 +467,7 @@ export function buildLabAgentPrompt(
         : "SaaS Developer Platform Landing Page";
 
   const lines: string[] = [
-    `Build a cohesive React + TypeScript ${templateLabel} using the UI Vault 6-layer stack below.`,
+    `Build a cohesive React + TypeScript ${templateLabel} using the UI Vault 9-layer stack below.`,
     ``,
     `1. Base Visual Style:`,
     `- Style ID: \`${styleId}\`${style ? ` (${style.cluster} · tier: ${style.tier})` : ""}`,
@@ -432,9 +513,33 @@ export function buildLabAgentPrompt(
     );
   }
 
+  if (patterns.length > 0) {
+    lines.push(
+      ``,
+      `6. Functional UX Patterns (${patterns.length}):`,
+      ...patterns.map((p) => `- \`${p.id}\` (${p.group}, ${p.path})`)
+    );
+  }
+
+  if (motifs.length > 0) {
+    lines.push(
+      ``,
+      `7. Structural Motifs & Loaders (${motifs.length}):`,
+      ...motifs.map((m) => `- \`${m.id}\` (${m.group}, ${m.path})`)
+    );
+  }
+
+  if (audio) {
+    lines.push(
+      ``,
+      `8. Procedural Micro-Audio (muted by default, gesture-unlocked):`,
+      `- \`${audio.id}\` (${audio.group}, ${audio.path})`
+    );
+  }
+
   lines.push(
     ``,
-    `6. Animation Primitives & Page Slots (${anims.length}):`,
+    `9. Animation Primitives & Page Slots (${anims.length}):`,
     animLines
   );
 
@@ -448,9 +553,9 @@ export function buildLabAgentPrompt(
     `\`\`\``,
     ``,
     `Implementation Rules:`,
-    `1. Scope base style (\`tokens.css\`), layout tokens (\`--lay-*\`), telemetry tokens (\`--tel-*\`), typography (\`.type-*\`), and surface textures (\`.tx-*\`) cleanly without mutating global \`:root\` defaults.`,
-    `2. Compose the selected zero-dependency telemetry charts and animations directly into the layout slots.`,
-    `3. Honor \`prefers-reduced-motion: reduce\` across every animated and live-telemetry surface.`
+    `1. Scope base style (\`tokens.css\`), layout tokens (\`--lay-*\`), telemetry tokens (\`--tel-*\`), pattern tokens (\`--pat-*\`), motif tokens (\`--mot-*\`), typography (\`.type-*\`), and surface textures (\`.tx-*\`) cleanly without mutating global \`:root\` defaults.`,
+    `2. Compose the selected zero-dependency telemetry charts, patterns, motifs, and animations directly into the layout slots.`,
+    `3. Keep procedural Web Audio muted by default until user gesture unlock and honor \`prefers-reduced-motion: reduce\` across every surface.`
   );
 
   return lines.join("\n");
@@ -464,6 +569,7 @@ export interface ParsedUrlState {
 const VALID_TABS = new Set<ActiveTab>([
   "animations",
   "styles",
+  "patterns",
   "foundations",
   "relations",
   "labs",
@@ -516,6 +622,34 @@ export function readUrlState(): ParsedUrlState {
       ).slice(0, MAX_LAB_TELEMETRY)
     : [];
 
+  const rawPat = params.get("pat");
+  const patternIds = rawPat
+    ? Array.from(
+        new Set(
+          rawPat
+            .split(",")
+            .map((s) => s.trim())
+            .filter((id) => nodeById.get(id)?.kind === "pattern")
+        )
+      ).slice(0, MAX_LAB_PATTERNS)
+    : [];
+
+  const rawMot = params.get("mot");
+  const motifIds = rawMot
+    ? Array.from(
+        new Set(
+          rawMot
+            .split(",")
+            .map((s) => s.trim())
+            .filter((id) => nodeById.get(id)?.kind === "motif")
+        )
+      ).slice(0, MAX_LAB_MOTIFS)
+    : [];
+
+  const rawAud = params.get("aud");
+  const audioId =
+    rawAud && nodeById.get(rawAud)?.kind === "audio" ? rawAud : null;
+
   const rawTex = params.get("tex");
   const validTexNode =
     rawTex && nodeById.get(rawTex)?.kind === "texture"
@@ -560,6 +694,10 @@ export function readUrlState(): ParsedUrlState {
       textureOpacity,
       typographyId,
       telemetryIds,
+      patternIds,
+      motifIds,
+      audioId,
+      audioMuted: true,
       template,
       backdropOpacity: DEFAULT_LAB_STATE.backdropOpacity,
       viewport,
@@ -585,6 +723,15 @@ export function buildLabShareUrl(lab: LabState): string {
   }
   if (lab.telemetryIds.length > 0) {
     url.searchParams.set("tel", lab.telemetryIds.join(","));
+  }
+  if (lab.patternIds.length > 0) {
+    url.searchParams.set("pat", lab.patternIds.join(","));
+  }
+  if (lab.motifIds.length > 0) {
+    url.searchParams.set("mot", lab.motifIds.join(","));
+  }
+  if (lab.audioId) {
+    url.searchParams.set("aud", lab.audioId);
   }
   if (lab.viewport !== "desktop") {
     url.searchParams.set("vp", lab.viewport);
@@ -620,6 +767,21 @@ export function syncUrlState(tab: ActiveTab, lab: LabState): void {
     } else {
       url.searchParams.delete("tel");
     }
+    if (lab.patternIds.length > 0) {
+      url.searchParams.set("pat", lab.patternIds.join(","));
+    } else {
+      url.searchParams.delete("pat");
+    }
+    if (lab.motifIds.length > 0) {
+      url.searchParams.set("mot", lab.motifIds.join(","));
+    } else {
+      url.searchParams.delete("mot");
+    }
+    if (lab.audioId) {
+      url.searchParams.set("aud", lab.audioId);
+    } else {
+      url.searchParams.delete("aud");
+    }
     if (lab.viewport !== "desktop") {
       url.searchParams.set("vp", lab.viewport);
     } else {
@@ -636,6 +798,9 @@ export function syncUrlState(tab: ActiveTab, lab: LabState): void {
     url.searchParams.delete("texOp");
     url.searchParams.delete("type");
     url.searchParams.delete("tel");
+    url.searchParams.delete("pat");
+    url.searchParams.delete("mot");
+    url.searchParams.delete("aud");
     if (tab === "animations") {
       url.searchParams.delete("tab");
     } else {

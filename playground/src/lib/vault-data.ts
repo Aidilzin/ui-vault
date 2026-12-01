@@ -1,10 +1,11 @@
 import relationsJson from "@vault/relations.json";
 import bookmarksRaw from "@vault/references/bookmarks.md?raw";
 
-// Bundle all scoped texture (.tx-*), typography (.type-*), and layout (.lay-*) stylesheets natively
+// Bundle all scoped texture (.tx-*), typography (.type-*), layout (.lay-*), and pattern (.pat-*) stylesheets natively
 import.meta.glob("@vault/textures/*.css", { eager: true });
 import.meta.glob("@vault/typography/*/typography.css", { eager: true });
 import.meta.glob("@vault/layouts/*/*.css", { eager: true });
+import.meta.glob("@vault/patterns/*/*.css", { eager: true });
 
 const styleMdGlobs = import.meta.glob("@vault/styles/*/*/STYLE.md", {
   query: "?raw",
@@ -61,6 +62,36 @@ const layoutCssGlobs = import.meta.glob("@vault/layouts/*/*.css", {
 }) as Record<string, string>;
 
 const telemetryRawGlobs = import.meta.glob("@vault/telemetry/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+const patternMdGlobs = import.meta.glob("@vault/patterns/*/PATTERN.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+const patternTsxGlobs = import.meta.glob("@vault/patterns/*/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+const patternCssGlobs = import.meta.glob("@vault/patterns/*/*.css", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+const motifRawGlobs = import.meta.glob("@vault/motifs/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+const audioRawGlobs = import.meta.glob("@vault/audio/*.ts", {
   query: "?raw",
   import: "default",
   eager: true,
@@ -176,13 +207,54 @@ export interface TelemetryNode {
   clashesWith: string[];
 }
 
+export interface PatternNode {
+  id: string;
+  name: string;
+  kind: "pattern";
+  group: string;
+  tier: TierId;
+  labSlot?: string;
+  path: string;
+  registryItem: string;
+  pairsWith: string[];
+  clashesWith: string[];
+}
+
+export interface MotifNode {
+  id: string;
+  name: string;
+  kind: "motif";
+  group: string;
+  tier: TierId;
+  labSlot?: string;
+  path: string;
+  registryItem: string;
+  pairsWith: string[];
+  clashesWith: string[];
+}
+
+export interface AudioNode {
+  id: string;
+  name: string;
+  kind: "audio";
+  group: string;
+  tier: TierId;
+  path: string;
+  registryItem: string;
+  pairsWith: string[];
+  clashesWith: string[];
+}
+
 export type VaultNode =
   | StyleNode
   | AnimationNode
   | TextureNode
   | TypographyNode
   | LayoutNode
-  | TelemetryNode;
+  | TelemetryNode
+  | PatternNode
+  | MotifNode
+  | AudioNode;
 
 export interface HybridRecipe {
   id: string;
@@ -192,6 +264,9 @@ export interface HybridRecipe {
   texture?: string;
   typography?: string;
   telemetry?: string[];
+  patterns?: string[];
+  motifs?: string[];
+  audio?: string;
   accents: string[];
   bestFor: string;
 }
@@ -204,6 +279,9 @@ export interface VaultRelations {
   typography: string[];
   layouts: string[];
   telemetry: string[];
+  patterns: string[];
+  motifs: string[];
+  audio: string[];
   nodes: VaultNode[];
   hybrids: HybridRecipe[];
   externalRegistries: Record<string, string>;
@@ -242,6 +320,18 @@ export const telemetryNodes: TelemetryNode[] = vaultRelations.nodes.filter(
   (n): n is TelemetryNode => n.kind === "telemetry"
 );
 
+export const patternNodes: PatternNode[] = vaultRelations.nodes.filter(
+  (n): n is PatternNode => n.kind === "pattern"
+);
+
+export const motifNodes: MotifNode[] = vaultRelations.nodes.filter(
+  (n): n is MotifNode => n.kind === "motif"
+);
+
+export const audioNodes: AudioNode[] = vaultRelations.nodes.filter(
+  (n): n is AudioNode => n.kind === "audio"
+);
+
 export const nodeById = new Map<string, VaultNode>(
   vaultRelations.nodes.map((node) => [node.id, node])
 );
@@ -276,6 +366,11 @@ export const layoutMdById: Record<string, string> = buildMapByDirName(layoutMdGl
 export const layoutTsxById: Record<string, string> = buildMapByDirName(layoutTsxGlobs);
 export const layoutCssById: Record<string, string> = buildMapByDirName(layoutCssGlobs);
 export const telemetryRawById: Record<string, string> = buildMapByFileStem(telemetryRawGlobs);
+export const patternMdById: Record<string, string> = buildMapByDirName(patternMdGlobs);
+export const patternTsxById: Record<string, string> = buildMapByDirName(patternTsxGlobs);
+export const patternCssById: Record<string, string> = buildMapByDirName(patternCssGlobs);
+export const motifRawById: Record<string, string> = buildMapByFileStem(motifRawGlobs);
+export const audioRawById: Record<string, string> = buildMapByFileStem(audioRawGlobs);
 export const bookmarksMarkdown = bookmarksRaw;
 
 export function getShadcnAddCommand(registryItems: string | string[]): string {
@@ -292,6 +387,9 @@ export function getHybridBundleCommand(hybrid: HybridRecipe): string {
     ...(hybrid.texture ? [hybrid.texture] : []),
     ...(hybrid.typography ? [hybrid.typography] : []),
     ...(hybrid.telemetry ?? []),
+    ...(hybrid.patterns ?? []),
+    ...(hybrid.motifs ?? []),
+    ...(hybrid.audio ? [hybrid.audio] : []),
     ...hybrid.accents,
   ];
   const registryItems = ids

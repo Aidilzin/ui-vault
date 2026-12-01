@@ -10,6 +10,8 @@ const catalogDir = path.join(rootDir, "docs", "catalog");
 const PLAYGROUND_BASE = "https://aidilzin.github.io/ui-vault/";
 const MAX_LAB_ANIMATIONS = 6;
 const MAX_LAB_TELEMETRY = 3;
+const MAX_LAB_PATTERNS = 2;
+const MAX_LAB_MOTIFS = 2;
 
 const FEATURED_HYBRID_IDS = [
   "tactical-space",
@@ -25,15 +27,23 @@ const nodeById = new Map((relations.nodes ?? []).map((n) => [n.id, n]));
 
 const styleNodes = (relations.nodes ?? []).filter((n) => n.kind === "style");
 const animNodes = (relations.nodes ?? []).filter((n) => n.kind === "animation");
+const patternNodes = (relations.nodes ?? []).filter((n) => n.kind === "pattern");
 const textureNodes = (relations.nodes ?? []).filter((n) => n.kind === "texture");
 const typographyNodes = (relations.nodes ?? []).filter((n) => n.kind === "typography");
 const layoutNodes = (relations.nodes ?? []).filter((n) => n.kind === "layout");
 const telemetryNodes = (relations.nodes ?? []).filter((n) => n.kind === "telemetry");
+const motifNodes = (relations.nodes ?? []).filter((n) => n.kind === "motif");
+const audioNodes = (relations.nodes ?? []).filter((n) => n.kind === "audio");
 const hybrids = relations.hybrids ?? [];
 
 const foundationsCount =
-  textureNodes.length + typographyNodes.length + layoutNodes.length + telemetryNodes.length;
-const totalItems = styleNodes.length + animNodes.length + foundationsCount;
+  textureNodes.length +
+  typographyNodes.length +
+  layoutNodes.length +
+  telemetryNodes.length +
+  motifNodes.length +
+  audioNodes.length;
+const totalItems = styleNodes.length + animNodes.length + patternNodes.length + foundationsCount;
 
 function replaceBlock(content, marker, replacement) {
   const start = `<!-- VAULT:${marker}:START -->`;
@@ -52,10 +62,6 @@ function replaceBlock(content, marker, replacement) {
   );
 }
 
-/**
- * Mirrors playground/src/lib/lab-helpers.ts (`resolveHybridToLabMix` + `buildLabShareUrl`)
- * so every "Launch in Labs" link hydrates cleanly with 0 errors.
- */
 function buildLaunchInLabsUrl(hybrid) {
   const styleNode = nodeById.get(hybrid.baseStyle);
   const styleId = styleNode?.kind === "style" ? hybrid.baseStyle : "fui-tactical";
@@ -99,6 +105,24 @@ function buildLaunchInLabsUrl(hybrid) {
     parts.push(`tel=${telIds.map(encodeURIComponent).join(",")}`);
   }
 
+  const patIds = (hybrid.patterns ?? [])
+    .filter((id) => nodeById.get(id)?.kind === "pattern")
+    .slice(0, MAX_LAB_PATTERNS);
+  if (patIds.length > 0) {
+    parts.push(`pat=${patIds.map(encodeURIComponent).join(",")}`);
+  }
+
+  const motIds = (hybrid.motifs ?? [])
+    .filter((id) => nodeById.get(id)?.kind === "motif")
+    .slice(0, MAX_LAB_MOTIFS);
+  if (motIds.length > 0) {
+    parts.push(`mot=${motIds.map(encodeURIComponent).join(",")}`);
+  }
+
+  if (hybrid.audio && nodeById.get(hybrid.audio)?.kind === "audio") {
+    parts.push(`aud=${encodeURIComponent(hybrid.audio)}`);
+  }
+
   return `${PLAYGROUND_BASE}?${parts.join("&")}`;
 }
 
@@ -109,11 +133,12 @@ function getHybridRegistryItems(hybrid) {
     ...(hybrid.texture ? [hybrid.texture] : []),
     ...(hybrid.typography ? [hybrid.typography] : []),
     ...(hybrid.telemetry ?? []),
+    ...(hybrid.patterns ?? []),
+    ...(hybrid.motifs ?? []),
+    ...(hybrid.audio ? [hybrid.audio] : []),
     ...(hybrid.accents ?? []),
   ];
-  return ids
-    .map((id) => nodeById.get(id)?.registryItem)
-    .filter(Boolean);
+  return ids.map((id) => nodeById.get(id)?.registryItem).filter(Boolean);
 }
 
 function formatHybridStack(hybrid) {
@@ -122,15 +147,15 @@ function formatHybridStack(hybrid) {
   if (hybrid.texture) parts.push(`tex:\`${hybrid.texture}\``);
   if (hybrid.typography) parts.push(`type:\`${hybrid.typography}\``);
   for (const t of hybrid.telemetry ?? []) parts.push(`tel:\`${t}\``);
+  for (const p of hybrid.patterns ?? []) parts.push(`pat:\`${p}\``);
+  for (const m of hybrid.motifs ?? []) parts.push(`mot:\`${m}\``);
+  if (hybrid.audio) parts.push(`aud:\`${hybrid.audio}\``);
   for (const a of hybrid.accents ?? []) parts.push(`\`${a}\``);
   return parts.join(" + ");
 }
 
-const navHeader = `← [README](../../README.md) · [Styles (${styleNodes.length})](./styles.md) · [Animations (${animNodes.length})](./animations.md) · [Foundations (${foundationsCount})](./foundations.md) · [Hybrids (${hybrids.length})](./hybrids.md) · [Live Playground ↗](${PLAYGROUND_BASE})`;
+const navHeader = `← [README](../../README.md) · [Styles (${styleNodes.length})](./styles.md) · [Animations (${animNodes.length})](./animations.md) · [Patterns (${patternNodes.length})](./patterns.md) · [Foundations (${foundationsCount})](./foundations.md) · [Hybrids (${hybrids.length})](./hybrids.md) · [Live Playground ↗](${PLAYGROUND_BASE})`;
 
-// ============================================================================
-// 1. Auto-Generated docs/catalog/*.md
-// ============================================================================
 fs.mkdirSync(catalogDir, { recursive: true });
 
 // 1a. docs/catalog/styles.md
@@ -143,9 +168,7 @@ const stylesDoc = [
   "",
 ];
 for (const [clusterId, meta] of Object.entries(relations.clusters)) {
-  const clusterStyles = (meta.styles ?? [])
-    .map((id) => nodeById.get(id))
-    .filter(Boolean);
+  const clusterStyles = (meta.styles ?? []).map((id) => nodeById.get(id)).filter(Boolean);
   stylesDoc.push(`## \`${clusterId}\` — ${meta.label} (${clusterStyles.length})`);
   stylesDoc.push("");
   stylesDoc.push(`> **DNA:** ${meta.dna}`);
@@ -154,9 +177,7 @@ for (const [clusterId, meta] of Object.entries(relations.clusters)) {
   stylesDoc.push("| :--- | :--- | :--- | :--- |");
   for (const node of clusterStyles) {
     const pairings = (node.pairsWith ?? []).map((p) => `\`${p}\``).join(", ");
-    stylesDoc.push(
-      `| \`${node.id}\` | \`${node.tier}\` | ${pairings} | \`${node.registryItem}\` |`
-    );
+    stylesDoc.push(`| \`${node.id}\` | \`${node.tier}\` | ${pairings} | \`${node.registryItem}\` |`);
   }
   stylesDoc.push("");
 }
@@ -188,13 +209,33 @@ for (const mechanic of relations.mechanics ?? []) {
 }
 fs.writeFileSync(path.join(catalogDir, "animations.md"), animsDoc.join("\n"), "utf8");
 
-// 1c. docs/catalog/foundations.md
+// 1c. docs/catalog/patterns.md
+const patternsDoc = [
+  navHeader,
+  "",
+  `# Functional UX Patterns Catalog (${patternNodes.length})`,
+  "",
+  `${patternNodes.length} keyboard-first, ARIA-compliant UX workflows and hard-state primitives parameterized by adaptive \`--pat-*\` tokens with \`dependencies: []\`.`,
+  "",
+  "| Pattern | Group | Tier | Key Pairings | `shadcn` Item |",
+  "| :--- | :--- | :--- | :--- | :--- |",
+];
+for (const pat of patternNodes) {
+  const pairings = (pat.pairsWith ?? []).slice(0, 4).map((p) => `\`${p}\``).join(", ");
+  patternsDoc.push(
+    `| **${pat.name ?? pat.id}** (\`${pat.id}\`) | \`${pat.group ?? ""}\` | \`${pat.tier}\` | ${pairings} | \`${pat.registryItem}\` |`
+  );
+}
+patternsDoc.push("");
+fs.writeFileSync(path.join(catalogDir, "patterns.md"), patternsDoc.join("\n"), "utf8");
+
+// 1d. docs/catalog/foundations.md
 const foundationsDoc = [
   navHeader,
   "",
   `# Foundations Catalog (${foundationsCount})`,
   "",
-  `Jump to: [Textures (${textureNodes.length})](#textures) · [Typography (${typographyNodes.length})](#typography) · [Layouts (${layoutNodes.length})](#layouts) · [Telemetry (${telemetryNodes.length})](#telemetry)`,
+  `Jump to: [Textures (${textureNodes.length})](#textures) · [Typography (${typographyNodes.length})](#typography) · [Layouts (${layoutNodes.length})](#layouts) · [Telemetry (${telemetryNodes.length})](#telemetry) · [Motifs (${motifNodes.length})](#motifs) · [Audio (${audioNodes.length})](#audio)`,
   "",
   "## Textures",
   "",
@@ -254,10 +295,40 @@ for (const tel of telemetryNodes) {
     `| **${tel.name ?? tel.id}** (\`${tel.id}\`) | \`${tel.tier}\` | ${engines} | \`${tel.perfTier}\` | \`${tel.reducedMotion}\` | \`${tel.registryItem}\` |`
   );
 }
+foundationsDoc.push(
+  "",
+  "## Motifs",
+  "",
+  `${motifNodes.length} pure SVG/CSS structural chrome ornaments and non-generic loaders adapting to \`currentColor\` and \`--mot-accent\`.`,
+  "",
+  "| Motif | Group | Tier | Key Pairings | `shadcn` Item |",
+  "| :--- | :--- | :--- | :--- | :--- |"
+);
+for (const mot of motifNodes) {
+  const pairings = (mot.pairsWith ?? []).slice(0, 4).map((p) => `\`${p}\``).join(", ");
+  foundationsDoc.push(
+    `| **${mot.name ?? mot.id}** (\`${mot.id}\`) | \`${mot.group ?? ""}\` | \`${mot.tier}\` | ${pairings} | \`${mot.registryItem}\` |`
+  );
+}
+foundationsDoc.push(
+  "",
+  "## Audio",
+  "",
+  `${audioNodes.length} zero-asset procedural Web Audio API micro-sound recipes — SSR-safe, gesture-unlocked, muted by default, \`dependencies: []\`.`,
+  "",
+  "| Audio Recipe | Group | Tier | Key Pairings | `shadcn` Item |",
+  "| :--- | :--- | :--- | :--- | :--- |"
+);
+for (const aud of audioNodes) {
+  const pairings = (aud.pairsWith ?? []).slice(0, 4).map((p) => `\`${p}\``).join(", ");
+  foundationsDoc.push(
+    `| **${aud.name ?? aud.id}** (\`${aud.id}\`) | \`${aud.group ?? ""}\` | \`${aud.tier}\` | ${pairings} | \`${aud.registryItem}\` |`
+  );
+}
 foundationsDoc.push("");
 fs.writeFileSync(path.join(catalogDir, "foundations.md"), foundationsDoc.join("\n"), "utf8");
 
-// 1d. docs/catalog/hybrids.md
+// 1e. docs/catalog/hybrids.md
 const hybridsDoc = [
   navHeader,
   "",
@@ -280,13 +351,11 @@ for (const hybrid of hybrids) {
 hybridsDoc.push("");
 fs.writeFileSync(path.join(catalogDir, "hybrids.md"), hybridsDoc.join("\n"), "utf8");
 
-// ============================================================================
 // 2. Lean Marker Blocks Inside README.md
-// ============================================================================
 const badgesBlock = [
   `[![Live Playground](https://img.shields.io/badge/Playground-Live-38bdf8?style=flat-square&labelColor=0f1115)](${PLAYGROUND_BASE})`,
   `[![Deploy Playground](https://img.shields.io/github/actions/workflow/status/Aidilzin/ui-vault/deploy-playground.yml?branch=main&style=flat-square&label=Pages&labelColor=0f1115)](https://github.com/Aidilzin/ui-vault/actions/workflows/deploy-playground.yml)`,
-  `[![Registry Items](https://img.shields.io/badge/Registry-${totalItems}%20items%20%C2%B7%206%20layers-34d399?style=flat-square&labelColor=0f1115)](./relations.json)`,
+  `[![Registry Items](https://img.shields.io/badge/Registry-${totalItems}%20items%20%C2%B7%209%20layers-34d399?style=flat-square&labelColor=0f1115)](./relations.json)`,
   `[![License: MIT](https://img.shields.io/badge/License-MIT-8b94a3?style=flat-square&labelColor=0f1115)](./LICENSE)`,
 ].join("\n");
 
@@ -295,16 +364,16 @@ const overviewBlock = [
   "| :--- | ---: | :--- | :--- | :--- |",
   `| **Styles** | ${styleNodes.length} | \`style-*\` | Palette, surface elevation, borders, radii & anti-patterns (\`STYLE.md\` + \`tokens.css\`) | [Catalog](docs/catalog/styles.md) · [Playground ↗](${PLAYGROUND_BASE}?tab=styles) |`,
   `| **Animations** | ${animNodes.length} | \`<name>\` | Strict-TS React/CSS/Canvas motion primitives with \`prefers-reduced-motion\` | [Catalog](docs/catalog/animations.md) · [Playground ↗](${PLAYGROUND_BASE}) |`,
+  `| **Patterns** | ${patternNodes.length} | \`pattern-*\` | Keyboard-first UX workflows & hard states driven by \`--pat-*\` tokens | [Catalog](docs/catalog/patterns.md) · [Playground ↗](${PLAYGROUND_BASE}?tab=patterns) |`,
   `| **Textures** | ${textureNodes.length} | \`texture-*\` | Zero-JS adaptive surface & overlay CSS layers (\`--tx-color\`, \`--tx-opacity\`) | [Catalog](docs/catalog/foundations.md#textures) · [Playground ↗](${PLAYGROUND_BASE}?tab=foundations) |`,
   `| **Typography** | ${typographyNodes.length} | \`type-*\` | Scoped fluid \`clamp()\` pairings, \`tabular-nums\` & OpenType rules | [Catalog](docs/catalog/foundations.md#typography) · [Playground ↗](${PLAYGROUND_BASE}?tab=foundations) |`,
   `| **Layouts** | ${layoutNodes.length} | \`layout-*\` | Container-query (\`@container\`) page shells driven by \`--lay-*\` tokens | [Catalog](docs/catalog/foundations.md#layouts) · [Playground ↗](${PLAYGROUND_BASE}?tab=foundations) |`,
   `| **Telemetry** | ${telemetryNodes.length} | \`telemetry-*\` | Zero-library SVG/React micro-charts with WCAG-safe \`--tel-*\` tokens | [Catalog](docs/catalog/foundations.md#telemetry) · [Playground ↗](${PLAYGROUND_BASE}?tab=foundations) |`,
+  `| **Motifs** | ${motifNodes.length} | \`motif-*\` | Pure SVG/CSS structural chrome ornaments & non-generic loaders (\`--mot-*\`) | [Catalog](docs/catalog/foundations.md#motifs) · [Playground ↗](${PLAYGROUND_BASE}?tab=foundations) |`,
+  `| **Audio** | ${audioNodes.length} | \`audio-*\` | Zero-asset procedural Web Audio API micro-sounds (muted by default) | [Catalog](docs/catalog/foundations.md#audio) · [Playground ↗](${PLAYGROUND_BASE}?tab=foundations) |`,
 ].join("\n");
 
-const featuredHybrids = FEATURED_HYBRID_IDS
-  .map((id) => hybrids.find((h) => h.id === id))
-  .filter(Boolean);
-
+const featuredHybrids = FEATURED_HYBRID_IDS.map((id) => hybrids.find((h) => h.id === id)).filter(Boolean);
 const featuredBlock = [
   "| Recipe | Multi-Layer Stack | Install Bundle | Live Studio |",
   "| :--- | :--- | :--- | :--- |",
@@ -318,9 +387,7 @@ for (const hybrid of featuredHybrids) {
   );
 }
 featuredBlock.push("");
-featuredBlock.push(
-  `View all ${hybrids.length} hybrid recipes → [docs/catalog/hybrids.md](docs/catalog/hybrids.md)`
-);
+featuredBlock.push(`View all ${hybrids.length} hybrid recipes → [docs/catalog/hybrids.md](docs/catalog/hybrids.md)`);
 
 let readme = fs.readFileSync(readmePath, "utf8");
 readme = replaceBlock(readme, "BADGES", badgesBlock);
@@ -329,5 +396,5 @@ readme = replaceBlock(readme, "FEATURED_HYBRIDS", featuredBlock.join("\n"));
 fs.writeFileSync(readmePath, readme, "utf8");
 
 console.log(
-  `✔ Synced README.md & docs/catalog/* (${totalItems} items: ${styleNodes.length} styles, ${animNodes.length} animations, ${textureNodes.length} textures, ${typographyNodes.length} typography, ${layoutNodes.length} layouts, ${telemetryNodes.length} telemetry, ${hybrids.length} hybrids).`
+  `✔ Synced README.md & docs/catalog/* (${totalItems} items: ${styleNodes.length} styles, ${animNodes.length} animations, ${patternNodes.length} patterns, ${textureNodes.length} textures, ${typographyNodes.length} typography, ${layoutNodes.length} layouts, ${telemetryNodes.length} telemetry, ${motifNodes.length} motifs, ${audioNodes.length} audio, ${hybrids.length} hybrids).`
 );

@@ -61,6 +61,7 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "pixel-hover-grid": "hero-bg",
   "magnet-lines": "hero-bg",
   "flickering-telemetry-grid": "hero-bg",
+  "caustics-shader-bg": "hero-bg",
 
   // hero-title (10)
   "scramble-text": "hero-title",
@@ -82,6 +83,8 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "tactile-press-badge": "hero-cta",
   "click-spark": "hero-cta",
   "slide-to-commit": "hero-cta",
+  "liquid-fill-button": "hero-cta",
+  "pull-cord-switch": "hero-cta",
 
   // metrics (3)
   "count-up": "metrics",
@@ -104,6 +107,8 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "svg-turbulence-hover": "feature-cards",
   "make-way-grid": "feature-cards",
   "folder-paper-fan": "feature-cards",
+  "scratch-reveal-card": "feature-cards",
+  "fluted-glass-panel": "feature-cards",
 
   // scroll-fx (6)
   "scroll-progress-bar": "scroll-fx",
@@ -135,6 +140,9 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "target-bracket-cursor": "interactive-stage",
   "before-after-curtain": "interactive-stage",
   "optical-zoom-lens": "interactive-stage",
+  "coverflow-carousel": "interactive-stage",
+  "voice-waveform-bars": "interactive-stage",
+  "detent-rotary-knob": "interactive-stage",
 
   // overlay (2)
   "velocity-dismiss-drawer": "overlay",

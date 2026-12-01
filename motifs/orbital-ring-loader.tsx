@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface OrbitalRingLoaderProps {
   size?: number;
   label?: string;

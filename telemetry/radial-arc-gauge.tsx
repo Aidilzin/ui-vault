@@ -1,5 +1,3 @@
-import React from "react";
-
 export interface RadialArcGaugeProps {
   value?: number;
   max?: number;

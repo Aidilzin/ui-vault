@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import { TopCommandBar, type ActiveTab } from "./components/TopCommandBar";
 import { AnimationsLab } from "./components/AnimationsLab";
 import { StylesGallery } from "./components/StylesGallery";
+import { PatternsGallery } from "./components/PatternsGallery";
 import {
   FoundationsView,
   type FoundationsSubView,
@@ -117,6 +118,17 @@ export function App() {
       setActiveStyleId(null);
       setFoundationsSubView("telemetry");
       setActiveTab("foundations");
+    } else if (node.kind === "pattern") {
+      setActiveStyleId(null);
+      setActiveTab("patterns");
+    } else if (node.kind === "motif") {
+      setActiveStyleId(null);
+      setFoundationsSubView("motifs");
+      setActiveTab("foundations");
+    } else if (node.kind === "audio") {
+      setActiveStyleId(null);
+      setFoundationsSubView("audio");
+      setActiveTab("foundations");
     }
   }, []);
 
@@ -217,6 +229,42 @@ export function App() {
           ? prev.telemetryIds
           : [...prev.telemetryIds, node.id].slice(-3),
       }));
+    } else if (node.kind === "pattern") {
+      const firstPairedStyle = node.pairsWith.find(
+        (id) => nodeById.get(id)?.kind === "style"
+      );
+      const pairedStyleNode = firstPairedStyle
+        ? styleNodes.find((s) => s.id === firstPairedStyle)
+        : styleNodes.find((s) => getRelationStatus(node.id, s.id) === "pairs");
+
+      setLabState((prev) => ({
+        ...prev,
+        styleId: pairedStyleNode ? pairedStyleNode.id : prev.styleId,
+        patternIds: prev.patternIds.includes(node.id)
+          ? prev.patternIds
+          : [...prev.patternIds, node.id].slice(-2),
+      }));
+    } else if (node.kind === "motif") {
+      const firstPairedStyle = node.pairsWith.find(
+        (id) => nodeById.get(id)?.kind === "style"
+      );
+      const pairedStyleNode = firstPairedStyle
+        ? styleNodes.find((s) => s.id === firstPairedStyle)
+        : styleNodes.find((s) => getRelationStatus(node.id, s.id) === "pairs");
+
+      setLabState((prev) => ({
+        ...prev,
+        styleId: pairedStyleNode ? pairedStyleNode.id : prev.styleId,
+        motifIds: prev.motifIds.includes(node.id)
+          ? prev.motifIds
+          : [...prev.motifIds, node.id].slice(-2),
+      }));
+    } else if (node.kind === "audio") {
+      setLabState((prev) => ({
+        ...prev,
+        audioId: node.id,
+        audioMuted: false,
+      }));
     }
 
     setActiveTab("labs");
@@ -233,6 +281,9 @@ export function App() {
       textureOpacity: mix.textureOpacity ?? prev.textureOpacity,
       typographyId: mix.typographyId,
       telemetryIds: mix.telemetryIds,
+      patternIds: mix.patternIds,
+      motifIds: mix.motifIds,
+      audioId: mix.audioId,
       template: mix.suggestedTemplate ?? prev.template,
     }));
     setActiveTab("labs");
@@ -276,6 +327,15 @@ export function App() {
             onSelectStyle={setActiveStyleId}
             onCopy={handleCopy}
             onJumpToNode={handleJumpToNode}
+          />
+        )}
+
+        {activeTab === "patterns" && (
+          <PatternsGallery
+            searchQuery={searchQuery}
+            onCopy={handleCopy}
+            onJumpToNode={handleJumpToNode}
+            onOpenNodeInLab={handleOpenNodeInLab}
           />
         )}
 

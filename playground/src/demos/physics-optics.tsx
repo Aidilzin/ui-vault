@@ -15,6 +15,8 @@ import { LampHorizonGlow } from "@vault/animations/physics-optics/lamp-horizon-g
 import { GooeyPillNav } from "@vault/animations/physics-optics/gooey-pill-nav";
 import { PerspectiveBook } from "@vault/animations/physics-optics/perspective-book";
 import { OpticalZoomLens } from "@vault/animations/physics-optics/optical-zoom-lens";
+import { CoverflowCarousel } from "@vault/animations/physics-optics/coverflow-carousel";
+import { FlutedGlassPanel } from "@vault/animations/physics-optics/fluted-glass-panel";
 import { Compass, Cpu, Layers, Sparkles, Terminal } from "lucide-react";
 import type { DemoMap, DemoProps } from "./types";
 
@@ -245,4 +247,6 @@ export const physicsOpticsDemos: DemoMap = {
   "gooey-pill-nav": GooeyPillNavDemo,
   "perspective-book": () => <PerspectiveBook />,
   "optical-zoom-lens": () => <OpticalZoomLens style={{ width: "100%", maxWidth: 330 }} />,
+  "coverflow-carousel": () => <CoverflowCarousel />,
+  "fluted-glass-panel": () => <FlutedGlassPanel />,
 };

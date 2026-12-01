@@ -7,6 +7,7 @@ import { AgentApprovalCard } from "@vault/animations/ai-agentic/agent-approval-c
 import { InlineCodeDiff } from "@vault/animations/ai-agentic/inline-code-diff";
 import { SlashPromptComposer } from "@vault/animations/ai-agentic/slash-prompt-composer";
 import { ChainOfThoughtRail } from "@vault/animations/ai-agentic/chain-of-thought-rail";
+import { VoiceWaveformBars } from "@vault/animations/ai-agentic/voice-waveform-bars";
 import type { DemoMap, DemoProps } from "./types";
 
 function StreamingTokenTextDemo({ motionEpoch }: DemoProps) {
@@ -43,4 +44,5 @@ export const aiAgenticDemos: DemoMap = {
   "inline-code-diff": () => <InlineCodeDiff />,
   "slash-prompt-composer": () => <SlashPromptComposer />,
   "chain-of-thought-rail": () => <ChainOfThoughtRail />,
+  "voice-waveform-bars": () => <VoiceWaveformBars />,
 };
