@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "2.0.0",
   "clusters": {
     "01-precision-systems": {
       "label": "Precision Systems",
@@ -170,6 +170,9 @@
     "funnel-conversion-strip",
     "live-equalizer-bars"
   ],
+  "patterns": [],
+  "motifs": [],
+  "audio": [],
   "nodes": [
     {
       "id": "fui-tactical",

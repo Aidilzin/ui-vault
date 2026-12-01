@@ -8,6 +8,9 @@
     "textures/registry.json",
     "typography/registry.json",
     "layouts/registry.json",
-    "telemetry/registry.json"
+    "telemetry/registry.json",
+    "patterns/registry.json",
+    "motifs/registry.json",
+    "audio/registry.json"
   ]
 }

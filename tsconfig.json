@@ -16,6 +16,11 @@
     "layouts/**/*.ts",
     "layouts/**/*.tsx",
     "telemetry/**/*.ts",
-    "telemetry/**/*.tsx"
+    "telemetry/**/*.tsx",
+    "patterns/**/*.ts",
+    "patterns/**/*.tsx",
+    "motifs/**/*.ts",
+    "motifs/**/*.tsx",
+    "audio/**/*.ts"
   ]
 }

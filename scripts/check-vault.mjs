@@ -20,6 +20,9 @@ const texturesReg = readJson("textures/registry.json");
 const typographyReg = readJson("typography/registry.json");
 const layoutsReg = readJson("layouts/registry.json");
 const telemetryReg = readJson("telemetry/registry.json");
+const patternsReg = readJson("patterns/registry.json");
+const motifsReg = readJson("motifs/registry.json");
+const audioReg = readJson("audio/registry.json");
 
 if (
   !relations ||
@@ -28,7 +31,10 @@ if (
   !texturesReg ||
   !typographyReg ||
   !layoutsReg ||
-  !telemetryReg
+  !telemetryReg ||
+  !patternsReg ||
+  !motifsReg ||
+  !audioReg
 ) {
   console.error("Vault check aborted due to missing JSON manifests.");
   process.exit(1);
@@ -64,6 +70,9 @@ const textureNodes = nodes.filter((n) => n.kind === "texture");
 const typographyNodes = nodes.filter((n) => n.kind === "typography");
 const layoutNodes = nodes.filter((n) => n.kind === "layout");
 const telemetryNodes = nodes.filter((n) => n.kind === "telemetry");
+const patternNodes = nodes.filter((n) => n.kind === "pattern");
+const motifNodes = nodes.filter((n) => n.kind === "motif");
+const audioNodes = nodes.filter((n) => n.kind === "audio");
 
 // 2. Validate cluster -> style references & style files
 const stylesInClusters = new Set();
@@ -229,7 +238,70 @@ for (const tel of telemetryNodes) {
   }
 }
 
-// 4. Validate pairsWith / clashesWith edges across all 6 kinds
+// 3f. Validate pattern nodes & files on disk
+const patternsInIndex = new Set(relations.patterns ?? []);
+for (const patId of patternsInIndex) {
+  const node = nodeById.get(patId);
+  if (!node || node.kind !== "pattern") {
+    errors.push(`relations.patterns references missing pattern node "${patId}"`);
+  }
+}
+for (const pat of patternNodes) {
+  if (!patternsInIndex.has(pat.id)) {
+    errors.push(`Pattern "${pat.id}" is missing from relations.patterns index`);
+  }
+  const patMdPath = path.join(rootDir, pat.path);
+  const patDir = path.dirname(patMdPath);
+  const patTsxPath = path.join(patDir, `${pat.id}.tsx`);
+  if (!fs.existsSync(patMdPath)) {
+    errors.push(`Missing PATTERN.md on disk for "${pat.id}": ${pat.path}`);
+  } else {
+    const raw = fs.readFileSync(patMdPath, "utf8");
+    const idMatch = raw.match(/^id:\s*(.+)$/m);
+    if (!idMatch || idMatch[1].trim() !== pat.id) {
+      errors.push(`PATTERN.md frontmatter id mismatch for "${pat.id}"`);
+    }
+  }
+  if (!fs.existsSync(patTsxPath)) {
+    errors.push(`Missing pattern TSX for "${pat.id}": ${path.relative(rootDir, patTsxPath)}`);
+  }
+}
+
+// 3g. Validate motif nodes & files on disk
+const motifsInIndex = new Set(relations.motifs ?? []);
+for (const motId of motifsInIndex) {
+  const node = nodeById.get(motId);
+  if (!node || node.kind !== "motif") {
+    errors.push(`relations.motifs references missing motif node "${motId}"`);
+  }
+}
+for (const mot of motifNodes) {
+  if (!motifsInIndex.has(mot.id)) {
+    errors.push(`Motif "${mot.id}" is missing from relations.motifs index`);
+  }
+  if (!fs.existsSync(path.join(rootDir, mot.path))) {
+    errors.push(`Missing motif file on disk for "${mot.id}": ${mot.path}`);
+  }
+}
+
+// 3h. Validate audio nodes & files on disk
+const audioInIndex = new Set(relations.audio ?? []);
+for (const audId of audioInIndex) {
+  const node = nodeById.get(audId);
+  if (!node || node.kind !== "audio") {
+    errors.push(`relations.audio references missing audio node "${audId}"`);
+  }
+}
+for (const aud of audioNodes) {
+  if (!audioInIndex.has(aud.id)) {
+    errors.push(`Audio "${aud.id}" is missing from relations.audio index`);
+  }
+  if (!fs.existsSync(path.join(rootDir, aud.path))) {
+    errors.push(`Missing audio file on disk for "${aud.id}": ${aud.path}`);
+  }
+}
+
+// 4. Validate pairsWith / clashesWith edges across all 9 kinds
 for (const node of nodes) {
   const pairs = new Set(node.pairsWith ?? []);
   const clashes = new Set(node.clashesWith ?? []);
@@ -248,7 +320,7 @@ for (const node of nodes) {
   }
 }
 
-// 5. Validate hybrids (including optional layout, texture, typography & telemetry slots)
+// 5. Validate hybrids (including optional layout, texture, typography, telemetry, patterns, motifs & audio slots)
 for (const hybrid of relations.hybrids ?? []) {
   if (!nodeById.has(hybrid.baseStyle)) {
     errors.push(`Hybrid "${hybrid.id}" references unknown baseStyle "${hybrid.baseStyle}"`);
@@ -266,6 +338,19 @@ for (const hybrid of relations.hybrids ?? []) {
     if (nodeById.get(telId)?.kind !== "telemetry") {
       errors.push(`Hybrid "${hybrid.id}" references unknown telemetry "${telId}"`);
     }
+  }
+  for (const patId of hybrid.patterns ?? []) {
+    if (nodeById.get(patId)?.kind !== "pattern") {
+      errors.push(`Hybrid "${hybrid.id}" references unknown pattern "${patId}"`);
+    }
+  }
+  for (const motId of hybrid.motifs ?? []) {
+    if (nodeById.get(motId)?.kind !== "motif") {
+      errors.push(`Hybrid "${hybrid.id}" references unknown motif "${motId}"`);
+    }
+  }
+  if (hybrid.audio && nodeById.get(hybrid.audio)?.kind !== "audio") {
+    errors.push(`Hybrid "${hybrid.id}" references unknown audio "${hybrid.audio}"`);
   }
   for (const acc of hybrid.accents ?? []) {
     if (!nodeById.has(acc)) {
@@ -302,7 +387,7 @@ function checkRegistryParity(label, dirName, reg, kindNodes, requiredSuffixes = 
   }
 }
 
-// 6. Parity between relations.json and all 6 sub-registries
+// 6. Parity between relations.json and all 9 sub-registries
 checkRegistryParity("Style", "styles", stylesReg, styleNodes, ["/STYLE.md", "/tokens.css"]);
 checkRegistryParity("Animation", "animations", animsReg, animNodes);
 checkRegistryParity("Texture", "textures", texturesReg, textureNodes);
@@ -312,8 +397,11 @@ checkRegistryParity("Typography", "typography", typographyReg, typographyNodes, 
 ]);
 checkRegistryParity("Layout", "layouts", layoutsReg, layoutNodes, ["/LAYOUT.md", ".tsx", ".css"]);
 checkRegistryParity("Telemetry", "telemetry", telemetryReg, telemetryNodes, [".tsx"]);
+checkRegistryParity("Pattern", "patterns", patternsReg, patternNodes, ["/PATTERN.md", ".tsx"]);
+checkRegistryParity("Motif", "motifs", motifsReg, motifNodes);
+checkRegistryParity("Audio", "audio", audioReg, audioNodes, [".ts"]);
 
-// 7. Check for orphaned directories/files on disk across all 6 categories
+// 7. Check for orphaned directories/files on disk across all 9 categories
 const stylesRoot = path.join(rootDir, "styles");
 for (const clusterDir of fs.readdirSync(stylesRoot, { withFileTypes: true })) {
   if (!clusterDir.isDirectory()) continue;
@@ -376,6 +464,34 @@ for (const file of fs.readdirSync(telemetryRoot, { withFileTypes: true })) {
   }
 }
 
+const patternsRoot = path.join(rootDir, "patterns");
+for (const dir of fs.readdirSync(patternsRoot, { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue;
+  if (nodeById.get(dir.name)?.kind !== "pattern") {
+    errors.push(`Orphaned pattern directory on disk: patterns/${dir.name}`);
+  }
+}
+
+const motifsRoot = path.join(rootDir, "motifs");
+const expectedMotifPaths = new Set(motifNodes.map((m) => path.normalize(path.join(rootDir, m.path))));
+for (const file of fs.readdirSync(motifsRoot, { withFileTypes: true })) {
+  if (!file.isFile() || file.name === "registry.json") continue;
+  const full = path.normalize(path.join(motifsRoot, file.name));
+  if (!expectedMotifPaths.has(full)) {
+    errors.push(`Orphaned motif file on disk: motifs/${file.name}`);
+  }
+}
+
+const audioRoot = path.join(rootDir, "audio");
+const expectedAudioPaths = new Set(audioNodes.map((a) => path.normalize(path.join(rootDir, a.path))));
+for (const file of fs.readdirSync(audioRoot, { withFileTypes: true })) {
+  if (!file.isFile() || !file.name.endsWith(".ts")) continue;
+  const full = path.normalize(path.join(audioRoot, file.name));
+  if (!expectedAudioPaths.has(full)) {
+    errors.push(`Orphaned audio file on disk: audio/${file.name}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(`\n✖ Vault parity check failed (${errors.length} error${errors.length === 1 ? "" : "s"}):`);
   for (const err of errors) {
@@ -385,5 +501,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✔ Vault parity check passed: ${styleNodes.length} styles, ${animNodes.length} animations, ${textureNodes.length} textures, ${typographyNodes.length} typography, ${layoutNodes.length} layouts, ${telemetryNodes.length} telemetry, ${(relations.hybrids ?? []).length} hybrids, 0 orphans.`
+  `✔ Vault parity check passed: ${styleNodes.length} styles, ${animNodes.length} animations, ${patternNodes.length} patterns, ${textureNodes.length} textures, ${typographyNodes.length} typography, ${layoutNodes.length} layouts, ${telemetryNodes.length} telemetry, ${motifNodes.length} motifs, ${audioNodes.length} audio, ${(relations.hybrids ?? []).length} hybrids, 0 orphans.`
 );
