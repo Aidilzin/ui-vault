@@ -1,4 +1,353 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "pattern-command-palette",
+      "type": "registry:item",
+      "title": "Command Palette",
+      "description": "Full Cmd+K fuzzy-filterable command modal with grouped actions, keyboard arrow traversal, and shortcut hints — not present in layouts or animations.",
+      "categories": [
+        "pattern",
+        "navigation-and-command",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "command-palette/command-palette.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/command-palette.tsx"
+        },
+        {
+          "path": "command-palette/command-palette.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/command-palette.css"
+        },
+        {
+          "path": "command-palette/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-faceted-filter-bar",
+      "type": "registry:item",
+      "title": "Faceted Filter Bar",
+      "description": "Composable multi-facet attribute/operator/value filter chip bar adapted from ReUI's custom in-house filters primitive — zero data-table bloat.",
+      "categories": [
+        "pattern",
+        "query-and-filtering",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "faceted-filter-bar/faceted-filter-bar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/faceted-filter-bar.tsx"
+        },
+        {
+          "path": "faceted-filter-bar/faceted-filter-bar.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/faceted-filter-bar.css"
+        },
+        {
+          "path": "faceted-filter-bar/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-shortcut-cheat-sheet",
+      "type": "registry:item",
+      "title": "Shortcut Cheat Sheet",
+      "description": "Categorized '?' keyboard shortcut matrix overlay with live key-chord highlighting and Escape dismissal.",
+      "categories": [
+        "pattern",
+        "navigation-and-command",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "shortcut-cheat-sheet/shortcut-cheat-sheet.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/shortcut-cheat-sheet.tsx"
+        },
+        {
+          "path": "shortcut-cheat-sheet/shortcut-cheat-sheet.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/shortcut-cheat-sheet.css"
+        },
+        {
+          "path": "shortcut-cheat-sheet/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-resizable-split-pane",
+      "type": "registry:item",
+      "title": "Resizable Split Pane",
+      "description": "Pointer- and keyboard-adjustable dual-pane divider with snap presets, min/max clamping, and ARIA separator role (layouts are CSS-grid shells without interactive drag dividers).",
+      "categories": [
+        "pattern",
+        "workspace-chrome",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "resizable-split-pane/resizable-split-pane.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/resizable-split-pane.tsx"
+        },
+        {
+          "path": "resizable-split-pane/resizable-split-pane.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/resizable-split-pane.css"
+        },
+        {
+          "path": "resizable-split-pane/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-file-tree-explorer",
+      "type": "registry:item",
+      "title": "File Tree Explorer",
+      "description": "Hierarchical ARIA treeview with indent guides, keyboard Left/Right expand-collapse, and selection state — complements split-ai-ide.",
+      "categories": [
+        "pattern",
+        "navigation-and-command",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "file-tree-explorer/file-tree-explorer.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/file-tree-explorer.tsx"
+        },
+        {
+          "path": "file-tree-explorer/file-tree-explorer.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/file-tree-explorer.css"
+        },
+        {
+          "path": "file-tree-explorer/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-cascader-select",
+      "type": "registry:item",
+      "title": "Cascader Select",
+      "description": "Multi-column hierarchical drill-down picker with breadcrumb path readout and full arrow-key navigation across columns.",
+      "categories": [
+        "pattern",
+        "query-and-filtering",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "cascader-select/cascader-select.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/cascader-select.tsx"
+        },
+        {
+          "path": "cascader-select/cascader-select.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/cascader-select.css"
+        },
+        {
+          "path": "cascader-select/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-scrollspy-rail",
+      "type": "registry:item",
+      "title": "Scrollspy Rail",
+      "description": "Interactive section-aware TOC progress rail using IntersectionObserver + smooth scroll jump, distinct from passive scroll-progress-bar.",
+      "categories": [
+        "pattern",
+        "navigation-and-command",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "scrollspy-rail/scrollspy-rail.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/scrollspy-rail.tsx"
+        },
+        {
+          "path": "scrollspy-rail/scrollspy-rail.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/scrollspy-rail.css"
+        },
+        {
+          "path": "scrollspy-rail/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-signature-ink-pad",
+      "type": "registry:item",
+      "title": "Signature Ink Pad",
+      "description": "Velocity-sensitive HTML5 Canvas ink capture surface with undo stroke stack, clear, and SVG/PNG data-URL export.",
+      "categories": [
+        "pattern",
+        "capture-and-input",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "signature-ink-pad/signature-ink-pad.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/signature-ink-pad.tsx"
+        },
+        {
+          "path": "signature-ink-pad/signature-ink-pad.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/signature-ink-pad.css"
+        },
+        {
+          "path": "signature-ink-pad/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-copyable-terminal",
+      "type": "registry:item",
+      "title": "Copyable Terminal",
+      "description": "Multi-package-manager tabbed CLI snippet box (npm/pnpm/bun) with line annotations, keyboard tab switching, and clipboard feedback.",
+      "categories": [
+        "pattern",
+        "workspace-chrome",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "copyable-terminal/copyable-terminal.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/copyable-terminal.tsx"
+        },
+        {
+          "path": "copyable-terminal/copyable-terminal.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/copyable-terminal.css"
+        },
+        {
+          "path": "copyable-terminal/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-hard-state-surface",
+      "type": "registry:item",
+      "title": "Hard State Surface",
+      "description": "Coordinated state-machine container switching seamlessly between skeleton loading, empty-zero, offline/error retry, and hydrated content views.",
+      "categories": [
+        "pattern",
+        "resilience-and-states",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "hard-state-surface/hard-state-surface.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/hard-state-surface.tsx"
+        },
+        {
+          "path": "hard-state-surface/hard-state-surface.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/hard-state-surface.css"
+        },
+        {
+          "path": "hard-state-surface/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-inline-undo-bar",
+      "type": "registry:item",
+      "title": "Inline Undo Bar",
+      "description": "Countdown-ring reversible destructive action pill with keyboard Ctrl+Z/Escape hooks — distinct from passive stacked-toast-deck notifications.",
+      "categories": [
+        "pattern",
+        "resilience-and-states",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "inline-undo-bar/inline-undo-bar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/inline-undo-bar.tsx"
+        },
+        {
+          "path": "inline-undo-bar/inline-undo-bar.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/inline-undo-bar.css"
+        },
+        {
+          "path": "inline-undo-bar/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-contextual-action-dock",
+      "type": "registry:item",
+      "title": "Contextual Action Dock",
+      "description": "Floating bulk-selection command bar with live item count badge, keyboard shortcuts, and clear-selection escape hatch — distinct from static dock-magnify.",
+      "categories": [
+        "pattern",
+        "workspace-chrome",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "contextual-action-dock/contextual-action-dock.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/contextual-action-dock.tsx"
+        },
+        {
+          "path": "contextual-action-dock/contextual-action-dock.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/contextual-action-dock.css"
+        },
+        {
+          "path": "contextual-action-dock/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    }
+  ]
 }

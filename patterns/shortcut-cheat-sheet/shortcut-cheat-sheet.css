@@ -1,0 +1,112 @@
+.pat-kbd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: var(--pat-radius, 8px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pat-kbd-root {
+  width: 100%;
+  border-radius: var(--pat-radius, 10px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+  overflow: hidden;
+}
+
+.pat-kbd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.16));
+}
+
+.pat-kbd-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pat-kbd-sub {
+  font-size: 10.5px;
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-kbd-close {
+  border: 0;
+  background: transparent;
+  color: var(--pat-muted, #94a3b8);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pat-kbd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+
+.pat-kbd-cat-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pat-muted, #94a3b8);
+  margin-bottom: 6px;
+}
+
+.pat-kbd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pat-kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  transition: background-color 120ms ease;
+}
+
+.pat-kbd-row[data-active="true"] {
+  background: var(--pat-elevated, rgba(56, 189, 248, 0.16));
+  outline: 1px solid var(--pat-accent, #38bdf8);
+}
+
+.pat-kbd-chord {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.pat-kbd-key {
+  min-width: 20px;
+  text-align: center;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.3));
+  border-bottom-width: 2px;
+  background: var(--pat-elevated, rgba(255, 255, 255, 0.05));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--pat-ink, #e5eaf3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pat-kbd-row {
+    transition: none;
+  }
+}

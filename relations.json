@@ -170,7 +170,20 @@
     "funnel-conversion-strip",
     "live-equalizer-bars"
   ],
-  "patterns": [],
+  "patterns": [
+    "command-palette",
+    "faceted-filter-bar",
+    "shortcut-cheat-sheet",
+    "resizable-split-pane",
+    "file-tree-explorer",
+    "cascader-select",
+    "scrollspy-rail",
+    "signature-ink-pad",
+    "copyable-terminal",
+    "hard-state-surface",
+    "inline-undo-bar",
+    "contextual-action-dock"
+  ],
   "motifs": [],
   "audio": [],
   "nodes": [
@@ -4519,6 +4532,218 @@
       "clashesWith": [
         "warm-manuscript",
         "archival-paper"
+      ]
+    },
+    {
+      "id": "command-palette",
+      "name": "Command Palette",
+      "kind": "pattern",
+      "group": "navigation-and-command",
+      "tier": "production",
+      "labSlot": "overlay",
+      "path": "patterns/command-palette/PATTERN.md",
+      "registryItem": "pattern-command-palette",
+      "pairsWith": [
+        "command-dark",
+        "monolith-dark",
+        "fui-tactical"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "faceted-filter-bar",
+      "name": "Faceted Filter Bar",
+      "kind": "pattern",
+      "group": "query-and-filtering",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "patterns/faceted-filter-bar/PATTERN.md",
+      "registryItem": "pattern-faceted-filter-bar",
+      "pairsWith": [
+        "neo-swiss",
+        "monolith-dark",
+        "triage-workbench"
+      ],
+      "clashesWith": [
+        "avant-poster"
+      ]
+    },
+    {
+      "id": "shortcut-cheat-sheet",
+      "name": "Shortcut Cheat Sheet",
+      "kind": "pattern",
+      "group": "navigation-and-command",
+      "tier": "production",
+      "labSlot": "overlay",
+      "path": "patterns/shortcut-cheat-sheet/PATTERN.md",
+      "registryItem": "pattern-shortcut-cheat-sheet",
+      "pairsWith": [
+        "code-forge",
+        "command-dark"
+      ],
+      "clashesWith": [
+        "pastel-playful"
+      ]
+    },
+    {
+      "id": "resizable-split-pane",
+      "name": "Resizable Split Pane",
+      "kind": "pattern",
+      "group": "workspace-chrome",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "patterns/resizable-split-pane/PATTERN.md",
+      "registryItem": "pattern-resizable-split-pane",
+      "pairsWith": [
+        "split-ai-ide",
+        "code-forge",
+        "industrial-hardware"
+      ],
+      "clashesWith": [
+        "risograph-print"
+      ]
+    },
+    {
+      "id": "file-tree-explorer",
+      "name": "File Tree Explorer",
+      "kind": "pattern",
+      "group": "navigation-and-command",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "patterns/file-tree-explorer/PATTERN.md",
+      "registryItem": "pattern-file-tree-explorer",
+      "pairsWith": [
+        "code-forge",
+        "split-ai-ide",
+        "editorial-mono"
+      ],
+      "clashesWith": [
+        "acid-y2k"
+      ]
+    },
+    {
+      "id": "cascader-select",
+      "name": "Cascader Select",
+      "kind": "pattern",
+      "group": "query-and-filtering",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "patterns/cascader-select/PATTERN.md",
+      "registryItem": "pattern-cascader-select",
+      "pairsWith": [
+        "neo-swiss",
+        "motion-slate-minimal"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "scrollspy-rail",
+      "name": "Scrollspy Rail",
+      "kind": "pattern",
+      "group": "navigation-and-command",
+      "tier": "production",
+      "labSlot": "scroll-fx",
+      "path": "patterns/scrollspy-rail/PATTERN.md",
+      "registryItem": "pattern-scrollspy-rail",
+      "pairsWith": [
+        "docs-three-column",
+        "warm-manuscript",
+        "editorial-mono"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "signature-ink-pad",
+      "name": "Signature Ink Pad",
+      "kind": "pattern",
+      "group": "capture-and-input",
+      "tier": "viral",
+      "labSlot": "interactive-stage",
+      "path": "patterns/signature-ink-pad/PATTERN.md",
+      "registryItem": "pattern-signature-ink-pad",
+      "pairsWith": [
+        "archival-paper",
+        "warm-manuscript",
+        "tactile-studio-warm"
+      ],
+      "clashesWith": [
+        "phosphor-terminal"
+      ]
+    },
+    {
+      "id": "copyable-terminal",
+      "name": "Copyable Terminal",
+      "kind": "pattern",
+      "group": "workspace-chrome",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "patterns/copyable-terminal/PATTERN.md",
+      "registryItem": "pattern-copyable-terminal",
+      "pairsWith": [
+        "code-forge",
+        "phosphor-terminal",
+        "monolith-dark"
+      ],
+      "clashesWith": [
+        "pastel-playful"
+      ]
+    },
+    {
+      "id": "hard-state-surface",
+      "name": "Hard State Surface",
+      "kind": "pattern",
+      "group": "resilience-and-states",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "patterns/hard-state-surface/PATTERN.md",
+      "registryItem": "pattern-hard-state-surface",
+      "pairsWith": [
+        "monolith-dark",
+        "telemetry-fault"
+      ],
+      "clashesWith": [
+        "acid-y2k"
+      ]
+    },
+    {
+      "id": "inline-undo-bar",
+      "name": "Inline Undo Bar",
+      "kind": "pattern",
+      "group": "resilience-and-states",
+      "tier": "production",
+      "labSlot": "overlay",
+      "path": "patterns/inline-undo-bar/PATTERN.md",
+      "registryItem": "pattern-inline-undo-bar",
+      "pairsWith": [
+        "motion-slate-minimal",
+        "tactile-soft"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "contextual-action-dock",
+      "name": "Contextual Action Dock",
+      "kind": "pattern",
+      "group": "workspace-chrome",
+      "tier": "viral",
+      "labSlot": "overlay",
+      "path": "patterns/contextual-action-dock/PATTERN.md",
+      "registryItem": "pattern-contextual-action-dock",
+      "pairsWith": [
+        "command-dark",
+        "liquid-glass",
+        "bento-grid"
+      ],
+      "clashesWith": [
+        "retro-web-96"
       ]
     }
   ],

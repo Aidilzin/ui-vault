@@ -1,0 +1,117 @@
+.pat-facet-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--pat-radius, 10px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+}
+
+.pat-facet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pat-facet-chip {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 6px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: var(--pat-elevated, rgba(255, 255, 255, 0.04));
+  overflow: hidden;
+  font-size: 11.5px;
+}
+
+.pat-facet-field {
+  padding: 4px 7px;
+  color: var(--pat-muted, #94a3b8);
+  border-right: 1px solid var(--pat-border, rgba(148, 163, 184, 0.18));
+}
+
+.pat-facet-op,
+.pat-facet-val,
+.pat-facet-remove {
+  border: 0;
+  background: transparent;
+  color: var(--pat-ink, #e5eaf3);
+  padding: 4px 7px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.pat-facet-op {
+  color: var(--pat-accent, #38bdf8);
+  border-right: 1px solid var(--pat-border, rgba(148, 163, 184, 0.18));
+}
+
+.pat-facet-val {
+  font-weight: 500;
+  border-right: 1px solid var(--pat-border, rgba(148, 163, 184, 0.18));
+}
+
+.pat-facet-remove {
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-facet-op:hover,
+.pat-facet-val:hover,
+.pat-facet-remove:hover {
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.pat-facet-add-btn,
+.pat-facet-clear,
+.pat-facet-apply {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: transparent;
+  color: var(--pat-ink, #e5eaf3);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.pat-facet-add-btn {
+  border-style: dashed;
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-facet-clear {
+  border-color: transparent;
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-facet-builder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--pat-border, rgba(148, 163, 184, 0.16));
+}
+
+.pat-facet-select {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: var(--pat-canvas, #0b0e14);
+  color: var(--pat-ink, #e5eaf3);
+  font-size: 11.5px;
+}
+
+.pat-facet-op-static {
+  font-size: 11px;
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-facet-apply {
+  background: var(--pat-accent, #38bdf8);
+  color: #081018;
+  border-color: transparent;
+  font-weight: 600;
+}

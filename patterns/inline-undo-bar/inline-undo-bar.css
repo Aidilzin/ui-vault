@@ -1,0 +1,65 @@
+.pat-undo-root {
+  width: 100%;
+  border-radius: var(--pat-radius, 10px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.26));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+  overflow: hidden;
+}
+
+.pat-undo-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+}
+
+.pat-undo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--pat-accent, #38bdf8);
+  flex-shrink: 0;
+}
+
+.pat-undo-dot[data-status="undone"] {
+  background: #34d399;
+}
+
+.pat-undo-dot[data-status="committed"] {
+  background: var(--pat-muted, #64748b);
+}
+
+.pat-undo-msg {
+  flex: 1;
+  font-size: 12px;
+}
+
+.pat-undo-btn {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: var(--pat-elevated, rgba(255, 255, 255, 0.06));
+  color: var(--pat-ink, #e5eaf3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.pat-undo-track {
+  height: 2px;
+  background: var(--pat-canvas, rgba(255, 255, 255, 0.06));
+}
+
+.pat-undo-fill {
+  height: 100%;
+  background: var(--pat-accent, #38bdf8);
+  transition: width 80ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pat-undo-fill {
+    transition: none;
+  }
+}

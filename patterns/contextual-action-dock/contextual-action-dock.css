@@ -1,0 +1,83 @@
+.pat-dock-restore {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--pat-border, rgba(148, 163, 184, 0.34));
+  background: transparent;
+  color: var(--pat-muted, #94a3b8);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.pat-dock-root {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.45);
+}
+
+.pat-dock-count {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  padding-left: 4px;
+}
+
+.pat-dock-count strong {
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-dock-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--pat-border, rgba(148, 163, 184, 0.22));
+}
+
+.pat-dock-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pat-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--pat-elevated, rgba(255, 255, 255, 0.06));
+  color: var(--pat-ink, #e5eaf3);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.pat-dock-btn kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-dock-btn.is-danger {
+  color: #f87171;
+}
+
+.pat-dock-feedback {
+  font-size: 10.5px;
+  color: #34d399;
+}
+
+.pat-dock-clear {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--pat-muted, #94a3b8);
+  cursor: pointer;
+  font-size: 14px;
+}

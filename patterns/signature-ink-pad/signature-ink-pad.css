@@ -1,0 +1,57 @@
+.pat-sig-root {
+  width: 100%;
+  border-radius: var(--pat-radius, 10px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+  overflow: hidden;
+}
+
+.pat-sig-canvas {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  background: var(--pat-canvas, rgba(0, 0, 0, 0.12));
+}
+
+.pat-sig-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--pat-border, rgba(148, 163, 184, 0.16));
+}
+
+.pat-sig-hint {
+  font-size: 11px;
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-sig-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.pat-sig-btn {
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.26));
+  background: transparent;
+  color: var(--pat-ink, #e5eaf3);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pat-sig-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pat-sig-btn.is-primary {
+  background: var(--pat-accent, #38bdf8);
+  color: #081018;
+  border-color: transparent;
+  font-weight: 600;
+}

@@ -1,0 +1,138 @@
+.pat-hard-root {
+  width: 100%;
+  border-radius: var(--pat-radius, 10px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  background: var(--pat-surface, #11151d);
+  color: var(--pat-ink, #e5eaf3);
+  overflow: hidden;
+}
+
+.pat-hard-bar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.16));
+  background: var(--pat-canvas, rgba(0, 0, 0, 0.14));
+}
+
+.pat-hard-tab {
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--pat-muted, #94a3b8);
+  padding: 3px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pat-hard-tab[data-active="true"] {
+  background: var(--pat-elevated, rgba(56, 189, 248, 0.14));
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-hard-body {
+  padding: 16px 14px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pat-hard-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pat-hard-line {
+  display: block;
+  height: 11px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.12), rgba(148, 163, 184, 0.24), rgba(148, 163, 184, 0.12));
+  background-size: 200% 100%;
+  animation: patHardPulse 1.4s ease-in-out infinite;
+}
+
+.pat-hard-line.is-w60 { width: 60%; }
+.pat-hard-line.is-w90 { width: 92%; }
+.pat-hard-line.is-w75 { width: 76%; }
+
+@keyframes patHardPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.pat-hard-center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.pat-hard-glyph {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.3));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-hard-center.is-error .pat-hard-glyph {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.pat-hard-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pat-hard-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--pat-muted, #94a3b8);
+}
+
+.pat-hard-btn {
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.3));
+  background: var(--pat-elevated, rgba(255, 255, 255, 0.05));
+  color: var(--pat-ink, #e5eaf3);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pat-hard-ready {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pat-hard-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--pat-elevated, rgba(255, 255, 255, 0.04));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.pat-hard-ok {
+  color: #34d399;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pat-hard-line {
+    animation: none;
+  }
+}
