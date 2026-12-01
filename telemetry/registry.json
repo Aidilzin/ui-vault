@@ -342,6 +342,78 @@
           "target": "~/src/components/telemetry/live-equalizer-bars.tsx"
         }
       ]
+    },
+    {
+      "name": "telemetry-audio-scrub-meter",
+      "type": "registry:item",
+      "title": "Audio Scrub Meter",
+      "description": "Interactive SVG waveform amplitude scrubber with played/buffered/peak-headroom markers and tabular timecode readout — distinct from passive live-oscilloscope.",
+      "categories": [
+        "telemetry",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "audio-scrub-meter.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/telemetry/audio-scrub-meter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "telemetry-slope-comparison-chart",
+      "type": "registry:item",
+      "title": "Slope Comparison Chart",
+      "description": "Two-period ranked before/after slopegraph visualizing multi-series trajectory shifts with hover isolation — distinct from inline-sparkline and waterfall-delta-chart.",
+      "categories": [
+        "telemetry",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "slope-comparison-chart.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/telemetry/slope-comparison-chart.tsx"
+        }
+      ]
+    },
+    {
+      "name": "telemetry-radial-arc-gauge",
+      "type": "registry:item",
+      "title": "Radial Arc Gauge",
+      "description": "Continuous 240-degree calibrated SVG sweep arc gauge with threshold zone ticks and precision pointer — distinct from discrete segmented radial-step-gauge.",
+      "categories": [
+        "telemetry",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "radial-arc-gauge.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/telemetry/radial-arc-gauge.tsx"
+        }
+      ]
+    },
+    {
+      "name": "telemetry-kpi-provenance-card",
+      "type": "registry:item",
+      "title": "KPI Provenance Card",
+      "description": "Compact tabular KPI telemetry block combining headline metric, baseline-vs-target provenance bar, and confidence interval — distinct from diff-delta-pill.",
+      "categories": [
+        "telemetry",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "kpi-provenance-card.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/telemetry/kpi-provenance-card.tsx"
+        }
+      ]
     }
   ]
 }

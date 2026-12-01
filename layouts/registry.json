@@ -405,6 +405,33 @@
           "target": "~/LAYOUT.md"
         }
       ]
+    },
+    {
+      "name": "layout-changelog-timeline-shell",
+      "type": "registry:item",
+      "title": "Changelog Timeline Shell",
+      "description": "Container-query two-column release timeline shell pairing a sticky version/date rail with structured diff & media cards — distinct from docs-three-column and sticky-scrollytelling.",
+      "categories": [
+        "layout",
+        "production"
+      ],
+      "files": [
+        {
+          "path": "changelog-timeline-shell/changelog-timeline-shell.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/layouts/changelog-timeline-shell.tsx"
+        },
+        {
+          "path": "changelog-timeline-shell/changelog-timeline-shell.css",
+          "type": "registry:file",
+          "target": "~/src/styles/layouts/changelog-timeline-shell.css"
+        },
+        {
+          "path": "changelog-timeline-shell/LAYOUT.md",
+          "type": "registry:file",
+          "target": "~/LAYOUT.md"
+        }
+      ]
     }
   ]
 }

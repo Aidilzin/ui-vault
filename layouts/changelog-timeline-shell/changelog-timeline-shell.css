@@ -1,0 +1,50 @@
+.lay-changelog-timeline-shell {
+  container-type: inline-size;
+  min-height: var(--lay-height, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--lay-gap, 16px);
+  padding: var(--lay-pad, 16px);
+  background: var(--lay-canvas, transparent);
+  color: var(--lay-ink, inherit);
+}
+
+.lay-ctl-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lay-border, rgba(148, 163, 184, 0.2));
+}
+
+.lay-ctl-body {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--lay-gap, 20px);
+  align-items: start;
+}
+
+.lay-ctl-rail {
+  position: sticky;
+  top: 12px;
+  padding-right: 14px;
+  border-right: 1px solid var(--lay-border, rgba(148, 163, 184, 0.18));
+}
+
+.lay-ctl-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lay-gap, 14px);
+  min-width: 0;
+}
+
+@container (max-width: 640px) {
+  .lay-ctl-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lay-ctl-rail {
+    position: static;
+    padding-right: 0;
+    padding-bottom: 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--lay-border, rgba(148, 163, 184, 0.18));
+  }
+}

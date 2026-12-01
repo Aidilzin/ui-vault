@@ -1,0 +1,44 @@
+/*
+ * UI Vault Texture: Stripe Guide Rails (layer: ground)
+ * Zero-JS architectural dashed vertical column guides.
+ * Parameterized by --tx-color, --tx-opacity, and --tx-size.
+ */
+.tx-stripe-guide-rails {
+  position: relative;
+  isolation: isolate;
+}
+
+.tx-stripe-guide-rails::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--tx-opacity, 0.16);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--tx-color, currentColor) 0px,
+    var(--tx-color, currentColor) 1px,
+    transparent 1px,
+    transparent var(--tx-size, 72px)
+  );
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0px,
+    #000 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0px,
+    #000 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.tx-stripe-guide-rails > * {
+  position: relative;
+  z-index: 1;
+}

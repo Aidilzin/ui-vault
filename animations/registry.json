@@ -1265,6 +1265,158 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "coverflow-carousel",
+      "type": "registry:component",
+      "title": "Coverflow Carousel",
+      "description": "3D perspective album/card Cover Flow with horizontal drag, wheel, and arrow-key spring navigation — distinct from stacked-card-deck and accordion-gallery.",
+      "categories": [
+        "animation",
+        "physics-optics",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "physics-optics/coverflow-carousel.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/coverflow-carousel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-waveform-bars",
+      "type": "registry:component",
+      "title": "Voice Waveform Bars",
+      "description": "Multimodal AI voice-agent state visualizer (idle/listening/thinking/speaking) with smooth harmonic bar envelopes — distinct from passive telemetry live-equalizer-bars.",
+      "categories": [
+        "animation",
+        "ai-agentic",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "ai-agentic/voice-waveform-bars.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/voice-waveform-bars.tsx"
+        }
+      ]
+    },
+    {
+      "name": "detent-rotary-knob",
+      "type": "registry:component",
+      "title": "Detent Rotary Knob",
+      "description": "Interactive hardware potentiometer knob with drag/wheel/arrow angular detents and radial tick illumination — distinct from decorative rotary-type-dial.",
+      "categories": [
+        "animation",
+        "micro-feedback",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "micro-feedback/detent-rotary-knob.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/detent-rotary-knob.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scratch-reveal-card",
+      "type": "registry:component",
+      "title": "Scratch Reveal Card",
+      "description": "HTML5 Canvas metallic-foil scratch-off card that tracks cleared percentage and auto-reveals past threshold — distinct from glare-hover and holographic-foil-card.",
+      "categories": [
+        "animation",
+        "cursor-reactive",
+        "experimental"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "cursor-reactive/scratch-reveal-card.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/scratch-reveal-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "liquid-fill-button",
+      "type": "registry:component",
+      "title": "Liquid Fill Button",
+      "description": "Cursor-entry-point radial ink flood CTA button with smooth color inversion — distinct from magnetic-button and tactile-push-button.",
+      "categories": [
+        "animation",
+        "micro-feedback",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "micro-feedback/liquid-fill-button.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/liquid-fill-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fluted-glass-panel",
+      "type": "registry:component",
+      "title": "Fluted Glass Panel",
+      "description": "Architectural vertical ribbed-glass optical refraction panel with pointer-reactive specular band sweep, zero-dependency CSS/SVG — distinct from organic liquid-glass-filter.",
+      "categories": [
+        "animation",
+        "physics-optics",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "physics-optics/fluted-glass-panel.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/fluted-glass-panel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "caustics-shader-bg",
+      "type": "registry:component",
+      "title": "Caustics Shader BG",
+      "description": "Zero-dependency procedural Canvas 2D underwater optical caustics interference field — distinct from aurora-mesh-bg and orbital-canvas.",
+      "categories": [
+        "animation",
+        "shader-canvas",
+        "experimental"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "shader-canvas/caustics-shader-bg.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/caustics-shader-bg.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pull-cord-switch",
+      "type": "registry:component",
+      "title": "Pull Cord Switch",
+      "description": "Spring-physics SVG beaded pull-chain switch with vertical drag threshold and damped pendulum release — distinct from hold-to-confirm and slide-to-commit.",
+      "categories": [
+        "animation",
+        "micro-feedback",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "micro-feedback/pull-cord-switch.tsx",
+          "type": "registry:component",
+          "target": "~/src/components/animations/pull-cord-switch.tsx"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,29 @@
+/*
+ * UI Vault Texture: Dappled Canopy Light (layer: overlay)
+ * Zero-JS organic diagonal window/foliage sunlight shadow overlay.
+ * Parameterized by --tx-color, --tx-opacity, and --tx-size.
+ */
+.tx-dappled-canopy-light {
+  position: relative;
+  isolation: isolate;
+}
+
+.tx-dappled-canopy-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--tx-opacity, 0.14);
+  background-image:
+    radial-gradient(ellipse 38% 24% at 22% 18%, var(--tx-color, currentColor), transparent 70%),
+    radial-gradient(ellipse 32% 22% at 68% 36%, var(--tx-color, currentColor), transparent 72%),
+    repeating-linear-gradient(
+      -28deg,
+      transparent 0px,
+      transparent calc(var(--tx-size, 48px) * 0.65),
+      color-mix(in srgb, var(--tx-color, currentColor) 55%, transparent) calc(var(--tx-size, 48px) * 0.65),
+      color-mix(in srgb, var(--tx-color, currentColor) 55%, transparent) var(--tx-size, 48px)
+    );
+  filter: blur(10px);
+}

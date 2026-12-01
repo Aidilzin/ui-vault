@@ -357,6 +357,42 @@
           "target": "~/src/styles/textures/carbon-twill-weave.css"
         }
       ]
+    },
+    {
+      "name": "texture-stripe-guide-rails",
+      "type": "registry:item",
+      "title": "Stripe Guide Rails",
+      "description": "Zero-JS architectural dashed vertical column guide rails with subtle hairline ticks — distinct from uniform architect-grid and pinstripe-ledger.",
+      "categories": [
+        "texture",
+        "ground",
+        "production"
+      ],
+      "files": [
+        {
+          "path": "stripe-guide-rails.css",
+          "type": "registry:file",
+          "target": "~/src/styles/textures/stripe-guide-rails.css"
+        }
+      ]
+    },
+    {
+      "name": "texture-dappled-canopy-light",
+      "type": "registry:item",
+      "title": "Dappled Canopy Light",
+      "description": "Zero-JS organic soft diagonal window-blinds / foliage sunlight shadow overlay — fills warm editorial lighting gap absent from geometric and CRT overlays.",
+      "categories": [
+        "texture",
+        "overlay",
+        "viral"
+      ],
+      "files": [
+        {
+          "path": "dappled-canopy-light.css",
+          "type": "registry:file",
+          "target": "~/src/styles/textures/dappled-canopy-light.css"
+        }
+      ]
     }
   ]
 }

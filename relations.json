@@ -112,7 +112,9 @@
     "pinstripe-ledger",
     "blueprint-margin-ruler",
     "mineral-terrazzo-speckle",
-    "carbon-twill-weave"
+    "carbon-twill-weave",
+    "stripe-guide-rails",
+    "dappled-canopy-light"
   ],
   "typography": [
     "precision-mono",
@@ -147,7 +149,8 @@
     "cinema-media-stage",
     "trading-terminal-grid",
     "comparison-matrix-split",
-    "editorial-index-preview"
+    "editorial-index-preview",
+    "changelog-timeline-shell"
   ],
   "telemetry": [
     "inline-sparkline",
@@ -168,7 +171,11 @@
     "compact-radar-polygon",
     "step-line-throughput",
     "funnel-conversion-strip",
-    "live-equalizer-bars"
+    "live-equalizer-bars",
+    "audio-scrub-meter",
+    "slope-comparison-chart",
+    "radial-arc-gauge",
+    "kpi-provenance-card"
   ],
   "patterns": [
     "command-palette",
@@ -5042,7 +5049,9 @@
       "pairsWith": [
         "industrial-hardware",
         "bento-grid",
-        "contextual-action-dock"
+        "contextual-action-dock",
+        "detent-rotary-knob",
+        "pull-cord-switch"
       ],
       "clashesWith": [
         "archival-paper"
@@ -5102,6 +5111,355 @@
         "monolith-dark"
       ],
       "clashesWith": []
+    },
+    {
+      "id": "coverflow-carousel",
+      "kind": "animation",
+      "mechanic": "physics-optics",
+      "engine": [
+        "react",
+        "css"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "instant-slide-focus",
+      "path": "animations/physics-optics/coverflow-carousel.tsx",
+      "registryItem": "coverflow-carousel",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "liquid-glass",
+        "velvet-chrome-prism",
+        "console-2001"
+      ],
+      "clashesWith": [
+        "os-core",
+        "retro-web-96"
+      ],
+      "tier": "viral"
+    },
+    {
+      "id": "voice-waveform-bars",
+      "kind": "animation",
+      "mechanic": "ai-agentic",
+      "engine": [
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static-waveform",
+      "path": "animations/ai-agentic/voice-waveform-bars.tsx",
+      "registryItem": "voice-waveform-bars",
+      "pairsWith": [
+        "command-dark",
+        "monolith-dark",
+        "ambient-orbit",
+        "split-ai-ide"
+      ],
+      "clashesWith": [
+        "retro-web-96",
+        "archival-paper"
+      ],
+      "tier": "viral"
+    },
+    {
+      "id": "detent-rotary-knob",
+      "kind": "animation",
+      "mechanic": "micro-feedback",
+      "engine": [
+        "react",
+        "svg"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "instant-angle-step",
+      "path": "animations/micro-feedback/detent-rotary-knob.tsx",
+      "registryItem": "detent-rotary-knob",
+      "pairsWith": [
+        "industrial-hardware",
+        "fui-tactical",
+        "orbital-ceramic",
+        "tactile-toggle-thock"
+      ],
+      "clashesWith": [
+        "warm-manuscript"
+      ],
+      "tier": "viral"
+    },
+    {
+      "id": "scratch-reveal-card",
+      "kind": "animation",
+      "mechanic": "cursor-reactive",
+      "engine": [
+        "react",
+        "canvas"
+      ],
+      "perfTier": "medium",
+      "reducedMotion": "click-to-reveal",
+      "path": "animations/cursor-reactive/scratch-reveal-card.tsx",
+      "registryItem": "scratch-reveal-card",
+      "pairsWith": [
+        "pastel-playful",
+        "acid-y2k",
+        "risograph-print",
+        "avant-poster"
+      ],
+      "clashesWith": [
+        "fui-tactical",
+        "telemetry-fault"
+      ],
+      "tier": "experimental"
+    },
+    {
+      "id": "liquid-fill-button",
+      "kind": "animation",
+      "mechanic": "micro-feedback",
+      "engine": [
+        "react",
+        "css"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "instant-fill-swap",
+      "path": "animations/micro-feedback/liquid-fill-button.tsx",
+      "registryItem": "liquid-fill-button",
+      "pairsWith": [
+        "kinetic-studio-white",
+        "neo-swiss",
+        "monochrome-stark",
+        "ceramic-soft-tap"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ],
+      "tier": "production"
+    },
+    {
+      "id": "fluted-glass-panel",
+      "kind": "animation",
+      "mechanic": "physics-optics",
+      "engine": [
+        "react",
+        "css"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static-rib-gradient",
+      "path": "animations/physics-optics/fluted-glass-panel.tsx",
+      "registryItem": "fluted-glass-panel",
+      "pairsWith": [
+        "liquid-glass",
+        "velvet-chrome-prism",
+        "gallery-curated-sand",
+        "mesh-craft"
+      ],
+      "clashesWith": [
+        "ditherpunk",
+        "neo-brutalism"
+      ],
+      "tier": "viral"
+    },
+    {
+      "id": "caustics-shader-bg",
+      "kind": "animation",
+      "mechanic": "shader-canvas",
+      "engine": [
+        "canvas"
+      ],
+      "perfTier": "medium",
+      "reducedMotion": "static-caustics-frame",
+      "path": "animations/shader-canvas/caustics-shader-bg.tsx",
+      "registryItem": "caustics-shader-bg",
+      "pairsWith": [
+        "liquid-glass",
+        "aurora-mesh",
+        "ambient-orbit",
+        "velvet-chrome-prism"
+      ],
+      "clashesWith": [
+        "neo-brutalism",
+        "os-core",
+        "ditherpunk"
+      ],
+      "tier": "experimental"
+    },
+    {
+      "id": "pull-cord-switch",
+      "kind": "animation",
+      "mechanic": "micro-feedback",
+      "engine": [
+        "react",
+        "svg"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "instant-toggle",
+      "path": "animations/micro-feedback/pull-cord-switch.tsx",
+      "registryItem": "pull-cord-switch",
+      "pairsWith": [
+        "tactile-studio-warm",
+        "industrial-hardware",
+        "pastel-playful",
+        "tactile-toggle-thock"
+      ],
+      "clashesWith": [
+        "fui-tactical"
+      ],
+      "tier": "viral"
+    },
+    {
+      "id": "audio-scrub-meter",
+      "name": "Audio Scrub Meter",
+      "kind": "telemetry",
+      "tier": "production",
+      "engine": [
+        "react",
+        "svg"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static-readout",
+      "path": "telemetry/audio-scrub-meter.tsx",
+      "registryItem": "telemetry-audio-scrub-meter",
+      "pairsWith": [
+        "cinema-media-stage",
+        "monolith-dark",
+        "fui-tactical",
+        "voice-waveform-bars"
+      ],
+      "clashesWith": [
+        "archival-paper"
+      ]
+    },
+    {
+      "id": "slope-comparison-chart",
+      "name": "Slope Comparison Chart",
+      "kind": "telemetry",
+      "tier": "production",
+      "engine": [
+        "react",
+        "svg"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static-readout",
+      "path": "telemetry/slope-comparison-chart.tsx",
+      "registryItem": "telemetry-slope-comparison-chart",
+      "pairsWith": [
+        "editorial-mono",
+        "neo-swiss",
+        "comparison-matrix-split",
+        "warm-manuscript"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "radial-arc-gauge",
+      "name": "Radial Arc Gauge",
+      "kind": "telemetry",
+      "tier": "production",
+      "engine": [
+        "react",
+        "svg"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static-readout",
+      "path": "telemetry/radial-arc-gauge.tsx",
+      "registryItem": "telemetry-radial-arc-gauge",
+      "pairsWith": [
+        "industrial-hardware",
+        "fui-tactical",
+        "command-hud-dashboard",
+        "telemetry-fault"
+      ],
+      "clashesWith": [
+        "warm-manuscript"
+      ]
+    },
+    {
+      "id": "kpi-provenance-card",
+      "name": "KPI Provenance Card",
+      "kind": "telemetry",
+      "tier": "production",
+      "engine": [
+        "react",
+        "svg"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static-readout",
+      "path": "telemetry/kpi-provenance-card.tsx",
+      "registryItem": "telemetry-kpi-provenance-card",
+      "pairsWith": [
+        "monolith-dark",
+        "motion-slate-minimal",
+        "bento-showcase",
+        "triage-workbench"
+      ],
+      "clashesWith": [
+        "acid-y2k"
+      ]
+    },
+    {
+      "id": "stripe-guide-rails",
+      "name": "Stripe Guide Rails",
+      "kind": "texture",
+      "tier": "production",
+      "layer": "ground",
+      "mechanism": "css-gradient",
+      "defaultOpacity": 0.16,
+      "defaultSize": "72px",
+      "path": "textures/stripe-guide-rails.css",
+      "registryItem": "texture-stripe-guide-rails",
+      "pairsWith": [
+        "neo-swiss",
+        "kinetic-studio-white",
+        "motion-slate-minimal",
+        "monolith-dark"
+      ],
+      "clashesWith": [
+        "risograph-print",
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "dappled-canopy-light",
+      "name": "Dappled Canopy Light",
+      "kind": "texture",
+      "tier": "viral",
+      "layer": "overlay",
+      "mechanism": "css-gradient",
+      "defaultOpacity": 0.14,
+      "defaultSize": "48px",
+      "path": "textures/dappled-canopy-light.css",
+      "registryItem": "texture-dappled-canopy-light",
+      "pairsWith": [
+        "warm-manuscript",
+        "archival-paper",
+        "gallery-curated-sand",
+        "tactile-studio-warm"
+      ],
+      "clashesWith": [
+        "fui-tactical",
+        "phosphor-terminal",
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "changelog-timeline-shell",
+      "name": "Changelog Timeline Shell",
+      "kind": "layout",
+      "tier": "production",
+      "pattern": "sticky-version-rail-plus-release-cards",
+      "slots": [
+        "header",
+        "rail",
+        "entries"
+      ],
+      "path": "layouts/changelog-timeline-shell/LAYOUT.md",
+      "registryItem": "layout-changelog-timeline-shell",
+      "pairsWith": [
+        "editorial-mono",
+        "monolith-dark",
+        "code-forge",
+        "copyable-terminal",
+        "scrollspy-rail"
+      ],
+      "clashesWith": [
+        "floating-os-desktop"
+      ]
     }
   ],
   "hybrids": [
@@ -5122,7 +5480,15 @@
         "border-spotlight",
         "orbital-canvas"
       ],
-      "bestFor": "Developer dashboards, telemetry maps, CLI/workspace visualizers"
+      "bestFor": "Developer dashboards, telemetry maps, CLI/workspace visualizers",
+      "patterns": [
+        "command-palette"
+      ],
+      "motifs": [
+        "hud-corner-brackets",
+        "status-beacon-pill"
+      ],
+      "audio": "mechanical-key-tick"
     },
     {
       "id": "editorial-dither",
@@ -5179,7 +5545,16 @@
         "count-up",
         "hold-to-confirm"
       ],
-      "bestFor": "APM dashboards, incident response consoles, CI/CD trace viewers"
+      "bestFor": "APM dashboards, incident response consoles, CI/CD trace viewers",
+      "patterns": [
+        "faceted-filter-bar",
+        "hard-state-surface"
+      ],
+      "motifs": [
+        "stepped-block-loader",
+        "measurement-ruler"
+      ],
+      "audio": "subtle-fault-thud"
     },
     {
       "id": "type-specimen-press",
@@ -5211,7 +5586,14 @@
         "scroll-progress-bar",
         "make-way-grid"
       ],
-      "bestFor": "Long-form AI notebooks, research libraries, quiet reading apps"
+      "bestFor": "Long-form AI notebooks, research libraries, quiet reading apps",
+      "patterns": [
+        "scrollspy-rail"
+      ],
+      "motifs": [
+        "editorial-fleuron"
+      ],
+      "audio": "harmonic-confirm-chime"
     },
     {
       "id": "cyber-zine-magazine",
@@ -5341,7 +5723,16 @@
         "agent-approval-card",
         "slash-prompt-composer"
       ],
-      "bestFor": "Autonomous coding agents, LLM copilot workspaces, human-in-the-loop chat apps"
+      "bestFor": "Autonomous coding agents, LLM copilot workspaces, human-in-the-loop chat apps",
+      "patterns": [
+        "command-palette",
+        "resizable-split-pane"
+      ],
+      "motifs": [
+        "braille-spinner",
+        "tactile-kbd-cap"
+      ],
+      "audio": "ceramic-soft-tap"
     },
     {
       "id": "code-review-forge",
