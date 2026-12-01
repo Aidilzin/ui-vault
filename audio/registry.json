@@ -1,4 +1,138 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "audio-micro-engine",
+      "type": "registry:item",
+      "title": "Micro Audio Engine",
+      "description": "SSR-safe lazy Web Audio API engine with user-gesture unlock, master gain, mute-by-default persistence, and prefers-reduced-motion respect.",
+      "categories": [
+        "audio",
+        "audio-engine",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "micro-engine.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/micro-engine.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio-mechanical-key-tick",
+      "type": "registry:item",
+      "title": "Mechanical Key Tick",
+      "description": "Zero-asset filtered noise-burst + short 2.8kHz transient click modeled after tactile mechanical keyswitches; standalone Web Audio helper.",
+      "categories": [
+        "audio",
+        "tactile-clicks",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "mechanical-key-tick.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/mechanical-key-tick.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio-ceramic-soft-tap",
+      "type": "registry:item",
+      "title": "Ceramic Soft Tap",
+      "description": "Warm damped sine/triangle ceramic tap (~920Hz -> 480Hz, 28ms decay) crafted for modern SaaS and tactile minimal interfaces.",
+      "categories": [
+        "audio",
+        "tactile-clicks",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "ceramic-soft-tap.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/ceramic-soft-tap.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio-tactile-toggle-thock",
+      "type": "registry:item",
+      "title": "Tactile Toggle Thock",
+      "description": "Dual-polarity ON/OFF low-mid resonant switch thock (180Hz/260Hz pitch step) distinguishing engage vs disengage states.",
+      "categories": [
+        "audio",
+        "tactile-clicks",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "tactile-toggle-thock.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/tactile-toggle-thock.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio-harmonic-confirm-chime",
+      "type": "registry:item",
+      "title": "Harmonic Confirm Chime",
+      "description": "Two-note ascending perfect-fifth bell harmonic (523Hz -> 784Hz) with gentle exponential envelope for save/commit confirmations.",
+      "categories": [
+        "audio",
+        "feedback-tones",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "harmonic-confirm-chime.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/harmonic-confirm-chime.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio-retro-arcade-blip",
+      "type": "registry:item",
+      "title": "Retro Arcade Blip",
+      "description": "Crisp square-wave stepped arpeggio chirp (440Hz -> 660Hz -> 880Hz) engineered for retro compute and arcade themes.",
+      "categories": [
+        "audio",
+        "feedback-tones",
+        "experimental"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "retro-arcade-blip.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/retro-arcade-blip.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio-subtle-fault-thud",
+      "type": "registry:item",
+      "title": "Subtle Fault Thud",
+      "description": "Non-jarring downward muted double-pulse (220Hz -> 145Hz low-pass) for validation rejections, clashes, and undo alerts.",
+      "categories": [
+        "audio",
+        "feedback-tones",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "subtle-fault-thud.ts",
+          "type": "registry:file",
+          "target": "~/src/lib/audio/subtle-fault-thud.ts"
+        }
+      ]
+    }
+  ]
 }

@@ -184,8 +184,27 @@
     "inline-undo-bar",
     "contextual-action-dock"
   ],
-  "motifs": [],
-  "audio": [],
+  "motifs": [
+    "hud-corner-brackets",
+    "braille-spinner",
+    "stepped-block-loader",
+    "orbital-ring-loader",
+    "measurement-ruler",
+    "tactile-kbd-cap",
+    "editorial-fleuron",
+    "status-beacon-pill",
+    "serial-barcode-tag",
+    "empty-glyph-frame"
+  ],
+  "audio": [
+    "micro-engine",
+    "mechanical-key-tick",
+    "ceramic-soft-tap",
+    "tactile-toggle-thock",
+    "harmonic-confirm-chime",
+    "retro-arcade-blip",
+    "subtle-fault-thud"
+  ],
   "nodes": [
     {
       "id": "fui-tactical",
@@ -4546,7 +4565,9 @@
       "pairsWith": [
         "command-dark",
         "monolith-dark",
-        "fui-tactical"
+        "fui-tactical",
+        "tactile-kbd-cap",
+        "mechanical-key-tick"
       ],
       "clashesWith": [
         "retro-web-96"
@@ -4564,7 +4585,8 @@
       "pairsWith": [
         "neo-swiss",
         "monolith-dark",
-        "triage-workbench"
+        "triage-workbench",
+        "ceramic-soft-tap"
       ],
       "clashesWith": [
         "avant-poster"
@@ -4581,7 +4603,9 @@
       "registryItem": "pattern-shortcut-cheat-sheet",
       "pairsWith": [
         "code-forge",
-        "command-dark"
+        "command-dark",
+        "tactile-kbd-cap",
+        "mechanical-key-tick"
       ],
       "clashesWith": [
         "pastel-playful"
@@ -4599,7 +4623,8 @@
       "pairsWith": [
         "split-ai-ide",
         "code-forge",
-        "industrial-hardware"
+        "industrial-hardware",
+        "measurement-ruler"
       ],
       "clashesWith": [
         "risograph-print"
@@ -4617,7 +4642,8 @@
       "pairsWith": [
         "code-forge",
         "split-ai-ide",
-        "editorial-mono"
+        "editorial-mono",
+        "tactile-toggle-thock"
       ],
       "clashesWith": [
         "acid-y2k"
@@ -4634,7 +4660,8 @@
       "registryItem": "pattern-cascader-select",
       "pairsWith": [
         "neo-swiss",
-        "motion-slate-minimal"
+        "motion-slate-minimal",
+        "ceramic-soft-tap"
       ],
       "clashesWith": [
         "eight-bit-arcade"
@@ -4652,7 +4679,8 @@
       "pairsWith": [
         "docs-three-column",
         "warm-manuscript",
-        "editorial-mono"
+        "editorial-mono",
+        "measurement-ruler"
       ],
       "clashesWith": [
         "eight-bit-arcade"
@@ -4670,7 +4698,8 @@
       "pairsWith": [
         "archival-paper",
         "warm-manuscript",
-        "tactile-studio-warm"
+        "tactile-studio-warm",
+        "harmonic-confirm-chime"
       ],
       "clashesWith": [
         "phosphor-terminal"
@@ -4688,7 +4717,9 @@
       "pairsWith": [
         "code-forge",
         "phosphor-terminal",
-        "monolith-dark"
+        "monolith-dark",
+        "mechanical-key-tick",
+        "status-beacon-pill"
       ],
       "clashesWith": [
         "pastel-playful"
@@ -4705,7 +4736,9 @@
       "registryItem": "pattern-hard-state-surface",
       "pairsWith": [
         "monolith-dark",
-        "telemetry-fault"
+        "telemetry-fault",
+        "empty-glyph-frame",
+        "subtle-fault-thud"
       ],
       "clashesWith": [
         "acid-y2k"
@@ -4722,7 +4755,9 @@
       "registryItem": "pattern-inline-undo-bar",
       "pairsWith": [
         "motion-slate-minimal",
-        "tactile-soft"
+        "tactile-soft",
+        "harmonic-confirm-chime",
+        "subtle-fault-thud"
       ],
       "clashesWith": [
         "retro-web-96"
@@ -4740,11 +4775,333 @@
       "pairsWith": [
         "command-dark",
         "liquid-glass",
-        "bento-grid"
+        "bento-grid",
+        "tactile-toggle-thock"
       ],
       "clashesWith": [
         "retro-web-96"
       ]
+    },
+    {
+      "id": "hud-corner-brackets",
+      "name": "HUD Corner Brackets",
+      "kind": "motif",
+      "group": "structural-chrome",
+      "tier": "production",
+      "labSlot": "feature-cards",
+      "path": "motifs/hud-corner-brackets.tsx",
+      "registryItem": "motif-hud-corner-brackets",
+      "pairsWith": [
+        "fui-tactical",
+        "telemetry-fault",
+        "industrial-hardware",
+        "command-hud-dashboard"
+      ],
+      "clashesWith": [
+        "pastel-playful",
+        "warm-manuscript"
+      ]
+    },
+    {
+      "id": "braille-spinner",
+      "name": "Braille Spinner",
+      "kind": "motif",
+      "group": "non-generic-loaders",
+      "tier": "production",
+      "labSlot": "nav",
+      "path": "motifs/braille-spinner.tsx",
+      "registryItem": "motif-braille-spinner",
+      "pairsWith": [
+        "phosphor-terminal",
+        "code-forge",
+        "editorial-mono",
+        "ditherpunk"
+      ],
+      "clashesWith": [
+        "liquid-glass"
+      ]
+    },
+    {
+      "id": "stepped-block-loader",
+      "name": "Stepped Block Loader",
+      "kind": "motif",
+      "group": "non-generic-loaders",
+      "tier": "viral",
+      "labSlot": "nav",
+      "path": "motifs/stepped-block-loader.tsx",
+      "registryItem": "motif-stepped-block-loader",
+      "pairsWith": [
+        "industrial-hardware",
+        "fui-tactical",
+        "eight-bit-arcade",
+        "telemetry-fault"
+      ],
+      "clashesWith": [
+        "warm-manuscript"
+      ]
+    },
+    {
+      "id": "orbital-ring-loader",
+      "name": "Orbital Ring Loader",
+      "kind": "motif",
+      "group": "non-generic-loaders",
+      "tier": "production",
+      "labSlot": "nav",
+      "path": "motifs/orbital-ring-loader.tsx",
+      "registryItem": "motif-orbital-ring-loader",
+      "pairsWith": [
+        "ambient-orbit",
+        "orbital-ceramic",
+        "command-dark",
+        "liquid-glass"
+      ],
+      "clashesWith": [
+        "neo-brutalism"
+      ]
+    },
+    {
+      "id": "measurement-ruler",
+      "name": "Measurement Ruler",
+      "kind": "motif",
+      "group": "structural-chrome",
+      "tier": "production",
+      "labSlot": "metrics",
+      "path": "motifs/measurement-ruler.tsx",
+      "registryItem": "motif-measurement-ruler",
+      "pairsWith": [
+        "blueprint-cyanotype",
+        "neo-swiss",
+        "transit-precision",
+        "industrial-hardware"
+      ],
+      "clashesWith": [
+        "pastel-playful"
+      ]
+    },
+    {
+      "id": "tactile-kbd-cap",
+      "name": "Tactile Kbd Cap",
+      "kind": "motif",
+      "group": "structural-chrome",
+      "tier": "production",
+      "labSlot": "nav",
+      "path": "motifs/tactile-kbd-cap.tsx",
+      "registryItem": "motif-tactile-kbd-cap",
+      "pairsWith": [
+        "command-palette",
+        "shortcut-cheat-sheet",
+        "code-forge",
+        "monolith-dark",
+        "mechanical-key-tick"
+      ],
+      "clashesWith": [
+        "risograph-print"
+      ]
+    },
+    {
+      "id": "editorial-fleuron",
+      "name": "Editorial Fleuron",
+      "kind": "motif",
+      "group": "editorial-ornaments",
+      "tier": "production",
+      "labSlot": "feature-cards",
+      "path": "motifs/editorial-fleuron.tsx",
+      "registryItem": "motif-editorial-fleuron",
+      "pairsWith": [
+        "warm-manuscript",
+        "archival-paper",
+        "wordmark-press",
+        "editorial-serif"
+      ],
+      "clashesWith": [
+        "fui-tactical",
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "status-beacon-pill",
+      "name": "Status Beacon Pill",
+      "kind": "motif",
+      "group": "signal-ornaments",
+      "tier": "production",
+      "labSlot": "nav",
+      "path": "motifs/status-beacon-pill.tsx",
+      "registryItem": "motif-status-beacon-pill",
+      "pairsWith": [
+        "monolith-dark",
+        "telemetry-fault",
+        "fui-tactical",
+        "copyable-terminal"
+      ],
+      "clashesWith": [
+        "archival-paper"
+      ]
+    },
+    {
+      "id": "serial-barcode-tag",
+      "name": "Serial Barcode Tag",
+      "kind": "motif",
+      "group": "structural-chrome",
+      "tier": "viral",
+      "labSlot": "feature-cards",
+      "path": "motifs/serial-barcode-tag.tsx",
+      "registryItem": "motif-serial-barcode-tag",
+      "pairsWith": [
+        "industrial-hardware",
+        "transit-precision",
+        "neo-swiss",
+        "neo-brutalism"
+      ],
+      "clashesWith": [
+        "warm-manuscript"
+      ]
+    },
+    {
+      "id": "empty-glyph-frame",
+      "name": "Empty Glyph Frame",
+      "kind": "motif",
+      "group": "editorial-ornaments",
+      "tier": "production",
+      "labSlot": "interactive-stage",
+      "path": "motifs/empty-glyph-frame.tsx",
+      "registryItem": "motif-empty-glyph-frame",
+      "pairsWith": [
+        "hard-state-surface",
+        "motion-slate-minimal",
+        "neo-swiss",
+        "monolith-dark"
+      ],
+      "clashesWith": [
+        "acid-y2k"
+      ]
+    },
+    {
+      "id": "micro-engine",
+      "name": "Micro Audio Engine",
+      "kind": "audio",
+      "group": "audio-engine",
+      "tier": "production",
+      "path": "audio/micro-engine.ts",
+      "registryItem": "audio-micro-engine",
+      "pairsWith": [
+        "mechanical-key-tick",
+        "ceramic-soft-tap",
+        "tactile-toggle-thock",
+        "harmonic-confirm-chime",
+        "retro-arcade-blip",
+        "subtle-fault-thud"
+      ],
+      "clashesWith": []
+    },
+    {
+      "id": "mechanical-key-tick",
+      "name": "Mechanical Key Tick",
+      "kind": "audio",
+      "group": "tactile-clicks",
+      "tier": "production",
+      "path": "audio/mechanical-key-tick.ts",
+      "registryItem": "audio-mechanical-key-tick",
+      "pairsWith": [
+        "code-forge",
+        "industrial-hardware",
+        "fui-tactical",
+        "command-palette",
+        "tactile-kbd-cap"
+      ],
+      "clashesWith": [
+        "warm-manuscript"
+      ]
+    },
+    {
+      "id": "ceramic-soft-tap",
+      "name": "Ceramic Soft Tap",
+      "kind": "audio",
+      "group": "tactile-clicks",
+      "tier": "production",
+      "path": "audio/ceramic-soft-tap.ts",
+      "registryItem": "audio-ceramic-soft-tap",
+      "pairsWith": [
+        "orbital-ceramic",
+        "tactile-soft",
+        "motion-slate-minimal",
+        "liquid-glass",
+        "faceted-filter-bar"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "tactile-toggle-thock",
+      "name": "Tactile Toggle Thock",
+      "kind": "audio",
+      "group": "tactile-clicks",
+      "tier": "production",
+      "path": "audio/tactile-toggle-thock.ts",
+      "registryItem": "audio-tactile-toggle-thock",
+      "pairsWith": [
+        "industrial-hardware",
+        "bento-grid",
+        "contextual-action-dock"
+      ],
+      "clashesWith": [
+        "archival-paper"
+      ]
+    },
+    {
+      "id": "harmonic-confirm-chime",
+      "name": "Harmonic Confirm Chime",
+      "kind": "audio",
+      "group": "feedback-tones",
+      "tier": "production",
+      "path": "audio/harmonic-confirm-chime.ts",
+      "registryItem": "audio-harmonic-confirm-chime",
+      "pairsWith": [
+        "mesh-craft",
+        "aurora-mesh",
+        "inline-undo-bar",
+        "signature-ink-pad",
+        "slide-to-commit"
+      ],
+      "clashesWith": [
+        "ditherpunk"
+      ]
+    },
+    {
+      "id": "retro-arcade-blip",
+      "name": "Retro Arcade Blip",
+      "kind": "audio",
+      "group": "feedback-tones",
+      "tier": "experimental",
+      "path": "audio/retro-arcade-blip.ts",
+      "registryItem": "audio-retro-arcade-blip",
+      "pairsWith": [
+        "eight-bit-arcade",
+        "retro-web-96",
+        "ditherpunk",
+        "phosphor-terminal"
+      ],
+      "clashesWith": [
+        "warm-manuscript",
+        "editorial-mono",
+        "liquid-glass"
+      ]
+    },
+    {
+      "id": "subtle-fault-thud",
+      "name": "Subtle Fault Thud",
+      "kind": "audio",
+      "group": "feedback-tones",
+      "tier": "production",
+      "path": "audio/subtle-fault-thud.ts",
+      "registryItem": "audio-subtle-fault-thud",
+      "pairsWith": [
+        "telemetry-fault",
+        "hard-state-surface",
+        "inline-undo-bar",
+        "monolith-dark"
+      ],
+      "clashesWith": []
     }
   ],
   "hybrids": [

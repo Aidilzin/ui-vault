@@ -1,4 +1,195 @@
 {
-  "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "items": []
+  "": "https://ui.shadcn.com/schema/registry.json",
+  "items": [
+    {
+      "name": "motif-hud-corner-brackets",
+      "type": "registry:item",
+      "title": "HUD Corner Brackets",
+      "description": "Pure SVG/CSS four-corner tactical L-bracket reticle frame adapting to currentColor and --mot-accent (textures are tiled backgrounds, not bounded corner ornaments).",
+      "categories": [
+        "motif",
+        "structural-chrome",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "hud-corner-brackets.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/hud-corner-brackets.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-braille-spinner",
+      "type": "registry:item",
+      "title": "Braille Spinner",
+      "description": "Pure SVG/CSS 2x4 tactile braille dot-matrix spinner with step-frame opacity cycling and reduced-motion static glyph.",
+      "categories": [
+        "motif",
+        "non-generic-loaders",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "braille-spinner.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/braille-spinner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-stepped-block-loader",
+      "type": "registry:item",
+      "title": "Stepped Block Loader",
+      "description": "Discrete 5x5 LED/pixel stepped wave-matrix loader in pure SVG/CSS with zero JS animation loop.",
+      "categories": [
+        "motif",
+        "non-generic-loaders",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "stepped-block-loader.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/stepped-block-loader.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-orbital-ring-loader",
+      "type": "registry:item",
+      "title": "Orbital Ring Loader",
+      "description": "Pure SVG concentric dashed precision arcs rotating in opposing phases with tabular center status dot.",
+      "categories": [
+        "motif",
+        "non-generic-loaders",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "orbital-ring-loader.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/orbital-ring-loader.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-measurement-ruler",
+      "type": "registry:item",
+      "title": "Measurement Ruler",
+      "description": "Inline SVG major/minor Vernier calibration tick scale with numeric index marks — distinct from tiled blueprint-margin-ruler background texture.",
+      "categories": [
+        "motif",
+        "structural-chrome",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "measurement-ruler.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/measurement-ruler.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-tactile-kbd-cap",
+      "type": "registry:item",
+      "title": "Tactile Kbd Cap",
+      "description": "Sculpted 3D-bezel keycap ornament with active press depression and crisp symbol typography for shortcut hints.",
+      "categories": [
+        "motif",
+        "structural-chrome",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "tactile-kbd-cap.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/tactile-kbd-cap.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-editorial-fleuron",
+      "type": "registry:item",
+      "title": "Editorial Fleuron",
+      "description": "Pure SVG typographic section-break rule with symmetrical diamond/fleuron centerpiece for editorial essays and monographs.",
+      "categories": [
+        "motif",
+        "editorial-ornaments",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "editorial-fleuron.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/editorial-fleuron.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-status-beacon-pill",
+      "type": "registry:item",
+      "title": "Status Beacon Pill",
+      "description": "Minimal static/pulsing semantic dot-ring beacon badge (ok/warn/fault/idle) in pure CSS/SVG — lighter ornament than kinetic-status-pill animation.",
+      "categories": [
+        "motif",
+        "signal-ornaments",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "status-beacon-pill.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/status-beacon-pill.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-serial-barcode-tag",
+      "type": "registry:item",
+      "title": "Serial Barcode Tag",
+      "description": "Deterministic pure SVG Code-128-inspired industrial barcode strip + monospace serial checksum label for hardware and Swiss cards.",
+      "categories": [
+        "motif",
+        "structural-chrome",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "serial-barcode-tag.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/serial-barcode-tag.tsx"
+        }
+      ]
+    },
+    {
+      "name": "motif-empty-glyph-frame",
+      "type": "registry:item",
+      "title": "Empty Glyph Frame",
+      "description": "Dashed architectural wireframe SVG emblem with layered placeholder cards and crosshairs for zero-data and offline hard states.",
+      "categories": [
+        "motif",
+        "editorial-ornaments",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "empty-glyph-frame.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/motifs/empty-glyph-frame.tsx"
+        }
+      ]
+    }
+  ]
 }
