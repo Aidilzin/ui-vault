@@ -375,19 +375,18 @@ const overviewBlock = [
 
 const featuredHybrids = FEATURED_HYBRID_IDS.map((id) => hybrids.find((h) => h.id === id)).filter(Boolean);
 const featuredBlock = [
-  "| Recipe | Multi-Layer Stack | Install Bundle | Live Studio |",
+  "| Recipe | Multi-Layer Stack | Bundle | Live Studio |",
   "| :--- | :--- | :--- | :--- |",
 ];
 for (const hybrid of featuredHybrids) {
   const items = getHybridRegistryItems(hybrid);
-  const compactAdd = `npx shadcn@latest add ${items.map((i) => `Aidilzin/ui-vault/${i}`).join(" ")}`;
   const launchUrl = buildLaunchInLabsUrl(hybrid);
   featuredBlock.push(
-    `| **${hybrid.name}** | ${formatHybridStack(hybrid)} | \`${compactAdd}\` | [Launch in Labs ↗](${launchUrl}) |`
+    `| **${hybrid.name}** | ${formatHybridStack(hybrid)} | [${items.length} items →](docs/catalog/hybrids.md) | [Launch in Labs ↗](${launchUrl}) |`
   );
 }
 featuredBlock.push("");
-featuredBlock.push(`View all ${hybrids.length} hybrid recipes → [docs/catalog/hybrids.md](docs/catalog/hybrids.md)`);
+featuredBlock.push(`View all ${hybrids.length} hybrid recipes & copyable one-line \`shadcn\` install commands → [docs/catalog/hybrids.md](docs/catalog/hybrids.md)`);
 
 let readme = fs.readFileSync(readmePath, "utf8");
 readme = replaceBlock(readme, "BADGES", badgesBlock);

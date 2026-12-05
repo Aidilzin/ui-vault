@@ -1,9 +1,12 @@
+import type { CSSProperties } from "react";
+
 export interface RadialArcGaugeProps {
   value?: number;
   max?: number;
   label?: string;
   unit?: string;
   className?: string;
+  style?: CSSProperties;
 }
 
 export function RadialArcGauge({
@@ -12,6 +15,7 @@ export function RadialArcGauge({
   label = "THROUGHPUT",
   unit = "%",
   className = "",
+  style,
 }: RadialArcGaugeProps) {
   const clamped = Math.max(0, Math.min(max, value));
   const pct = clamped / Math.max(1, max);
@@ -24,7 +28,7 @@ export function RadialArcGauge({
   const fillLen = arcLen * pct;
   const tone =
     pct >= 0.85
-      ? "var(--tel-fault, #f87171)"
+      ? "var(--tel-danger, var(--tel-fault, #f87171))"
       : pct >= 0.65
         ? "var(--tel-warn, #fbbf24)"
         : "var(--tel-accent, #38bdf8)";
@@ -37,7 +41,13 @@ export function RadialArcGauge({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={clamped}
-      style={{ width: "100%", display: "flex", justifyContent: "center", color: "var(--tel-ink, currentColor)" }}
+      style={{
+        width: "100%",
+        display: "flex",
+        justifyContent: "center",
+        color: "var(--tel-ink, currentColor)",
+        ...style,
+      }}
     >
       <svg viewBox="0 0 120 96" width="120" height="96">
         <circle

@@ -3,7 +3,7 @@
  * License: MIT (React Bits Open Registry).
  * Zero-dependency specular glare sweep + 1px rim glint with prefers-reduced-motion fallback.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 export type GlareVariant = "streak" | "twin" | "sheen";
@@ -65,12 +65,32 @@ const buildGradient = (
   softness: number
 ) => {
   const profile = PROFILES[variant] ?? PROFILES.streak;
-  const stops = Array.from({ length: 33 }, (_, index) => {
-    const t = index / 32;
+  const stops = Array.from({ length: 17 }, (_, index) => {
+    const t = index / 16;
     const alpha = Math.round(Math.min(1, profile(t, softness) * opacity) * 1000) / 10;
     return `color-mix(in srgb, ${color} ${alpha}%, transparent) ${(t * 100).toFixed(1)}%`;
   });
   return `linear-gradient(90deg, ${stops.join(", ")})`;
+};
+
+const RIM_MASK_STYLE: CSSProperties = {
+  position: "absolute",
+  inset: 0,
+  padding: 1,
+  borderRadius: "inherit",
+  WebkitMaskImage: "linear-gradient(#000 0 0), linear-gradient(#000 0 0)",
+  WebkitMaskClip: "content-box, border-box",
+  WebkitMaskComposite: "xor",
+  maskImage: "linear-gradient(#000 0 0), linear-gradient(#000 0 0)",
+  maskClip: "content-box, border-box",
+  maskComposite: "exclude",
+};
+
+const BAND_BASE_STYLE: CSSProperties = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  willChange: "transform",
 };
 
 const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
@@ -331,8 +351,14 @@ export function GlareHover({
     engineRef.current?.measure();
   }, [glareAngle, glareSize, rimGlint]);
 
-  const glareBg = buildGradient(glareColor, glareOpacity, variant, softness);
-  const rimBg = buildGradient(glareColor, Math.min(1, glareOpacity * 1.8), variant, softness);
+  const glareBg = useMemo(
+    () => buildGradient(glareColor, glareOpacity, variant, softness),
+    [glareColor, glareOpacity, variant, softness]
+  );
+  const rimBg = useMemo(
+    () => buildGradient(glareColor, Math.min(1, glareOpacity * 1.8), variant, softness),
+    [glareColor, glareOpacity, variant, softness]
+  );
 
   return (
     <div
@@ -367,41 +393,10 @@ export function GlareHover({
           pointerEvents: "none",
         }}
       >
-        <span
-          ref={bandRef}
-          style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            background: glareBg,
-            willChange: "transform",
-          }}
-        />
+        <span ref={bandRef} style={{ ...BAND_BASE_STYLE, background: glareBg }} />
         {rimGlint && (
-          <span
-            style={{
-              position: "absolute",
-              inset: 0,
-              padding: 1,
-              borderRadius: "inherit",
-              WebkitMaskImage: "linear-gradient(#000 0 0), linear-gradient(#000 0 0)",
-              WebkitMaskClip: "content-box, border-box",
-              WebkitMaskComposite: "xor",
-              maskImage: "linear-gradient(#000 0 0), linear-gradient(#000 0 0)",
-              maskClip: "content-box, border-box",
-              maskComposite: "exclude",
-            }}
-          >
-            <span
-              ref={rimRef}
-              style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                background: rimBg,
-                willChange: "transform",
-              }}
-            />
+          <span style={RIM_MASK_STYLE}>
+            <span ref={rimRef} style={{ ...BAND_BASE_STYLE, background: rimBg }} />
           </span>
         )}
       </span>

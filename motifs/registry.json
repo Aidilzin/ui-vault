@@ -1,5 +1,5 @@
 {
-  "": "https://ui.shadcn.com/schema/registry.json",
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
   "items": [
     {
       "name": "motif-hud-corner-brackets",

@@ -46,8 +46,14 @@ export function RotaryTypeDial({ defaultAngle = 45, label = "TRACKING" }: Rotary
           draggingRef.current = false;
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") setAngle((a) => (a + 15) % 360);
-          if (e.key === "ArrowLeft") setAngle((a) => (a + 345) % 360);
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setAngle((a) => (a + 15) % 360);
+          }
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            setAngle((a) => (a + 345) % 360);
+          }
         }}
         style={{
           position: "relative",

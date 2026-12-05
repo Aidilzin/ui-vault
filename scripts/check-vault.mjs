@@ -3,6 +3,8 @@ import path from "node:path";
 
 const rootDir = process.cwd();
 const errors = [];
+const warnings = [];
+const MIN_SPEC_BYTES = 900;
 
 function readJson(relPath) {
   const fullPath = path.join(rootDir, relPath);
@@ -13,6 +15,7 @@ function readJson(relPath) {
   return JSON.parse(fs.readFileSync(fullPath, "utf8"));
 }
 
+const rootReg = readJson("registry.json");
 const relations = readJson("relations.json");
 const stylesReg = readJson("styles/registry.json");
 const animsReg = readJson("animations/registry.json");
@@ -25,6 +28,7 @@ const motifsReg = readJson("motifs/registry.json");
 const audioReg = readJson("audio/registry.json");
 
 if (
+  !rootReg ||
   !relations ||
   !stylesReg ||
   !animsReg ||
@@ -38,6 +42,29 @@ if (
 ) {
   console.error("Vault check aborted due to missing JSON manifests.");
   process.exit(1);
+}
+
+// 0. Validate $schema key (and reject empty "" top-level keys) across root + all 9 sub-registries
+const registryManifests = [
+  ["registry.json", rootReg],
+  ["styles/registry.json", stylesReg],
+  ["animations/registry.json", animsReg],
+  ["textures/registry.json", texturesReg],
+  ["typography/registry.json", typographyReg],
+  ["layouts/registry.json", layoutsReg],
+  ["telemetry/registry.json", telemetryReg],
+  ["patterns/registry.json", patternsReg],
+  ["motifs/registry.json", motifsReg],
+  ["audio/registry.json", audioReg],
+];
+
+for (const [relPath, manifest] of registryManifests) {
+  if (Object.prototype.hasOwnProperty.call(manifest, "")) {
+    errors.push(`${relPath} contains an empty "" top-level key (likely unescaped $schema)`);
+  }
+  if (typeof manifest.$schema !== "string" || manifest.$schema.trim().length === 0) {
+    errors.push(`${relPath} is missing a valid "$schema" property`);
+  }
 }
 
 const clusterIds = new Set(Object.keys(relations.clusters ?? {}));
@@ -495,6 +522,31 @@ for (const file of fs.readdirSync(audioRoot, { withFileTypes: true })) {
   }
 }
 
+// 8. Lightweight hygiene warnings (non-fatal)
+for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+  if (entry.isFile() && /^ingest-queue-.*\.json$/i.test(entry.name)) {
+    warnings.push(`Unarchived ingest queue at repo root: ${entry.name} (archive under docs/)`);
+  }
+}
+
+function checkSpecDepth(label, nodesList) {
+  for (const node of nodesList) {
+    const fullPath = path.join(rootDir, node.path);
+    if (!fs.existsSync(fullPath)) continue;
+    const size = fs.statSync(fullPath).size;
+    if (size < MIN_SPEC_BYTES) {
+      warnings.push(
+        `Thin ${label} spec (${size} B < ${MIN_SPEC_BYTES} B): ${node.path}`
+      );
+    }
+  }
+}
+
+checkSpecDepth("STYLE.md", styleNodes);
+checkSpecDepth("TYPOGRAPHY.md", typographyNodes);
+checkSpecDepth("LAYOUT.md", layoutNodes);
+checkSpecDepth("PATTERN.md", patternNodes);
+
 if (errors.length > 0) {
   console.error(`\n✖ Vault parity check failed (${errors.length} error${errors.length === 1 ? "" : "s"}):`);
   for (const err of errors) {
@@ -503,6 +555,13 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
+if (warnings.length > 0) {
+  console.warn(`\n⚠ Vault hygiene warnings (${warnings.length}):`);
+  for (const warn of warnings) {
+    console.warn(`  - ${warn}`);
+  }
+}
+
 console.log(
-  `✔ Vault parity check passed: ${styleNodes.length} styles, ${animNodes.length} animations, ${patternNodes.length} patterns, ${textureNodes.length} textures, ${typographyNodes.length} typography, ${layoutNodes.length} layouts, ${telemetryNodes.length} telemetry, ${motifNodes.length} motifs, ${audioNodes.length} audio, ${(relations.hybrids ?? []).length} hybrids, 0 orphans.`
+  `✔ Vault parity check passed: ${styleNodes.length} styles, ${animNodes.length} animations, ${patternNodes.length} patterns, ${textureNodes.length} textures, ${typographyNodes.length} typography, ${layoutNodes.length} layouts, ${telemetryNodes.length} telemetry, ${motifNodes.length} motifs, ${audioNodes.length} audio, ${(relations.hybrids ?? []).length} hybrids, 0 orphans${warnings.length > 0 ? `, ${warnings.length} warning(s)` : ", 0 warnings"}.`
 );
