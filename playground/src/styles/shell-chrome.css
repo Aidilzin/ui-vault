@@ -269,7 +269,7 @@ a {
 }
 
 .cmd-motion-toggle {
-  min-width: 112px;
+  min-width: 124px;
   justify-content: center;
   flex-shrink: 0;
 }

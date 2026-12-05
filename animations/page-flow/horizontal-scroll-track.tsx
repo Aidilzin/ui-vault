@@ -56,7 +56,7 @@ export function HorizontalScrollTrack({
     reducedMotion ||
     (typeof window !== "undefined" &&
       (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        window.matchMedia("(pointer: coarse)").matches));
+        window.matchMedia("(hover: none) and (pointer: coarse)").matches));
 
   useEffect(() => {
     if (prefersReduced) {
