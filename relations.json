@@ -5496,6 +5496,264 @@
       "clashesWith": [
         "floating-os-desktop"
       ]
+    },
+    {
+      "id": "curtain-wipe-transition",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "svg",
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "120ms opacity crossfade",
+      "path": "animations/page-flow/curtain-wipe-transition.tsx",
+      "registryItem": "curtain-wipe-transition",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "kinetic-studio-white",
+        "monochrome-gallery",
+        "editorial-didone"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "stair-shutter-transition",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "120ms instant opacity fade",
+      "path": "animations/page-flow/stair-shutter-transition.tsx",
+      "registryItem": "stair-shutter-transition",
+      "pairsWith": [
+        "monochrome-gallery",
+        "neo-swiss",
+        "swiss-type-foundry",
+        "monochrome-stark"
+      ],
+      "clashesWith": [
+        "pastel-playful"
+      ]
+    },
+    {
+      "id": "shared-element-morph",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "production",
+      "engine": [
+        "waapi",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "instant layout swap",
+      "path": "animations/page-flow/shared-element-morph.tsx",
+      "registryItem": "shared-element-morph",
+      "pairsWith": [
+        "monochrome-gallery",
+        "kinetic-studio-white",
+        "motion-slate-minimal",
+        "gallery-curated-sand"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "counter-curtain-intro",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "skip preloader, immediate reveal",
+      "path": "animations/page-flow/counter-curtain-intro.tsx",
+      "registryItem": "counter-curtain-intro",
+      "pairsWith": [
+        "monochrome-gallery",
+        "cinema-noir-motion",
+        "swiss-type-foundry",
+        "fui-tactical"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "expanding-frame-intro",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "instant full-bleed reveal",
+      "path": "animations/page-flow/expanding-frame-intro.tsx",
+      "registryItem": "expanding-frame-intro",
+      "pairsWith": [
+        "gallery-curated-sand",
+        "cinema-noir-motion",
+        "warm-manuscript",
+        "tactile-studio-warm"
+      ],
+      "clashesWith": [
+        "phosphor-terminal"
+      ]
+    },
+    {
+      "id": "context-morph-cursor",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "raf",
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "disabled native pointer",
+      "path": "animations/page-flow/context-morph-cursor.tsx",
+      "registryItem": "context-morph-cursor",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "kinetic-studio-white",
+        "gallery-curated-sand",
+        "dark-gallery-index"
+      ],
+      "clashesWith": [
+        "os-core"
+      ]
+    },
+    {
+      "id": "cursor-media-list",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static inline preview card",
+      "path": "animations/page-flow/cursor-media-list.tsx",
+      "registryItem": "cursor-media-list",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "dark-gallery-index",
+        "editorial-mono",
+        "monochrome-gallery"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "horizontal-scroll-track",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "viral",
+      "engine": [
+        "scroll",
+        "css",
+        "react"
+      ],
+      "perfTier": "medium",
+      "reducedMotion": "native horizontal scroll-snap track",
+      "path": "animations/page-flow/horizontal-scroll-track.tsx",
+      "registryItem": "horizontal-scroll-track",
+      "pairsWith": [
+        "gallery-curated-sand",
+        "cinema-noir-motion",
+        "kinetic-studio-white",
+        "wide-kinetic-display"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "curtain-stack-sections",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "production",
+      "engine": [
+        "scroll",
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "normal vertical stacked flow",
+      "path": "animations/page-flow/curtain-stack-sections.tsx",
+      "registryItem": "curtain-stack-sections",
+      "pairsWith": [
+        "monochrome-gallery",
+        "tactile-soft",
+        "warm-manuscript",
+        "motion-slate-minimal"
+      ],
+      "clashesWith": [
+        "floating-os-desktop"
+      ]
+    },
+    {
+      "id": "clip-reveal-media",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "production",
+      "engine": [
+        "scroll",
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "static full-frame render",
+      "path": "animations/page-flow/clip-reveal-media.tsx",
+      "registryItem": "clip-reveal-media",
+      "pairsWith": [
+        "gallery-curated-sand",
+        "warm-manuscript",
+        "cinema-noir-motion",
+        "archival-paper"
+      ],
+      "clashesWith": [
+        "eight-bit-arcade"
+      ]
+    },
+    {
+      "id": "sticky-curtain-footer",
+      "kind": "animation",
+      "mechanic": "page-flow",
+      "tier": "production",
+      "engine": [
+        "css",
+        "react"
+      ],
+      "perfTier": "low",
+      "reducedMotion": "standard static bottom footer",
+      "path": "animations/page-flow/sticky-curtain-footer.tsx",
+      "registryItem": "sticky-curtain-footer",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "kinetic-studio-white",
+        "monochrome-gallery",
+        "editorial-mono"
+      ],
+      "clashesWith": [
+        "floating-os-desktop"
+      ]
     }
   ],
   "hybrids": [

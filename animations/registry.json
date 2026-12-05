@@ -1417,6 +1417,193 @@
           "target": "~/src/components/animations/pull-cord-switch.tsx"
         }
       ]
+    },
+    {
+      "name": "curtain-wipe-transition",
+      "type": "registry:ui",
+      "title": "Curtain Wipe Transition",
+      "description": "Curved SVG Bezier curtain sweep masking route and view swaps with optional startViewTransition integration.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/curtain-wipe-transition.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stair-shutter-transition",
+      "type": "registry:ui",
+      "title": "Stair Shutter Transition",
+      "description": "Multi-column staggered vertical shutter blinds sweeping smoothly in and out across route transitions.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/stair-shutter-transition.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "shared-element-morph",
+      "type": "registry:ui",
+      "title": "Shared Element Morph",
+      "description": "Zero-dependency FLIP shared-element morph expanding a clicked thumbnail into a full-bleed detail hero.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/shared-element-morph.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "counter-curtain-intro",
+      "type": "registry:ui",
+      "title": "Counter Curtain Intro",
+      "description": "Choreographed 00 to 100% tabular-nums preloader whose split top/bottom curtains lift to reveal the hero.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/counter-curtain-intro.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expanding-frame-intro",
+      "type": "registry:ui",
+      "title": "Expanding Frame Intro",
+      "description": "Centered masked media aperture expanding via clip-path and inner de-zoom into a full-bleed hero frame.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/expanding-frame-intro.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-morph-cursor",
+      "type": "registry:ui",
+      "title": "Context Morph Cursor",
+      "description": "Spring-interpolated contextual cursor morphing on data-cursor attributes (view, drag, play, invert).",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/context-morph-cursor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cursor-media-list",
+      "type": "registry:ui",
+      "title": "Cursor Media List",
+      "description": "Editorial index rows spawning a velocity-tilted floating preview card clamped strictly within list bounds.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/cursor-media-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "horizontal-scroll-track",
+      "type": "registry:ui",
+      "title": "Horizontal Scroll Track",
+      "description": "Sticky vertical-to-horizontal scroll-driven gallery runway with progress bar and touch/reduced-motion fallback.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/horizontal-scroll-track.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "curtain-stack-sections",
+      "type": "registry:ui",
+      "title": "Curtain Stack Sections",
+      "description": "Overlapping sticky chapter panels where incoming sections glide over receding panels with scale depth.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/curtain-stack-sections.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "clip-reveal-media",
+      "type": "registry:ui",
+      "title": "Clip Reveal Media",
+      "description": "Scroll-scrubbed clip-path inset reveal paired with subtle inner media de-zoom.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/clip-reveal-media.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sticky-curtain-footer",
+      "type": "registry:ui",
+      "title": "Sticky Curtain Footer",
+      "description": "Monumental pinned footer tucked beneath the document surface that unveils smoothly at scroll bottom.",
+      "categories": [
+        "page-flow",
+        "animation"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "page-flow/sticky-curtain-footer.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

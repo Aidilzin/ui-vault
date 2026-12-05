@@ -1,8 +1,8 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (87)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
-# Animations Catalog (87)
+# Animations Catalog (98)
 
-All 87 zero-bloat motion primitives grouped across 9 mechanics. Every component includes an explicit `prefers-reduced-motion` fallback. Install with `npx shadcn@latest add Aidilzin/ui-vault/<item>`.
+All 98 zero-bloat motion primitives grouped across 9 mechanics. Every component includes an explicit `prefers-reduced-motion` fallback. Install with `npx shadcn@latest add Aidilzin/ui-vault/<item>`.
 
 ## `cursor-reactive` (11)
 
@@ -131,7 +131,18 @@ All 87 zero-bloat motion primitives grouped across 9 mechanics. Every component 
 | Chain-of-Thought Execution Rail | `viral` | `react`, `css` | `low` | `static-rail` | `chain-of-thought-rail` |
 | Voice Waveform Bars | `viral` | `react` | `low` | `static-waveform` | `voice-waveform-bars` |
 
-## `page-flow` (0)
+## `page-flow` (11)
 
 | Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| Curtain Wipe Transition | `viral` | `svg`, `css`, `react` | `low` | `120ms opacity crossfade` | `curtain-wipe-transition` |
+| Stair Shutter Transition | `viral` | `css`, `react` | `low` | `120ms instant opacity fade` | `stair-shutter-transition` |
+| Shared Element Morph | `production` | `waapi`, `react` | `low` | `instant layout swap` | `shared-element-morph` |
+| Counter Curtain Intro | `viral` | `css`, `react` | `low` | `skip preloader, immediate reveal` | `counter-curtain-intro` |
+| Expanding Frame Intro | `viral` | `css`, `react` | `low` | `instant full-bleed reveal` | `expanding-frame-intro` |
+| Context Morph Cursor | `viral` | `raf`, `css`, `react` | `low` | `disabled native pointer` | `context-morph-cursor` |
+| Cursor Media List | `viral` | `css`, `react` | `low` | `static inline preview card` | `cursor-media-list` |
+| Horizontal Scroll Track | `viral` | `scroll`, `css`, `react` | `medium` | `native horizontal scroll-snap track` | `horizontal-scroll-track` |
+| Curtain Stack Sections | `production` | `scroll`, `css`, `react` | `low` | `normal vertical stacked flow` | `curtain-stack-sections` |
+| Clip Reveal Media | `production` | `scroll`, `css`, `react` | `low` | `static full-frame render` | `clip-reveal-media` |
+| Sticky Curtain Footer | `production` | `css`, `react` | `low` | `standard static bottom footer` | `sticky-curtain-footer` |
