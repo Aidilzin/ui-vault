@@ -117,7 +117,8 @@ export type MechanicId =
   | "physics-optics"
   | "scroll-driven"
   | "micro-feedback"
-  | "ai-agentic";
+  | "ai-agentic"
+  | "page-flow";
 
 export interface ClusterMeta {
   id: ClusterId;

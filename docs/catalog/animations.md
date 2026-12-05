@@ -2,7 +2,7 @@
 
 # Animations Catalog (87)
 
-All 87 zero-bloat motion primitives grouped across 8 mechanics. Every component includes an explicit `prefers-reduced-motion` fallback. Install with `npx shadcn@latest add Aidilzin/ui-vault/<item>`.
+All 87 zero-bloat motion primitives grouped across 9 mechanics. Every component includes an explicit `prefers-reduced-motion` fallback. Install with `npx shadcn@latest add Aidilzin/ui-vault/<item>`.
 
 ## `cursor-reactive` (11)
 
@@ -130,3 +130,8 @@ All 87 zero-bloat motion primitives grouped across 8 mechanics. Every component 
 | Slash Prompt Composer | `production` | `react`, `css` | `low` | `instant-menu` | `slash-prompt-composer` |
 | Chain-of-Thought Execution Rail | `viral` | `react`, `css` | `low` | `static-rail` | `chain-of-thought-rail` |
 | Voice Waveform Bars | `viral` | `react` | `low` | `static-waveform` | `voice-waveform-bars` |
+
+## `page-flow` (0)
+
+| Animation | Tier | Engine | Perf Tier | Reduced Motion | `shadcn` Item |
+| :--- | :--- | :--- | :--- | :--- | :--- |

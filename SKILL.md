@@ -3,7 +3,7 @@ name: ui-vault
 description: Curated visual design styles, container-query layout shells, adaptive surface textures, fluid typography systems, zero-library telemetry micro-charts, functional UX patterns, pure SVG/CSS motifs, procedural Web Audio micro-sounds, and experimental web animations. Use whenever the user asks to apply a specific UI aesthetic, compose a layout or telemetry dashboard, wire functional UX workflows or micro-audio feedback, layer surface textures or typography scales, or add named micro-interactions.
 ---
 
-# UI Vault Workflow (`v2.0.0`)
+# UI Vault Workflow (`v2.1.0`)
 
 Follow the **9-Layer Composition Stack** (`Layout + Style + Typography + Texture + Telemetry + Patterns + Motifs + Audio + Animations`) whenever designing or building an interface from this vault:
 
@@ -18,9 +18,11 @@ Follow the **9-Layer Composition Stack** (`Layout + Style + Typography + Texture
    - **Layer 6 — Functional UX Patterns (`patterns/`):** Mount keyboard-first, ARIA-compliant workflows (`command-palette`, `faceted-filter-bar`, `resizable-split-pane`, `hard-state-surface`, `inline-undo-bar`, etc.) parameterized by adaptive `--pat-*` tokens (`--pat-canvas`, `--pat-surface`, `--pat-elevated`, `--pat-border`, `--pat-ink`, `--pat-muted`, `--pat-accent`, `--pat-radius`).
    - **Layer 7 — Structural Motifs & Loaders (`motifs/`):** Add pure SVG/CSS chrome ornaments and non-generic loaders (`hud-corner-brackets`, `braille-spinner`, `measurement-ruler`, `tactile-kbd-cap`, `editorial-fleuron`, etc.) adapting to `currentColor`, `--mot-ink`, and `--mot-accent`.
    - **Layer 8 — Procedural Micro-Audio (`audio/`):** Optionally bind zero-asset Web Audio API micro-sounds (`audio-micro-engine` + standalone recipes). Always stay **muted by default**, lazily unlock `AudioContext` on user gesture, and stay SSR-safe.
-   - **Layer 9 — Animations (`animations/`):** Prefer components already in `animations/` (or install via `npx shadcn@latest add Aidilzin/ui-vault/<item>`). Check `externalRegistries` in `relations.json` before hand-rolling motion code.
-4. **Enforce motion & responsive hygiene.** Every animated, pattern, motif, audio, or telemetry primitive must:
-   - Honor `prefers-reduced-motion: reduce` using the fallback specified in `relations.json`.
+   - **Layer 9 — Animations (`animations/`):** Prefer components already in `animations/` across all 9 mechanics (`cursor-reactive`, `text-kinetic`, `layout-morph`, `shader-canvas`, `physics-optics`, `scroll-driven`, `micro-feedback`, `ai-agentic`, and `page-flow`) or install via `npx shadcn@latest add Aidilzin/ui-vault/<item>`. Check `externalRegistries` in `relations.json` before hand-rolling motion code.
+4. **Enforce page-flow containment, adaptive tokens & responsive hygiene.** Every animated, pattern, motif, audio, or telemetry primitive must:
+   - Honor `prefers-reduced-motion: reduce` (plus optional `reducedMotion` prop): `<= 120ms` opacity crossfades for route wipes, native scroll fallback for wheel inertia, native horizontal scroll-snap fallback for `horizontal-scroll-track`, and `Escape` + focus trap on fullscreen menus.
+   - Support **dual standalone + contained preview mode**: overlays & route transitions accept `contained?: boolean` (`position: absolute; inset: 0` inside non-scrolling preview shells), contextual cursors accept `containerRef` (clamped relative coordinates, hidden on `pointerleave`, auto-disabled on `pointer: coarse`), and scroll choreography primitives accept an optional `scrollContainerRef` falling back to `window`.
+   - Read adaptive scoped CSS tokens (`--fui-*`, `--lay-*`, `--pat-*`, `--flow-*`, `--tel-*`, `--mot-*`) with dark fallbacks intact — never hardcode dark-only backgrounds that break light paper or editorial styles.
    - Use responsive `viewBox` + `width="100%"` (or `ResizeObserver` + `devicePixelRatio` for Canvas) with bounded hover readouts so zero horizontal overflow occurs at `390px`.
 
 ## License-First Clean-Room Firewall (Mandatory)
