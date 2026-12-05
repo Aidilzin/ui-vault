@@ -34,7 +34,7 @@ export function OpticalZoomLens({
         justifyContent: "space-between",
         background:
           "repeating-linear-gradient(90deg, rgba(56,189,248,0.08) 0 1px, transparent 1px 18px), repeating-linear-gradient(0deg, rgba(56,189,248,0.08) 0 1px, transparent 1px 18px), #0c1018",
-        color: "#e8ecf2",
+        color: "var(--fui-ink, #e8ecf2)",
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "var(--font-mono, monospace)", fontSize: 9, color: accentColor }}>

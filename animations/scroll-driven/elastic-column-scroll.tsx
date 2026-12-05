@@ -70,8 +70,8 @@ export function ElasticColumnScroll({
         height,
         overflowY: "auto",
         padding: 10,
-        background: "#0b0d12",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
+        background: "var(--fui-canvas, #0b0d12)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.12))",
         borderRadius: 4,
       }}
     >
@@ -89,13 +89,13 @@ export function ElasticColumnScroll({
                 key={label}
                 style={{
                   padding: "12px 8px",
-                  background: "#15181e",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
+                  background: "var(--fui-surface, #15181e)",
+                  border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.1))",
                   borderRadius: 3,
                   textAlign: "center",
                   fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
                   fontSize: 10,
-                  color: "#e8ecf2",
+                  color: "var(--fui-ink, #e8ecf2)",
                 }}
               >
                 {label}

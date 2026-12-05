@@ -27,7 +27,7 @@ export function AuroraMeshBg({ children, style }: AuroraMeshBgProps) {
         position: "relative",
         overflow: "hidden",
         background: "#06060a",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.12))",
         borderRadius: 6,
         ...style,
       }}

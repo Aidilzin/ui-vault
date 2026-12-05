@@ -67,6 +67,14 @@ export function MixLabsStudio({
   const [inspectSlots, setInspectSlots] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
+  // On-demand overlay controls (all closed/empty by default so nothing blocks cards on load)
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [fireToastEpoch, setFireToastEpoch] = useState(0);
+  const [triggerUndoEpoch, setTriggerUndoEpoch] = useState(0);
+  const [activeSection, setActiveSection] = useState("platform");
+
   useEffect(() => {
     if (!labState.typographyId) return;
     const node = nodeById.get(labState.typographyId) as TypographyNode | undefined;
@@ -316,9 +324,10 @@ export function MixLabsStudio({
                 <span />
                 <span />
               </div>
-              <div className="dummy-browser-url" title="Live preview address">
+              <div className="dummy-browser-url" data-testid="dummy-browser-url" title="Live preview address">
                 https://preview.ui-vault.dev/{labState.styleId}/
                 {labState.layoutId ?? labState.template}
+                {!labState.layoutId && activeSection ? `#${activeSection}` : ""}
               </div>
             </div>
 
@@ -520,6 +529,59 @@ export function MixLabsStudio({
                 </div>
               ))}
 
+              {slots.overlay.includes("velocity-dismiss-drawer") && (
+                <button
+                  type="button"
+                  className="pill-btn rel-mini-pill"
+                  data-active={drawerOpen}
+                  onClick={() => setDrawerOpen((v) => !v)}
+                >
+                  {drawerOpen ? "Close Sheet" : "Open Drawer"}
+                </button>
+              )}
+
+              {slots.overlay.includes("stacked-toast-deck") && (
+                <button
+                  type="button"
+                  className="pill-btn rel-mini-pill"
+                  onClick={() => setFireToastEpoch((n) => n + 1)}
+                >
+                  Fire Toast
+                </button>
+              )}
+
+              {labState.patternIds.includes("command-palette") && (
+                <button
+                  type="button"
+                  className="pill-btn rel-mini-pill"
+                  data-active={commandOpen}
+                  onClick={() => setCommandOpen((v) => !v)}
+                >
+                  ⌘K Command
+                </button>
+              )}
+
+              {labState.patternIds.includes("shortcut-cheat-sheet") && (
+                <button
+                  type="button"
+                  className="pill-btn rel-mini-pill"
+                  data-active={shortcutsOpen}
+                  onClick={() => setShortcutsOpen((v) => !v)}
+                >
+                  ? Shortcuts
+                </button>
+              )}
+
+              {labState.patternIds.includes("inline-undo-bar") && (
+                <button
+                  type="button"
+                  className="pill-btn rel-mini-pill"
+                  onClick={() => setTriggerUndoEpoch((n) => n + 1)}
+                >
+                  Trigger Undo
+                </button>
+              )}
+
               {slots.heroBgPrimary && (
                 <label className="lab-opacity-control">
                   <span className="fui-mono-label">HERO BG</span>
@@ -567,6 +629,15 @@ export function MixLabsStudio({
                 epoch={combinedEpoch}
                 reducedMotion={reducedMotion}
                 onReplay={() => setLabReplayEpoch((n) => n + 1)}
+                drawerOpen={drawerOpen}
+                onDrawerOpenChange={setDrawerOpen}
+                commandOpen={commandOpen}
+                onCommandOpenChange={setCommandOpen}
+                shortcutsOpen={shortcutsOpen}
+                onShortcutsOpenChange={setShortcutsOpen}
+                fireToastEpoch={fireToastEpoch}
+                triggerUndoEpoch={triggerUndoEpoch}
+                onActiveSectionChange={setActiveSection}
               />
             </div>
           </div>

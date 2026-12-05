@@ -43,8 +43,8 @@ export function TracingScrollBeam() {
         maxWidth: 330,
         height: 152,
         overflowY: "auto",
-        background: "#090a0c",
-        border: "1px solid rgba(255,255,255,0.12)",
+        background: "var(--fui-canvas, #090a0c)",
+        border: "1px solid var(--fui-border, rgba(255,255,255,0.12))",
         borderRadius: 4,
         padding: "12px 12px 12px 30px",
       }}
@@ -57,7 +57,7 @@ export function TracingScrollBeam() {
           top: 12,
           bottom: 12,
           width: 2,
-          background: "rgba(255,255,255,0.08)",
+          background: "var(--fui-elevated, rgba(255,255,255,0.08))",
         }}
       >
         <div
@@ -72,11 +72,11 @@ export function TracingScrollBeam() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         {CHAPTERS.map((ch) => (
-          <div key={ch.id} style={{ padding: "8px 10px", background: "#15181e", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 4 }}>
+          <div key={ch.id} style={{ padding: "8px 10px", background: "var(--fui-surface, #15181e)", border: "1px solid var(--fui-border, rgba(255,255,255,0.08))", borderRadius: 4 }}>
             <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, color: "#38bdf8" }}>
               {ch.id} // {ch.title}
             </div>
-            <div style={{ fontSize: 11, color: "#8b94a3", marginTop: 3 }}>{ch.text}</div>
+            <div style={{ fontSize: 11, color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))", marginTop: 3 }}>{ch.text}</div>
           </div>
         ))}
       </div>

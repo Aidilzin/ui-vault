@@ -39,6 +39,7 @@ import {
   LANDING_FEATURES,
   LANDING_METRICS,
   LANDING_NAV,
+  TOTAL_VAULT_ITEMS,
   TelemetryBand,
   WORKBENCH_CARDS,
   WORKBENCH_METRICS,
@@ -330,7 +331,7 @@ export function LayoutShellOverride({
             }
             composer={
               <div style={{ fontFamily: theme.fontMono, fontSize: 11, color: theme.surfaceMuted }}>
-                &gt; /plan verify 144 registry items --style={theme.styleId}
+                &gt; /plan verify {TOTAL_VAULT_ITEMS} registry items --style={theme.styleId}
               </div>
             }
             artifactPane={primaryTelemetry}

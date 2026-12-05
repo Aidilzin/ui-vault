@@ -1,25 +1,26 @@
 import { BookOpen } from "lucide-react";
 import { LabBackdropLayer } from "../LabBackdropLayer";
 import {
-  DummyFeatureGrid,
+  ComposedHeroTitle,
   DummyHeroCta,
   DummyMarqueeBand,
   DummyMetricsBar,
   DummyNavSlot,
-  DummyOverlayTriggers,
   DummyScrollFxSection,
   DummyScrollProgress,
   SlotInspectorWrap,
-  renderKineticText,
-  renderWorkspaceWidget,
 } from "../DummySiteSlots";
 import {
+  CapabilitiesHardStateSection,
+  DevAiConsoleSection,
   EDITORIAL_ARTICLES,
   EDITORIAL_METRICS,
   EDITORIAL_NAV,
   HeroEyebrow,
   MARQUEE_ITEMS_BY_TEMPLATE,
+  RuntimeLabBenchSection,
   TelemetryBand,
+  getDeployButtonLabel,
   type DummyTemplateProps,
 } from "./shared";
 
@@ -28,279 +29,244 @@ export function EditorialTemplate({
   slots,
   workspaceIds,
   telemetryIds,
+  patternIds,
+  motifIds,
   telemetrySeed,
-  onSimulateTelemetry,
+  trafficPulse,
+  onSimulateTraffic,
   backdropOpacity,
   inspectSlots,
   epoch,
   reducedMotion,
   browserScrollRef,
-  drawerOpen,
-  toastOpen,
-  onToggleDrawer,
-  onToggleToast,
-  onReplay,
+  activeSection,
+  onNavigateSection,
+  deployStage,
+  onDeploy,
+  selectedCardIds,
+  onToggleSelectCard,
+  onArchiveSelected,
+  onClearSelection,
+  undoMessage,
+  onUndoArchive,
+  onCommitArchive,
+  onOpenCommand,
 }: DummyTemplateProps) {
-    const headlineText = "Typography, Friction & Honest Surfaces";
+  const headlineText = "Typography, Friction & Honest Surfaces";
 
-    return (
-      <>
-        <header
-          className="dummy-navbar"
+  return (
+    <>
+      <header
+        className="dummy-navbar"
+        style={{
+          background: theme.surface,
+          borderBottom: `${theme.borderWidth} solid ${theme.borderStrong}`,
+          color: theme.surfaceInk,
+        }}
+      >
+        <div className="dummy-brand">
+          <BookOpen size={14} color={theme.accent} />
+          <span
+            style={{
+              fontFamily: theme.fontHeading,
+              fontWeight: 700,
+              fontSize: 15,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            FORMA
+          </span>
+        </div>
+
+        <DummyNavSlot
+          navIds={slots.nav}
+          links={EDITORIAL_NAV}
+          activeLink={activeSection}
+          onNavigate={onNavigateSection}
+          theme={theme}
+          inspectSlots={inspectSlots}
+        />
+
+        <div className="dummy-nav-right">
+          <button
+            type="button"
+            className="dummy-nav-cta"
+            data-deploy-stage={deployStage}
+            onClick={onDeploy}
+            style={{
+              background: theme.accent,
+              color: theme.accentInk,
+              borderRadius: theme.radius,
+              border: `${theme.borderWidth} solid ${theme.borderStrong}`,
+              fontFamily: theme.fontMono,
+            }}
+          >
+            {getDeployButtonLabel(deployStage)}
+          </button>
+        </div>
+      </header>
+
+      <DummyScrollProgress
+        scrollFxIds={slots.scrollFx}
+        scrollRef={browserScrollRef}
+        theme={theme}
+      />
+
+      <section
+        id="platform"
+        data-section-anchor="platform"
+        className="dummy-hero dummy-hero-editorial dummy-section-anchor"
+        style={{ borderBottom: `${theme.borderWidth} solid ${theme.borderStrong}` }}
+      >
+        {slots.heroBgPrimary && (
+          <SlotInspectorWrap
+            slot="hero-bg"
+            activeIds={[slots.heroBgPrimary]}
+            inspectSlots={inspectSlots}
+            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+          >
+            <LabBackdropLayer
+              animationId={slots.heroBgPrimary}
+              theme={theme}
+              opacity={backdropOpacity}
+              motionEpoch={epoch}
+              reducedMotion={reducedMotion}
+            />
+          </SlotInspectorWrap>
+        )}
+        <div
+          className="dummy-hero-scrim"
+          aria-hidden="true"
           style={{
-            background: theme.canvas,
-            borderBottom: `${theme.borderWidth} solid ${theme.borderStrong}`,
+            background: slots.heroBgPrimary ? theme.heroScrim : "transparent",
           }}
-        >
-          <div className="dummy-brand">
-            <BookOpen size={15} color={theme.accent} />
-            <span
-              style={{
-                fontFamily: theme.fontHeading,
-                fontWeight: 700,
-                fontSize: 16,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: theme.ink,
-              }}
-            >
-              FORMA
-            </span>
-            <span
-              style={{
-                fontFamily: theme.fontMono,
-                fontSize: 10,
-                color: theme.inkMuted,
-              }}
-            >
-              ISSUE 09
-            </span>
-          </div>
-
-          <DummyNavSlot
-            navIds={slots.nav}
-            links={EDITORIAL_NAV}
+        />
+        <div className="dummy-hero-inner">
+          <HeroEyebrow
+            defaultText={`ESSAY // ISSUE 09 // ${theme.styleId.toUpperCase()}`}
             theme={theme}
+            slots={slots}
+            inspectSlots={inspectSlots}
+            epoch={epoch}
+          />
+
+          <ComposedHeroTitle
+            titleIds={slots.heroTitle}
+            text={headlineText}
+            theme={theme}
+            epoch={epoch}
             inspectSlots={inspectSlots}
           />
 
-          <DummyOverlayTriggers
-            overlayIds={slots.overlay}
-            drawerOpen={drawerOpen}
-            toastOpen={toastOpen}
-            onToggleDrawer={onToggleDrawer}
-            onToggleToast={onToggleToast}
-            theme={theme}
-          />
-        </header>
+          <p className="dummy-hero-sub" style={{ color: theme.inkMuted }}>
+            An inquiry into how structural hairlines, tactile elevation, and restrained
+            kinetic choreography shape reading calm on modern screens.
+          </p>
 
-        <DummyScrollProgress
+          <DummyHeroCta
+            ctaIds={slots.heroCta}
+            titleIds={slots.heroTitle}
+            primaryLabel="Read Specimen"
+            secondaryLabel="Browse Colophon"
+            theme={theme}
+            inspectSlots={inspectSlots}
+            onAction={() => {
+              if (patternIds.includes("command-palette")) onOpenCommand();
+              else onNavigateSection("runtime");
+            }}
+            onSecondaryAction={() => onNavigateSection("docs")}
+          />
+        </div>
+      </section>
+
+      <div className="dummy-body-stack">
+        <DummyScrollFxSection
           scrollFxIds={slots.scrollFx}
           scrollRef={browserScrollRef}
           theme={theme}
-        />
-
-        {/* Editorial Oversized Typographic Hero */}
-        <section
-          className="dummy-hero dummy-editorial-hero"
-          data-profile={theme.profile}
-          style={{
-            borderBottom: `${theme.borderWidth} solid ${theme.borderStrong}`,
-          }}
+          reducedMotion={reducedMotion}
+          inspectSlots={inspectSlots}
         >
-          {slots.heroBgPrimary && (
-            <SlotInspectorWrap
-              slot="hero-bg"
-              activeIds={[slots.heroBgPrimary]}
-              inspectSlots={inspectSlots}
-              style={{ position: "absolute", inset: 0, zIndex: 0 }}
+          <div className="dummy-sections-gap">
+            <section
+              id="telemetry"
+              data-section-anchor="telemetry"
+              className="dummy-section-anchor"
+              style={{ display: "flex", flexDirection: "column", gap: 12 }}
             >
-              <LabBackdropLayer
-                animationId={slots.heroBgPrimary}
-                theme={theme}
-                opacity={backdropOpacity}
-                motionEpoch={epoch}
-                reducedMotion={reducedMotion}
-              />
-            </SlotInspectorWrap>
-          )}
-
-          <div
-            className="dummy-hero-inner"
-            style={
-              slots.heroBgPrimary
-                ? {
-                    background: `radial-gradient(ellipse at 36% 45%, ${theme.heroScrim} 0%, transparent 80%)`,
-                    borderRadius: theme.radius,
-                  }
-                : undefined
-            }
-          >
-            {<HeroEyebrow defaultText={"MONOGRAPH // BY ELENA ROSTOVA · 11 MIN READ"} theme={theme} slots={slots} inspectSlots={inspectSlots} epoch={epoch} />}
-
-            <SlotInspectorWrap
-              slot="hero-title"
-              activeIds={slots.heroTitlePrimary ? [slots.heroTitlePrimary] : []}
-              inspectSlots={inspectSlots}
-            >
-              <h1
-                className="dummy-hero-h1 dummy-editorial-h1"
-                data-profile={theme.profile}
-                style={{
-                  fontFamily: theme.fontHeading,
-                  color: theme.ink,
-                }}
-              >
-                {renderKineticText(slots.heroTitlePrimary, headlineText, theme, epoch)}
-              </h1>
-            </SlotInspectorWrap>
-
-            <p className="dummy-hero-sub" style={{ color: theme.inkMuted }}>
-              An inquiry into how structural hairlines, tactile elevation, and restrained
-              kinetic choreography shape reading calm across modern interfaces.
-            </p>
-
-            <DummyHeroCta
-              ctaIds={slots.heroCta}
-              primaryLabel="Read Monograph"
-              secondaryLabel="Browse Specimens"
-              theme={theme}
-              inspectSlots={inspectSlots}
-              onAction={onReplay}
-            />
-          </div>
-        </section>
-
-        <div className="dummy-body-stack">
-          <DummyScrollFxSection
-            scrollFxIds={slots.scrollFx}
-            scrollRef={browserScrollRef}
-            theme={theme}
-            reducedMotion={reducedMotion}
-            inspectSlots={inspectSlots}
-          >
-            <div className="dummy-sections-gap">
-              <DummyMarqueeBand
-                marqueeIds={slots.marqueeBand}
-                items={MARQUEE_ITEMS_BY_TEMPLATE.editorial}
-                theme={theme}
-                inspectSlots={inspectSlots}
-              />
-
-              {/* Asymmetric 2-Column Editorial Spread */}
-              <div className="dummy-editorial-spread">
-                <div>
-                  <div
-                    style={{
-                      fontFamily: theme.fontMono,
-                      fontSize: 10,
-                      letterSpacing: "0.08em",
-                      color: theme.accent,
-                      marginBottom: 10,
-                    }}
-                  >
-                    FEATURED DISPATCHES
-                  </div>
-                  <DummyFeatureGrid
-                    cardIds={slots.featureCards}
-                    features={EDITORIAL_ARTICLES}
-                    theme={theme}
-                    epoch={epoch}
-                    inspectSlots={inspectSlots}
-                  />
-                </div>
-
-                {/* Interactive Artifact Inset */}
-                <aside
-                  className="dummy-editorial-artifact"
-                  style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    background: theme.surface,
-                    border: `${theme.borderWidth} solid ${theme.border}`,
-                    borderRadius: theme.radius,
-                    boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-                  }}
-                >
-                  {slots.heroBgSecondary && (
-                    <LabBackdropLayer
-                      animationId={slots.heroBgSecondary}
-                      theme={theme}
-                      opacity={backdropOpacity * 0.75}
-                      motionEpoch={epoch}
-                      reducedMotion={reducedMotion}
-                    />
-                  )}
-                  <div style={{ position: "relative", zIndex: 1 }}>
-                    <div
-                      style={{
-                        fontFamily: theme.fontMono,
-                        fontSize: 10,
-                        letterSpacing: "0.08em",
-                        color: theme.surfaceMuted,
-                        marginBottom: 10,
-                      }}
-                    >
-                      FIG. 01 // INTERACTIVE SPECIMEN
-                    </div>
-
-                    <SlotInspectorWrap
-                      slot="interactive-stage"
-                      activeIds={workspaceIds}
-                      inspectSlots={inspectSlots}
-                    >
-                      {workspaceIds.length > 0 ? (
-                        <div className="dummy-agent-stack">
-                          {workspaceIds.map((id) => (
-                            <div key={id} className="dummy-workspace-item">
-                              {renderWorkspaceWidget(id, theme, epoch)}
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div
-                          style={{
-                            padding: "24px 16px",
-                            border: `1px dashed ${theme.borderStrong}`,
-                            borderRadius: theme.radius,
-                            textAlign: "center",
-                            fontSize: 12,
-                            color: theme.surfaceMuted,
-                          }}
-                        >
-                          Add <code>perspective-book</code>, <code>accordion-gallery</code>, or{" "}
-                          <code>rotary-type-dial</code> to inspect a live editorial artifact here.
-                        </div>
-                      )}
-                    </SlotInspectorWrap>
-                  </div>
-                </aside>
-              </div>
-
               <DummyMetricsBar
                 metricIds={slots.metrics}
                 items={EDITORIAL_METRICS}
                 theme={theme}
                 epoch={epoch}
                 inspectSlots={inspectSlots}
+                trafficPulse={trafficPulse}
+                onSimulateTraffic={onSimulateTraffic}
               />
+              <TelemetryBand
+                theme={theme}
+                telemetryIds={telemetryIds}
+                telemetrySeed={telemetrySeed}
+                reducedMotion={reducedMotion}
+                onSimulateTelemetry={onSimulateTraffic}
+              />
+            </section>
 
-              <TelemetryBand theme={theme} telemetryIds={telemetryIds} telemetrySeed={telemetrySeed} reducedMotion={reducedMotion} onSimulateTelemetry={onSimulateTelemetry} />
-            </div>
-          </DummyScrollFxSection>
-        </div>
+            <DummyMarqueeBand
+              marqueeIds={slots.marqueeBand}
+              items={MARQUEE_ITEMS_BY_TEMPLATE.editorial}
+              theme={theme}
+              inspectSlots={inspectSlots}
+            />
 
-        <footer
-          className="dummy-footer"
-          style={{
-            borderTop: `${theme.borderWidth} solid ${theme.borderStrong}`,
-            color: theme.inkMuted,
-            fontFamily: theme.fontMono,
-          }}
-        >
-          <span>FORMA JOURNAL // COLOPHON</span>
-          <span>TYPESET IN {theme.styleId.toUpperCase()}</span>
-        </footer>
-      </>
-    );
+            <CapabilitiesHardStateSection
+              sectionTitle="Featured Dispatches"
+              features={EDITORIAL_ARTICLES}
+              cardIds={slots.featureCards}
+              motifIds={motifIds}
+              patternIds={patternIds}
+              selectedCardIds={selectedCardIds}
+              onToggleSelectCard={onToggleSelectCard}
+              onArchiveSelected={onArchiveSelected}
+              onClearSelection={onClearSelection}
+              undoMessage={undoMessage}
+              onUndoArchive={onUndoArchive}
+              onCommitArchive={onCommitArchive}
+              theme={theme}
+              epoch={epoch}
+              inspectSlots={inspectSlots}
+            />
+
+            <RuntimeLabBenchSection
+              workspaceIds={workspaceIds}
+              patternIds={patternIds}
+              theme={theme}
+              epoch={epoch}
+              inspectSlots={inspectSlots}
+            />
+
+            <DevAiConsoleSection
+              aiConsoleIds={slots.aiConsole}
+              patternIds={patternIds}
+              theme={theme}
+              epoch={epoch}
+              inspectSlots={inspectSlots}
+            />
+          </div>
+        </DummyScrollFxSection>
+      </div>
+
+      <footer
+        className="dummy-footer"
+        style={{
+          borderTop: `${theme.borderWidth} solid ${theme.borderStrong}`,
+          color: theme.inkMuted,
+          fontFamily: theme.fontMono,
+        }}
+      >
+        <span>FORMA JOURNAL // COLOPHON</span>
+        <span>TYPESET IN {theme.styleId.toUpperCase()}</span>
+      </footer>
+    </>
+  );
 }

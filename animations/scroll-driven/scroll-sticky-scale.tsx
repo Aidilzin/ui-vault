@@ -44,8 +44,8 @@ export function ScrollStickyScale({
         maxWidth: 320,
         height: 148,
         overflowY: "auto",
-        background: "#090a0c",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
+        background: "var(--fui-canvas, #090a0c)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.12))",
         borderRadius: 4,
         padding: 10,
       }}
@@ -56,7 +56,7 @@ export function ScrollStickyScale({
             position: "sticky",
             top: 12,
             padding: "16px 14px",
-            background: "#15181e",
+            background: "var(--fui-surface, #15181e)",
             border: "1px solid rgba(56, 189, 248, 0.35)",
             borderRadius: 6,
             transform: `scale(${scale.toFixed(3)})`,
@@ -74,7 +74,7 @@ export function ScrollStickyScale({
           >
             {title} // {scale.toFixed(2)}x
           </div>
-          <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 4 }}>{subtitle}</div>
+          <div style={{ fontSize: 12, color: "var(--fui-muted, var(--fui-ink-muted, #cbd5e1))", marginTop: 4 }}>{subtitle}</div>
         </div>
       </div>
     </div>

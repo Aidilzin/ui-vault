@@ -50,7 +50,7 @@ export function ScrollProgressBar({
       style={{
         width: "100%",
         height,
-        background: "rgba(255, 255, 255, 0.08)",
+        background: "var(--fui-elevated, rgba(255, 255, 255, 0.08))",
         overflow: "hidden",
         borderRadius: height,
         ...style,

@@ -57,8 +57,8 @@ export function StreamingTokenText({
   const activeSource = citations.find((c) => c.id === activeCite);
 
   return (
-    <div style={{ width: "100%", maxWidth: 330, fontSize: 12, lineHeight: 1.55, color: "#e8ecf2" }}>
-      <div style={{ padding: "10px 12px", background: "#0f1115", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 4 }}>
+    <div style={{ width: "100%", maxWidth: 330, fontSize: 12, lineHeight: 1.55, color: "var(--fui-ink, #e8ecf2)" }}>
+      <div style={{ padding: "10px 12px", background: "var(--fui-canvas, #0f1115)", border: "1px solid var(--fui-border, rgba(255,255,255,0.1))", borderRadius: 4 }}>
         <span>{tokens.slice(0, count).join(" ")}</span>
         {!done && (
           <span

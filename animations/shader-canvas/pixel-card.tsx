@@ -123,8 +123,8 @@ export function PixelCard({
       style={{
         position: "relative",
         overflow: "hidden",
-        background: "#0f1115",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
+        background: "var(--fui-canvas, #0f1115)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.12))",
         borderRadius: 6,
         ...style,
       }}

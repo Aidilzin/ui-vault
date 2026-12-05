@@ -26,6 +26,7 @@ import { BorderBeam } from "@vault/animations/cursor-reactive/border-beam";
 import { KineticCardTrail } from "@vault/animations/cursor-reactive/kinetic-card-trail";
 import { RotaryTypeDial } from "@vault/animations/cursor-reactive/rotary-type-dial";
 import { TargetBracketCursor } from "@vault/animations/cursor-reactive/target-bracket-cursor";
+import { ScratchRevealCard } from "@vault/animations/cursor-reactive/scratch-reveal-card";
 import "@vault/animations/cursor-reactive/sibling-dim.css";
 
 // Text-kinetic
@@ -68,6 +69,8 @@ import { HolographicFoilCard } from "@vault/animations/physics-optics/holographi
 import { GooeyPillNav } from "@vault/animations/physics-optics/gooey-pill-nav";
 import { PerspectiveBook } from "@vault/animations/physics-optics/perspective-book";
 import { OpticalZoomLens } from "@vault/animations/physics-optics/optical-zoom-lens";
+import { CoverflowCarousel } from "@vault/animations/physics-optics/coverflow-carousel";
+import { FlutedGlassPanel } from "@vault/animations/physics-optics/fluted-glass-panel";
 
 // Scroll-driven
 import { ScrollProgressBar } from "@vault/animations/scroll-driven/scroll-progress-bar";
@@ -84,9 +87,12 @@ import { KineticStatusPill } from "@vault/animations/micro-feedback/kinetic-stat
 import { TactilePushButton } from "@vault/animations/micro-feedback/tactile-push-button";
 import { OdometerTicker } from "@vault/animations/micro-feedback/odometer-ticker";
 import { SpringNumberFlow } from "@vault/animations/micro-feedback/spring-number-flow";
-import { StackedToastDeck } from "@vault/animations/micro-feedback/stacked-toast-deck";
+import { StackedToastDeck, type ToastItem } from "@vault/animations/micro-feedback/stacked-toast-deck";
 import { MagneticCopySpell } from "@vault/animations/micro-feedback/magnetic-copy-spell";
 import { SlideToCommit } from "@vault/animations/micro-feedback/slide-to-commit";
+import { LiquidFillButton } from "@vault/animations/micro-feedback/liquid-fill-button";
+import { PullCordSwitch } from "@vault/animations/micro-feedback/pull-cord-switch";
+import { DetentRotaryKnob } from "@vault/animations/micro-feedback/detent-rotary-knob";
 
 // AI-agentic
 import { StreamingTokenText } from "@vault/animations/ai-agentic/streaming-token-text";
@@ -96,9 +102,15 @@ import { AgentApprovalCard } from "@vault/animations/ai-agentic/agent-approval-c
 import { InlineCodeDiff } from "@vault/animations/ai-agentic/inline-code-diff";
 import { SlashPromptComposer } from "@vault/animations/ai-agentic/slash-prompt-composer";
 import { ChainOfThoughtRail } from "@vault/animations/ai-agentic/chain-of-thought-rail";
+import { VoiceWaveformBars } from "@vault/animations/ai-agentic/voice-waveform-bars";
+
+// Patterns & Motifs for Composed Chrome & Shell Overlays
+import { CommandPalette } from "@vault/patterns/command-palette/command-palette";
+import { ShortcutCheatSheet } from "@vault/patterns/shortcut-cheat-sheet/shortcut-cheat-sheet";
+import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
 
 import type { ResolvedStyleTheme } from "../lib/style-theme";
-import { SLOT_INSPECTOR_NAME, type SlotId } from "../lib/lab-slots";
+import { getComposeRole, SLOT_INSPECTOR_NAME, type SlotId } from "../lib/lab-slots";
 import { animationDemoRegistry } from "../demos";
 
 export interface FeatureItem {
@@ -124,6 +136,7 @@ export function SlotInspectorWrap({
   slot,
   activeIds,
   inspectSlots,
+  conflictHint,
   children,
   className,
   style,
@@ -131,6 +144,7 @@ export function SlotInspectorWrap({
   slot: SlotId;
   activeIds: string[];
   inspectSlots: boolean;
+  conflictHint?: string;
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
@@ -145,14 +159,21 @@ export function SlotInspectorWrap({
     );
   }
 
+  const label =
+    activeIds.length > 1
+      ? `${SLOT_INSPECTOR_NAME[slot]} · ${activeIds.length} STACKED: ${activeIds.join(" → ")}`
+      : `SLOT: ${SLOT_INSPECTOR_NAME[slot]} · ${activeIds[0]}`;
+
   return (
     <div
       className={`slot-inspector-box ${className ?? ""}`}
       data-slot={slot}
+      data-composed-stack={activeIds.join(",")}
       style={style}
     >
       <span className="slot-inspector-tag" aria-hidden="true">
-        SLOT: {SLOT_INSPECTOR_NAME[slot]} · {activeIds.join(" + ")}
+        {label}
+        {conflictHint ? ` (${conflictHint})` : ""}
       </span>
       {children}
     </div>
@@ -165,15 +186,26 @@ export function SlotInspectorWrap({
 export function DummyNavSlot({
   navIds,
   links,
+  activeLink: controlledActiveLink,
+  onNavigate,
   theme,
   inspectSlots,
 }: {
   navIds: string[];
   links: Array<{ id: string; label: string }>;
+  activeLink?: string;
+  onNavigate?: (linkId: string) => void;
   theme: ResolvedStyleTheme;
   inspectSlots: boolean;
 }) {
-  const [activeLink, setActiveLink] = useState(links[0]?.id ?? "overview");
+  const [internalLink, setInternalLink] = useState(links[0]?.id ?? "platform");
+  const activeLink = controlledActiveLink ?? internalLink;
+
+  const handleSelect = (id: string) => {
+    setInternalLink(id);
+    onNavigate?.(id);
+  };
+
   const hasSpotlight = navIds.includes("spotlight-tabs");
   const hasGooey = navIds.includes("gooey-pill-nav");
   const hasExpandable = navIds.includes("expandable-toolbar");
@@ -182,26 +214,29 @@ export function DummyNavSlot({
   const navContent = hasSpotlight ? (
     <SpotlightTabs
       tabs={links.map((l) => ({ id: l.id, label: l.label }))}
-      defaultTabId={links[0]?.id}
+      defaultTabId={activeLink}
       accentBg={theme.accent}
       accentBorder={theme.accent}
       activeColor={theme.accentInk}
       inactiveColor={theme.surfaceMuted}
       trackBg={theme.elevated}
       trackBorder={theme.border}
-      onChange={setActiveLink}
+      onChange={handleSelect}
     />
   ) : hasExpandable ? (
     <ExpandableToolbar
       accentColor={theme.accent}
-      items={links.slice(0, 3).map((l) => ({
+      items={links.slice(0, 4).map((l) => ({
         id: l.id,
         label: l.label,
-        detail: `${l.label} workspace controls synchronized with ${theme.styleId}.`,
+        detail: `${l.label} section synced with ${theme.styleId}.`,
       }))}
     />
   ) : hasGooey ? (
-    <GooeyPillNav items={links.slice(0, 4)} />
+    <GooeyPillNav
+      items={links.slice(0, 4)}
+      onChange={handleSelect}
+    />
   ) : (
     <div className="dummy-nav-links">
       {links.map((link) => (
@@ -210,7 +245,7 @@ export function DummyNavSlot({
           type="button"
           className="dummy-nav-link"
           data-active={activeLink === link.id}
-          onClick={() => setActiveLink(link.id)}
+          onClick={() => handleSelect(link.id)}
           style={{
             color: activeLink === link.id ? theme.accent : theme.surfaceMuted,
             fontFamily: theme.fontMono,
@@ -357,31 +392,104 @@ export function renderKineticText(
   }
 }
 
+export function ComposedHeroTitle({
+  titleIds,
+  text,
+  theme,
+  epoch,
+  inspectSlots,
+  className = "dummy-hero-h1",
+  style,
+  dataCursor,
+}: {
+  titleIds: string[];
+  text: string;
+  theme: ResolvedStyleTheme;
+  epoch: number;
+  inspectSlots: boolean;
+  className?: string;
+  style?: CSSProperties;
+  dataCursor?: string;
+}) {
+  const headlineIds = titleIds.filter((id) => id !== "split-flap-clock");
+  const entrances = headlineIds.filter((id) => getComposeRole(id) === "entrance");
+  const textFxs = headlineIds.filter((id) => getComposeRole(id) === "text-fx");
+
+  const activeEntrance = entrances[0] ?? null;
+  const activeTextFx = textFxs[0] ?? null;
+  const appliedChain = [activeEntrance, activeTextFx].filter(Boolean) as string[];
+  const conflictParts: string[] = [];
+  if (entrances.length > 1) conflictParts.push(`using ${entrances[0]} over ${entrances.slice(1).join(", ")}`);
+  if (textFxs.length > 1) conflictParts.push(`using ${textFxs[0]} over ${textFxs.slice(1).join(", ")}`);
+
+  // Text-fx operates on the raw string; entrance wraps it via BlurFade when combined
+  let rendered: ReactNode = activeTextFx
+    ? renderKineticText(activeTextFx, text, theme, epoch)
+    : activeEntrance
+      ? renderKineticText(activeEntrance, text, theme, epoch)
+      : text;
+
+  if (activeEntrance && activeTextFx) {
+    rendered = (
+      <BlurFade key={`ht-ent-${epoch}-${activeEntrance}`} durationMs={420}>
+        {rendered}
+      </BlurFade>
+    );
+  }
+
+  return (
+    <SlotInspectorWrap
+      slot="hero-title"
+      activeIds={appliedChain}
+      inspectSlots={inspectSlots}
+      conflictHint={conflictParts.length > 0 ? conflictParts.join("; ") : undefined}
+    >
+      <h1
+        className={className}
+        data-profile={theme.profile}
+        data-cursor={dataCursor}
+        data-composed-stack={appliedChain.join(",")}
+        style={{ fontFamily: theme.fontHeading, color: theme.ink, ...style }}
+      >
+        {rendered}
+      </h1>
+    </SlotInspectorWrap>
+  );
+}
+
 /* ============================================================================
-   3. Hero CTA Slot (`hero-cta`)
+   3. Hero CTA Slot (`hero-cta`) — Composable Outer-to-Inner Pipeline
+   transform (magnetic-button) -> surface-optic (liquid-fill / tactile-push) -> text-fx (shiny-text) -> click-fx (click-spark)
    ============================================================================ */
 export function DummyHeroCta({
   ctaIds,
+  titleIds = [],
   primaryLabel,
   secondaryLabel,
   theme,
   inspectSlots,
   onAction,
+  onSecondaryAction,
 }: {
   ctaIds: string[];
+  titleIds?: string[];
   primaryLabel: string;
   secondaryLabel: string;
   theme: ResolvedStyleTheme;
   inspectSlots: boolean;
   onAction: () => void;
+  onSecondaryAction?: () => void;
 }) {
   const hasMagnetic = ctaIds.includes("magnetic-button");
   const hasTactilePush = ctaIds.includes("tactile-push-button");
+  const hasLiquidFill = ctaIds.includes("liquid-fill-button");
   const hasCopySpell = ctaIds.includes("magnetic-copy-spell");
   const hasHoldConfirm = ctaIds.includes("hold-to-confirm");
   const hasSlideCommit = ctaIds.includes("slide-to-commit");
+  const hasPullCord = ctaIds.includes("pull-cord-switch");
   const hasPressBadge = ctaIds.includes("tactile-press-badge");
   const hasClickSpark = ctaIds.includes("click-spark");
+  const hasShinyText = titleIds.includes("shiny-text");
 
   const primaryBtnStyle: CSSProperties = {
     appearance: "none",
@@ -418,8 +526,23 @@ export function DummyHeroCta({
     gap: 6,
   };
 
+  const labelNode = hasShinyText ? (
+    <ShinyText
+      text={primaryLabel}
+      baseColor={theme.accentInk}
+      shineColor="#ffffff"
+      speedSec={2.6}
+    />
+  ) : (
+    <span>{primaryLabel}</span>
+  );
+
+  // Outer-to-inner composed primary CTA chain
+  const composedChain: string[] = [];
   let primaryControl: ReactNode;
+
   if (hasTactilePush) {
+    composedChain.push("tactile-push-button");
     primaryControl = (
       <TactilePushButton
         label={primaryLabel}
@@ -429,58 +552,68 @@ export function DummyHeroCta({
         onClick={onAction}
       />
     );
-  } else if (hasMagnetic) {
+  } else if (hasLiquidFill) {
+    composedChain.push("liquid-fill-button");
     primaryControl = (
-      <MagneticButton strength={0.34} style={primaryBtnStyle} onClick={onAction}>
-        <span>{primaryLabel}</span>
-        <ArrowRight size={13} />
-      </MagneticButton>
-    );
-  } else if (hasSlideCommit) {
-    primaryControl = (
-      <SlideToCommit
-        label={`Slide to ${primaryLabel}`}
-        committedLabel="Deployed ✓"
-        accentColor={theme.accent}
-        onCommit={onAction}
-      />
-    );
-  } else if (hasHoldConfirm) {
-    primaryControl = (
-      <HoldToConfirm
-        label={`Hold to ${primaryLabel}`}
-        confirmedLabel="Deployed ✓"
-        accentColor={theme.accent}
-        onConfirm={onAction}
-      />
+      <LiquidFillButton onClick={onAction}>{primaryLabel}</LiquidFillButton>
     );
   } else {
     primaryControl = (
       <button type="button" style={primaryBtnStyle} onClick={onAction}>
-        <span>{primaryLabel}</span>
+        {labelNode}
         <ArrowRight size={13} />
       </button>
     );
   }
 
+  if (hasShinyText) composedChain.push("shiny-text");
+
+  if (hasMagnetic) {
+    composedChain.unshift("magnetic-button");
+    primaryControl = (
+      <MagneticButton
+        strength={0.34}
+        style={
+          hasTactilePush || hasLiquidFill
+            ? { background: "transparent", border: "none", padding: 0 }
+            : primaryBtnStyle
+        }
+        onClick={hasTactilePush || hasLiquidFill ? undefined : onAction}
+      >
+        {hasTactilePush || hasLiquidFill ? (
+          primaryControl
+        ) : (
+          <>
+            {labelNode}
+            <ArrowRight size={13} />
+          </>
+        )}
+      </MagneticButton>
+    );
+  }
+
+  if (hasClickSpark) {
+    composedChain.push("click-spark");
+    primaryControl = (
+      <ClickSpark sparkColor={theme.accent} sparkCount={10} style={{ display: "inline-block" }}>
+        {primaryControl}
+      </ClickSpark>
+    );
+  }
+
+  const secondaryClick = onSecondaryAction ?? onAction;
+
   const row = (
-    <div className="dummy-cta-row">
+    <div className="dummy-cta-row" data-composed-stack={composedChain.join(",")}>
       {primaryControl}
-      {hasMagnetic && hasTactilePush && (
-        <MagneticButton strength={0.34} style={secondaryBtnStyle} onClick={onAction}>
-          <span>{secondaryLabel}</span>
-        </MagneticButton>
-      )}
       {hasCopySpell ? (
         <MagneticCopySpell />
       ) : (
-        !hasHoldConfirm && (
-          <button type="button" style={secondaryBtnStyle} onClick={onAction}>
-            <span>{secondaryLabel}</span>
-          </button>
-        )
+        <button type="button" style={secondaryBtnStyle} onClick={secondaryClick}>
+          <span>{secondaryLabel}</span>
+        </button>
       )}
-      {hasHoldConfirm && (hasMagnetic || hasTactilePush) && (
+      {hasHoldConfirm && (
         <HoldToConfirm
           label="Hold to Deploy"
           confirmedLabel="Live ✓"
@@ -488,6 +621,15 @@ export function DummyHeroCta({
           onConfirm={onAction}
         />
       )}
+      {hasSlideCommit && (
+        <SlideToCommit
+          label="Slide to Deploy"
+          committedLabel="Deployed ✓"
+          accentColor={theme.accent}
+          onCommit={onAction}
+        />
+      )}
+      {hasPullCord && <PullCordSwitch />}
       {hasPressBadge && (
         <TactilePressBadge
           label="Endorse"
@@ -498,17 +640,13 @@ export function DummyHeroCta({
     </div>
   );
 
-  const wrapped = hasClickSpark ? (
-    <ClickSpark sparkColor={theme.accent} sparkCount={10} style={{ display: "inline-block" }}>
-      {row}
-    </ClickSpark>
-  ) : (
-    row
-  );
-
   return (
-    <SlotInspectorWrap slot="hero-cta" activeIds={ctaIds} inspectSlots={inspectSlots}>
-      {wrapped}
+    <SlotInspectorWrap
+      slot="hero-cta"
+      activeIds={composedChain.length > 0 ? composedChain : ctaIds}
+      inspectSlots={inspectSlots}
+    >
+      {row}
     </SlotInspectorWrap>
   );
 }
@@ -522,19 +660,28 @@ export function DummyMetricsBar({
   theme,
   epoch,
   inspectSlots,
+  trafficPulse = 0,
+  onSimulateTraffic,
 }: {
   metricIds: string[];
   items: MetricItem[];
   theme: ResolvedStyleTheme;
   epoch: number;
   inspectSlots: boolean;
+  trafficPulse?: number;
+  onSimulateTraffic?: () => void;
 }) {
-  const [pulseCount, setPulseCount] = useState(0);
+  const [localPulse, setLocalPulse] = useState(0);
+  const pulseCount = trafficPulse + localPulse;
   const hasCountUp = metricIds.includes("count-up");
   const hasOdometer = metricIds.includes("odometer-ticker");
   const hasSpringFlow = metricIds.includes("spring-number-flow");
 
   const delta = pulseCount * 17;
+  const handleSimulate = () => {
+    setLocalPulse((c) => c + 1);
+    onSimulateTraffic?.();
+  };
 
   return (
     <SlotInspectorWrap slot="metrics" activeIds={metricIds} inspectSlots={inspectSlots}>
@@ -609,12 +756,12 @@ export function DummyMetricsBar({
         <div className="dummy-metrics-actions">
           {hasSpringFlow && (
             <div style={{ transform: "scale(0.88)", transformOrigin: "right center" }}>
-              <SpringNumberFlow />
+              <SpringNumberFlow key={`snf-${pulseCount}`} />
             </div>
           )}
           <button
             type="button"
-            onClick={() => setPulseCount((c) => c + 1)}
+            onClick={handleSimulate}
             style={{
               appearance: "none",
               cursor: "pointer",
@@ -643,13 +790,19 @@ export function DummyMetricsBar({
    ============================================================================ */
 export function DummyFeatureGrid({
   cardIds,
+  motifIds = [],
   features,
+  selectedIds = [],
+  onToggleSelect,
   theme,
   epoch,
   inspectSlots,
 }: {
   cardIds: string[];
+  motifIds?: string[];
   features: FeatureItem[];
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
   theme: ResolvedStyleTheme;
   epoch: number;
   inspectSlots: boolean;
@@ -658,28 +811,32 @@ export function DummyFeatureGrid({
   const hasSiblingDim = cardIds.includes("sibling-dim");
   const hasFlip = cardIds.includes("flip-card");
   const hasMakeWay = cardIds.includes("make-way-grid");
-  const hasFolderFan = cardIds.includes("folder-paper-fan");
+  const hasHudBrackets = motifIds.includes("hud-corner-brackets");
 
-  if (hasFolderFan) {
-    return (
-      <SlotInspectorWrap slot="feature-cards" activeIds={cardIds} inspectSlots={inspectSlots}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14, justifyItems: "center", padding: "8px 0" }}>
-          {features.map((f) => (
-            <FolderPaperFan
-              key={f.id}
-              label={f.tag.slice(0, 12)}
-              sheets={[f.title.slice(0, 16), f.metric, "SPEC // READY"]}
-              accentColor={theme.accent}
-            />
-          ))}
-        </div>
-      </SlotInspectorWrap>
-    );
-  }
+  const decorativeCardIds = cardIds.filter(
+    (id) => id !== "folder-paper-fan" && id !== "scratch-reveal-card"
+  );
+  const composedStackIds = [
+    ...(decorativeCardIds.includes("blur-fade") ? ["blur-fade"] : []),
+    ...(decorativeCardIds.includes("flip-card") ? ["flip-card"] : []),
+    ...(decorativeCardIds.includes("spring-tilt-card") ? ["spring-tilt-card"] : []),
+    ...(decorativeCardIds.includes("holographic-foil-card") ? ["holographic-foil-card"] : []),
+    ...(decorativeCardIds.includes("liquid-glass-filter") ? ["liquid-glass-filter"] : []),
+    ...(decorativeCardIds.includes("fluted-glass-panel") ? ["fluted-glass-panel"] : []),
+    ...(decorativeCardIds.includes("border-spotlight") ? ["border-spotlight"] : []),
+    ...(decorativeCardIds.includes("border-beam") ? ["border-beam"] : []),
+    ...(decorativeCardIds.includes("star-border") ? ["star-border"] : []),
+    ...(decorativeCardIds.includes("glare-hover") ? ["glare-hover"] : []),
+    ...(decorativeCardIds.includes("pixel-card") ? ["pixel-card"] : []),
+    ...(decorativeCardIds.includes("crosshair-reticle") ? ["crosshair-reticle"] : []),
+    ...(decorativeCardIds.includes("svg-turbulence-hover") ? ["svg-turbulence-hover"] : []),
+    ...(hasHudBrackets ? ["hud-corner-brackets"] : []),
+    ...(hasSiblingDim ? ["sibling-dim"] : []),
+  ];
 
-  if (hasMakeWay) {
+  if (hasMakeWay && decorativeCardIds.length === 1) {
     return (
-      <SlotInspectorWrap slot="feature-cards" activeIds={cardIds} inspectSlots={inspectSlots}>
+      <SlotInspectorWrap slot="feature-cards" activeIds={decorativeCardIds} inspectSlots={inspectSlots}>
         <MakeWayGrid
           items={features.map((f) => ({
             id: f.id,
@@ -694,22 +851,30 @@ export function DummyFeatureGrid({
   const wrapFeatureCard = (cardInner: ReactNode, feat: FeatureItem, idx: number): ReactNode => {
     let node: ReactNode = cardInner;
 
-    // INNER LAYER: clipped surface & border shaders
-    if (cardIds.includes("svg-turbulence-hover")) {
+    if (hasHudBrackets) {
+      node = (
+        <HudCornerBrackets size={10} label={feat.tag.slice(0, 12)}>
+          {node}
+        </HudCornerBrackets>
+      );
+    }
+
+    // INNER LAYER: surface-optic wrappers
+    if (decorativeCardIds.includes("svg-turbulence-hover")) {
       node = (
         <SvgTurbulenceHover key={`turb-${epoch}`} maxScale={16}>
           {node}
         </SvgTurbulenceHover>
       );
     }
-    if (cardIds.includes("crosshair-reticle")) {
+    if (decorativeCardIds.includes("crosshair-reticle")) {
       node = (
         <CrosshairReticle color={theme.accent} style={{ height: "100%" }}>
           {node}
         </CrosshairReticle>
       );
     }
-    if (cardIds.includes("pixel-card")) {
+    if (decorativeCardIds.includes("pixel-card")) {
       node = (
         <PixelCard
           key={`px-${epoch}`}
@@ -720,7 +885,7 @@ export function DummyFeatureGrid({
         </PixelCard>
       );
     }
-    if (cardIds.includes("glare-hover")) {
+    if (decorativeCardIds.includes("glare-hover")) {
       node = (
         <GlareHover
           key={`gl-${epoch}`}
@@ -737,14 +902,14 @@ export function DummyFeatureGrid({
         </GlareHover>
       );
     }
-    if (cardIds.includes("star-border")) {
+    if (decorativeCardIds.includes("star-border")) {
       node = (
         <StarBorder color={theme.accent} speedSec={4.5} style={{ height: "100%" }}>
           {node}
         </StarBorder>
       );
     }
-    if (cardIds.includes("border-beam")) {
+    if (decorativeCardIds.includes("border-beam")) {
       node = (
         <BorderBeam
           colorFrom={theme.accent}
@@ -756,7 +921,7 @@ export function DummyFeatureGrid({
         </BorderBeam>
       );
     }
-    if (cardIds.includes("border-spotlight")) {
+    if (decorativeCardIds.includes("border-spotlight")) {
       node = (
         <BorderSpotlight
           spotlightColor={theme.accent}
@@ -770,7 +935,10 @@ export function DummyFeatureGrid({
         </BorderSpotlight>
       );
     }
-    if (cardIds.includes("liquid-glass-filter")) {
+    if (decorativeCardIds.includes("fluted-glass-panel")) {
+      node = <FlutedGlassPanel>{node}</FlutedGlassPanel>;
+    }
+    if (decorativeCardIds.includes("liquid-glass-filter")) {
       node = (
         <LiquidGlassSurface
           blurPx={14}
@@ -782,15 +950,15 @@ export function DummyFeatureGrid({
       );
     }
 
-    // OUTER LAYER: 3D perspective & layout morph wrappers (never clipped by inner overflow:hidden)
-    if (cardIds.includes("holographic-foil-card")) {
+    // OUTER LAYER: transform & entrance wrappers (isolated wrapper nodes prevent CSS transform collision)
+    if (decorativeCardIds.includes("holographic-foil-card")) {
       node = (
         <HolographicFoilCard style={{ height: "100%", padding: 0 }}>
           {node}
         </HolographicFoilCard>
       );
     }
-    if (cardIds.includes("spring-tilt-card")) {
+    if (decorativeCardIds.includes("spring-tilt-card")) {
       node = (
         <SpringTiltCard
           key={`tilt-${epoch}`}
@@ -814,7 +982,7 @@ export function DummyFeatureGrid({
         </FlipCard>
       );
     }
-    if (cardIds.includes("blur-fade")) {
+    if (decorativeCardIds.includes("blur-fade")) {
       node = (
         <BlurFade
           key={`bf-${epoch}-${idx}`}
@@ -830,6 +998,7 @@ export function DummyFeatureGrid({
     return (
       <div
         key={feat.id}
+        data-composed-stack={composedStackIds.join(",")}
         className={`dummy-feature-slot ${
           theme.profile === "modern-bento" && idx === 0 ? "dummy-bento-lead" : ""
         }`}
@@ -840,7 +1009,7 @@ export function DummyFeatureGrid({
   };
 
   return (
-    <SlotInspectorWrap slot="feature-cards" activeIds={cardIds} inspectSlots={inspectSlots}>
+    <SlotInspectorWrap slot="feature-cards" activeIds={composedStackIds} inspectSlots={inspectSlots}>
       {hasFlip && (
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
           <button
@@ -873,21 +1042,27 @@ export function DummyFeatureGrid({
         data-profile={theme.profile}
       >
         {features.map((feat, idx) => {
+          const isSelected = selectedIds.includes(feat.id);
           const baseCard = (
             <article
               className="dummy-feature-card"
               data-profile={theme.profile}
+              data-selected={isSelected}
+              onClick={onToggleSelect ? () => onToggleSelect(feat.id) : undefined}
               style={{
                 height: "100%",
+                cursor: onToggleSelect ? "pointer" : undefined,
                 background:
                   theme.profile === "swiss"
                     ? "transparent"
                     : theme.surface,
                 color: theme.surfaceInk,
                 border:
-                  theme.profile === "swiss"
-                    ? "none"
-                    : `${theme.borderWidth} solid ${theme.border}`,
+                  isSelected
+                    ? `${theme.borderWidth} solid ${theme.accent}`
+                    : theme.profile === "swiss"
+                      ? "none"
+                      : `${theme.borderWidth} solid ${theme.border}`,
                 borderRadius: theme.radius,
                 boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
                 backdropFilter: theme.blur ? `blur(${theme.blur})` : undefined,
@@ -912,7 +1087,7 @@ export function DummyFeatureGrid({
                     fontWeight: 600,
                   }}
                 >
-                  {feat.tag}
+                  {isSelected ? `✓ ${feat.tag}` : feat.tag}
                 </span>
                 <span
                   style={{
@@ -1203,6 +1378,8 @@ export function renderWorkspaceWidget(
       return <SlashPromptComposer key={`spc-${epoch}`} />;
     case "chain-of-thought-rail":
       return <ChainOfThoughtRail key={`cot-${epoch}`} />;
+    case "voice-waveform-bars":
+      return <VoiceWaveformBars key={`vwb-${epoch}`} />;
     case "animated-connector-beam":
       return (
         <AnimatedConnectorBeam
@@ -1214,6 +1391,29 @@ export function renderWorkspaceWidget(
       );
     case "stacked-card-deck":
       return <StackedCardDeck key={`scd-${epoch}`} />;
+    case "coverflow-carousel":
+      return <CoverflowCarousel key={`cfc-${epoch}`} />;
+    case "folder-paper-fan":
+      return (
+        <FolderPaperFan
+          key={`fpf-${epoch}`}
+          label="VAULT SPEC"
+          sheets={["TOKENS.CSS", "LAYOUT.MD", "VERIFIED"]}
+          accentColor={theme.accent}
+        />
+      );
+    case "scratch-reveal-card":
+      return <ScratchRevealCard key={`src-${epoch}`} />;
+    case "detent-rotary-knob":
+      return <DetentRotaryKnob key={`drk-${epoch}`} label="DAMPING" />;
+    case "pull-cord-switch":
+      return <PullCordSwitch key={`pcs-${epoch}`} />;
+    case "slide-to-commit":
+      return <SlideToCommit key={`stc-${epoch}`} accentColor={theme.accent} />;
+    case "hold-to-confirm":
+      return <HoldToConfirm key={`htc-${epoch}`} accentColor={theme.accent} />;
+    case "expandable-toolbar":
+      return <ExpandableToolbar key={`et-${epoch}`} accentColor={theme.accent} />;
     case "accordion-gallery":
       return <AccordionGallery key={`ag-${epoch}`} />;
     case "perspective-book":
@@ -1249,90 +1449,102 @@ export function renderWorkspaceWidget(
 /* ============================================================================
    9. Scoped Overlays (`overlay`) — Trapped inside .dummy-browser-shell
    ============================================================================ */
-export function DummyOverlayTriggers({
-  overlayIds,
-  drawerOpen,
-  toastOpen,
-  onToggleDrawer,
-  onToggleToast,
-  theme,
-}: {
-  overlayIds: string[];
-  drawerOpen: boolean;
-  toastOpen: boolean;
-  onToggleDrawer: () => void;
-  onToggleToast: () => void;
-  theme: ResolvedStyleTheme;
-}) {
-  if (overlayIds.length === 0) return null;
-  const btnStyle = (active: boolean): CSSProperties => ({
-    appearance: "none",
-    cursor: "pointer",
-    padding: "4px 9px",
-    borderRadius: theme.radius,
-    border: `1px solid ${active ? theme.accent : theme.borderStrong}`,
-    background: active ? theme.accent : theme.canvas,
-    color: active ? theme.accentInk : theme.ink,
-    fontFamily: theme.fontMono,
-    fontSize: 10,
-    fontWeight: 600,
-    whiteSpace: "nowrap",
-  });
-
-  return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-      {overlayIds.includes("velocity-dismiss-drawer") && (
-        <button type="button" style={btnStyle(drawerOpen)} onClick={onToggleDrawer}>
-          {drawerOpen ? "Hide Sheet" : "Open Sheet"}
-        </button>
-      )}
-      {overlayIds.includes("stacked-toast-deck") && (
-        <button type="button" style={btnStyle(toastOpen)} onClick={onToggleToast}>
-          {toastOpen ? "Hide Toasts" : "Notifications"}
-        </button>
-      )}
-    </div>
-  );
+export function DummyOverlayTriggers() {
+  // Overlay triggers now live cleanly in the mock browser toolbar above the viewport.
+  return null;
 }
 
 export function DummyOverlayPortal({
   overlayIds,
   drawerOpen,
-  toastOpen,
+  onDrawerOpenChange,
+  toasts,
+  onDismissToast,
+  commandOpen = false,
+  onCommandOpenChange,
+  shortcutsOpen = false,
+  onShortcutsOpenChange,
+  onCommandAction,
   inspectSlots,
 }: {
   overlayIds: string[];
   drawerOpen: boolean;
-  toastOpen: boolean;
+  onDrawerOpenChange?: (open: boolean) => void;
+  toasts: ToastItem[];
+  onDismissToast?: (id: string) => void;
+  commandOpen?: boolean;
+  onCommandOpenChange?: (open: boolean) => void;
+  shortcutsOpen?: boolean;
+  onShortcutsOpenChange?: (open: boolean) => void;
+  onCommandAction?: (id: string) => void;
   inspectSlots: boolean;
 }) {
-  if (overlayIds.length === 0) return null;
   const hasDrawer = overlayIds.includes("velocity-dismiss-drawer") && drawerOpen;
-  const hasToast = overlayIds.includes("stacked-toast-deck") && toastOpen;
-  if (!hasDrawer && !hasToast) return null;
+  const hasToasts = overlayIds.includes("stacked-toast-deck") && toasts.length > 0;
+  if (!hasDrawer && !hasToasts && !commandOpen && !shortcutsOpen) return null;
 
   return (
     <>
       {hasDrawer && (
-        <div className="dummy-overlay-drawer">
-          <SlotInspectorWrap
-            slot="overlay"
-            activeIds={["velocity-dismiss-drawer"]}
-            inspectSlots={inspectSlots}
-          >
-            <VelocityDismissDrawer />
-          </SlotInspectorWrap>
-        </div>
+        <VelocityDismissDrawer
+          overlay
+          open={drawerOpen}
+          onOpenChange={onDrawerOpenChange}
+          title="Deployment Inspector Sheet"
+          description="Drag the handle downward to dismiss with spring velocity or click outside."
+        />
       )}
-      {hasToast && (
+
+      {hasToasts && (
         <div className="dummy-overlay-toast">
           <SlotInspectorWrap
             slot="overlay"
             activeIds={["stacked-toast-deck"]}
             inspectSlots={inspectSlots}
           >
-            <StackedToastDeck />
+            <StackedToastDeck
+              toasts={toasts}
+              onDismiss={onDismissToast}
+              hideEmptyRestore
+            />
           </SlotInspectorWrap>
+        </div>
+      )}
+
+      {commandOpen && (
+        <div
+          className="dummy-shell-modal-scrim"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onCommandOpenChange?.(false);
+          }}
+        >
+          <div style={{ width: "min(480px, calc(100% - 28px))" }}>
+            <CommandPalette
+              inline
+              onSelect={(item) => {
+                onCommandAction?.(item.id);
+                onCommandOpenChange?.(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {shortcutsOpen && (
+        <div
+          className="dummy-shell-modal-scrim"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onShortcutsOpenChange?.(false);
+          }}
+        >
+          <div style={{ width: "min(520px, calc(100% - 28px))" }}>
+            <ShortcutCheatSheet
+              inline
+              onOpenChange={(open) => {
+                if (!open) onShortcutsOpenChange?.(false);
+              }}
+            />
+          </div>
         </div>
       )}
     </>

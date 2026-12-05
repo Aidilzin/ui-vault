@@ -16,7 +16,13 @@ const DEFAULT_ITEMS: GooeyNavItem[] = [
   { id: "graph", label: "GRAPH" },
 ];
 
-export function GooeyPillNav({ items = DEFAULT_ITEMS }: { items?: GooeyNavItem[] }) {
+export function GooeyPillNav({
+  items = DEFAULT_ITEMS,
+  onChange,
+}: {
+  items?: GooeyNavItem[];
+  onChange?: (id: string) => void;
+}) {
   const filterId = `uv-gooey-${useId().replace(/:/g, "")}`;
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
   const btnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -33,7 +39,7 @@ export function GooeyPillNav({ items = DEFAULT_ITEMS }: { items?: GooeyNavItem[]
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   return (
-    <div style={{ position: "relative", display: "inline-flex", padding: 5, gap: 4, background: "#0f1115", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 999 }}>
+    <div style={{ position: "relative", display: "inline-flex", padding: 5, gap: 4, background: "var(--fui-canvas, #0f1115)", border: "1px solid var(--fui-border, rgba(255,255,255,0.12))", borderRadius: 999 }}>
       <svg aria-hidden="true" style={{ position: "absolute", width: 0, height: 0 }}>
         <defs>
           <filter id={filterId}>
@@ -84,7 +90,10 @@ export function GooeyPillNav({ items = DEFAULT_ITEMS }: { items?: GooeyNavItem[]
               else btnRefs.current.delete(item.id);
             }}
             type="button"
-            onClick={() => setActiveId(item.id)}
+            onClick={() => {
+              setActiveId(item.id);
+              onChange?.(item.id);
+            }}
             style={{
               position: "relative",
               zIndex: 1,

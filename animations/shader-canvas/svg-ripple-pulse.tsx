@@ -57,7 +57,7 @@ export function SvgRipplePulse({
           zIndex: 1,
           padding: "5px 10px",
           borderRadius: 999,
-          background: "#0f1115",
+          background: "var(--fui-canvas, #0f1115)",
           border: `1px solid ${color}88`,
           color,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",

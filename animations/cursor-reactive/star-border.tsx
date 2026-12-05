@@ -84,8 +84,8 @@ export function StarBorder({
           position: "relative",
           zIndex: 1,
           borderRadius: Math.max(0, borderRadius - 1),
-          background: "#0f1115",
-          border: "1px solid rgba(255, 255, 255, 0.08)",
+          background: "var(--fui-canvas, #0f1115)",
+          border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.08))",
         }}
       >
         {children}

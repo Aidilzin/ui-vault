@@ -41,10 +41,10 @@ export function LiquidGlassSurface({
             <div
                 className={className}
                 style={{
-                    background: "rgba(255, 255, 255, 0.07)",
+                    background: "var(--fui-elevated, rgba(255, 255, 255, 0.07))",
                     backdropFilter: `blur(${blurPx}px) saturate(160%)`,
                     WebkitBackdropFilter: `blur(${blurPx}px) saturate(160%)`,
-                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                    border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.14))",
                     boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.25)",
                     ...style,
                 }}

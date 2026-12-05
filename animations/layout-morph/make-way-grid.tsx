@@ -86,7 +86,7 @@ export function MakeWayGrid({ items, durationMs = 300 }: MakeWayGridProps) {
               background: isActive ? "rgba(56, 189, 248, 0.14)" : "#15181e",
               border: `1px solid ${isActive ? "#38bdf8" : "rgba(255,255,255,0.12)"}`,
               borderRadius: 3,
-              color: "#e8ecf2",
+              color: "var(--fui-ink, #e8ecf2)",
               cursor: "pointer",
             }}
           >
@@ -94,7 +94,7 @@ export function MakeWayGrid({ items, durationMs = 300 }: MakeWayGridProps) {
               {item.title}
             </div>
             {isActive && (
-              <div style={{ fontSize: 11, marginTop: 4, color: "#cbd5e1" }}>
+              <div style={{ fontSize: 11, marginTop: 4, color: "var(--fui-muted, var(--fui-ink-muted, #cbd5e1))" }}>
                 {item.detail}
               </div>
             )}

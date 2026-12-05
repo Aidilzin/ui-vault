@@ -65,7 +65,7 @@ export function BorderBeam({
           position: "relative",
           zIndex: 1,
           borderRadius: Math.max(0, borderRadius - 1.5),
-          background: "#0f1115",
+          background: "var(--fui-canvas, #0f1115)",
         }}
       >
         {children}

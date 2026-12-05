@@ -256,7 +256,7 @@ export function LabControlRail({
                   style={{ width: "100%" }}
                   value={styleSearch}
                   onChange={(e) => setStyleSearch(e.target.value)}
-                  placeholder="Search 36 styles..."
+                  placeholder={`Search ${styleNodes.length} styles...`}
                   aria-label="Search base styles"
                 />
                 {styleSearch && (
@@ -817,7 +817,7 @@ export function LabControlRail({
                   style={{ width: "100%" }}
                   value={animSearch}
                   onChange={(e) => setAnimSearch(e.target.value)}
-                  placeholder="Search 69 animations..."
+                  placeholder={`Search ${animationNodes.length} animations...`}
                   aria-label="Search animations"
                 />
                 {animSearch && (

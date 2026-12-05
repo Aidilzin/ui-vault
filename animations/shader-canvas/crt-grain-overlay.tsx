@@ -65,7 +65,7 @@ export function CrtGrainOverlay({
         position: "relative",
         overflow: "hidden",
         background: "#0c0e11",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.12))",
         borderRadius: 4,
         ...style,
       }}

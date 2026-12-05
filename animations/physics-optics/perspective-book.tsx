@@ -59,13 +59,13 @@ export function PerspectiveBook({
             inset: 0,
             borderRadius: "2px 6px 6px 2px",
             background: `linear-gradient(135deg, ${coverColor} 0%, #0f172a 100%)`,
-            border: "1px solid rgba(255,255,255,0.2)",
+            border: "1px solid var(--fui-border, rgba(255,255,255,0.2))",
             boxShadow: "inset 10px 0 12px rgba(0,0,0,0.45)",
             padding: "14px 12px 12px 18px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            color: "#f8fafc",
+            color: "var(--fui-ink, #f8fafc)",
           }}
         >
           <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 8, color: "#38bdf8" }}>{subtitle}</span>

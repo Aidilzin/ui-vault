@@ -33,7 +33,7 @@ export function HolographicFoilCard({ children, style }: HolographicFoilCardProp
         overflow: "hidden",
         borderRadius: 8,
         background: "#101218",
-        border: "1px solid rgba(255, 255, 255, 0.16)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.16))",
         ...style,
       }}
     >

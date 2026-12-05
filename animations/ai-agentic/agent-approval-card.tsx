@@ -26,12 +26,12 @@ export function AgentApprovalCard({
         : "rgba(245, 158, 11, 0.45)";
 
   return (
-    <div style={{ width: "100%", maxWidth: 330, background: "#0f1115", border: `1px solid ${borderColor}`, borderRadius: 4, padding: 12, transition: "border-color 160ms ease" }}>
+    <div style={{ width: "100%", maxWidth: 330, background: "var(--fui-canvas, #0f1115)", border: `1px solid ${borderColor}`, borderRadius: 4, padding: 12, transition: "border-color 160ms ease" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 9 }}>
         <span style={{ color: "#f59e0b" }}>PERMISSION GATE</span>
-        <span style={{ color: "#8b94a3" }}>{riskLabel}</span>
+        <span style={{ color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))" }}>{riskLabel}</span>
       </div>
-      <div style={{ marginTop: 8, padding: "6px 8px", background: "#090a0c", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 3, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, color: "#cbd5e1", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <div style={{ marginTop: 8, padding: "6px 8px", background: "var(--fui-canvas, #090a0c)", border: "1px solid var(--fui-border, rgba(255,255,255,0.08))", borderRadius: 3, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, color: "var(--fui-muted, var(--fui-ink-muted, #cbd5e1))", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         $ {command}
       </div>
       <div style={{ marginTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
@@ -60,7 +60,7 @@ export function AgentApprovalCard({
             <button
               type="button"
               onClick={() => setDecision("awaiting")}
-              style={{ padding: "3px 8px", borderRadius: 3, border: "1px solid rgba(255,255,255,0.16)", background: "#15181e", color: "#e8ecf2", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, cursor: "pointer" }}
+              style={{ padding: "3px 8px", borderRadius: 3, border: "1px solid var(--fui-border, rgba(255,255,255,0.16))", background: "var(--fui-surface, #15181e)", color: "var(--fui-ink, #e8ecf2)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, cursor: "pointer" }}
             >
               Reset
             </button>

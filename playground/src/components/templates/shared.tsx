@@ -1,39 +1,66 @@
-import type { RefObject } from "react";
-import { RefreshCw } from "lucide-react";
+import { useMemo, useState, type RefObject } from "react";
+import { Play, RefreshCw } from "lucide-react";
 import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
-import { renderTelemetryWidget } from "../foundations/registry";
+import { vaultRelations } from "../../lib/vault-data";
 import {
+  renderMotifWidget,
+  renderPatternSandbox,
+  renderTelemetryWidget,
+} from "../foundations/registry";
+import { FacetedFilterBar, type ActiveFacet } from "@vault/patterns/faceted-filter-bar/faceted-filter-bar";
+import { HardStateSurface, type HardStateMode } from "@vault/patterns/hard-state-surface/hard-state-surface";
+import { ContextualActionDock } from "@vault/patterns/contextual-action-dock/contextual-action-dock";
+import { InlineUndoBar } from "@vault/patterns/inline-undo-bar/inline-undo-bar";
+import {
+  DummyFeatureGrid,
   SlotInspectorWrap,
   renderKineticText,
+  renderWorkspaceWidget,
   type FeatureItem,
   type MetricItem,
 } from "../DummySiteSlots";
+
+export type DeployStage = "idle" | "building" | "validating" | "live";
+
+export const TOTAL_VAULT_ITEMS = vaultRelations.nodes.length;
 
 export interface DummyTemplateProps {
   theme: ResolvedStyleTheme;
   slots: ResolvedLabSlots;
   workspaceIds: string[];
   telemetryIds: string[];
+  patternIds: string[];
+  motifIds: string[];
   telemetrySeed: number;
-  onSimulateTelemetry: () => void;
+  trafficPulse: number;
+  onSimulateTraffic: () => void;
   backdropOpacity: number;
   inspectSlots: boolean;
   epoch: number;
   reducedMotion: boolean;
   browserScrollRef: RefObject<HTMLDivElement | null>;
-  drawerOpen: boolean;
-  toastOpen: boolean;
-  onToggleDrawer: () => void;
-  onToggleToast: () => void;
+  activeSection: string;
+  onNavigateSection: (sectionId: string) => void;
+  deployStage: DeployStage;
+  onDeploy: () => void;
+  selectedCardIds: string[];
+  onToggleSelectCard: (id: string) => void;
+  onArchiveSelected: () => void;
+  onClearSelection: () => void;
+  undoMessage: string | null;
+  onUndoArchive: () => void;
+  onCommitArchive: () => void;
+  onOpenCommand: () => void;
   onReplay: () => void;
 }
 
 export const LANDING_NAV = [
   { id: "platform", label: "Platform" },
-  { id: "runtime", label: "Runtime" },
   { id: "telemetry", label: "Telemetry" },
+  { id: "capabilities", label: "Capabilities" },
+  { id: "runtime", label: "Runtime" },
   { id: "docs", label: "Docs" },
 ];
 
@@ -68,10 +95,11 @@ export const LANDING_FEATURES: FeatureItem[] = [
 ];
 
 export const WORKBENCH_NAV = [
-  { id: "runs", label: "Runs" },
-  { id: "traces", label: "Traces" },
-  { id: "diffs", label: "Diffs" },
-  { id: "policy", label: "Policy" },
+  { id: "platform", label: "Runs" },
+  { id: "telemetry", label: "Telemetry" },
+  { id: "capabilities", label: "Agents" },
+  { id: "runtime", label: "Bench" },
+  { id: "docs", label: "Console" },
 ];
 
 export const WORKBENCH_METRICS: MetricItem[] = [
@@ -83,21 +111,21 @@ export const WORKBENCH_METRICS: MetricItem[] = [
 export const WORKBENCH_CARDS: FeatureItem[] = [
   {
     id: "planner",
-    tag: "AGENT-01",
+    tag: "AGENT-01 // ROUTING",
     title: "Architecture Planner",
     desc: "Audits repository graph, verifies registry parity, and synthesizes typed patch plans.",
     metric: "READY",
   },
   {
     id: "verifier",
-    tag: "AGENT-02",
+    tag: "AGENT-02 // OBSERVABILITY",
     title: "Headless Verifier",
     desc: "Captures multi-viewport DOM telemetry and enforces zero console errors on every diff.",
     metric: "ACTIVE",
   },
   {
     id: "publisher",
-    tag: "AGENT-03",
+    tag: "AGENT-03 // DESIGN OPS",
     title: "Registry Publisher",
     desc: "Validates shadcn manifests and triggers atomic static preview builds.",
     metric: "STANDBY",
@@ -105,36 +133,37 @@ export const WORKBENCH_CARDS: FeatureItem[] = [
 ];
 
 export const EDITORIAL_NAV = [
-  { id: "essays", label: "Essays" },
-  { id: "systems", label: "Systems" },
-  { id: "archive", label: "Archive" },
-  { id: "colophon", label: "Colophon" },
+  { id: "platform", label: "Essays" },
+  { id: "telemetry", label: "Metrics" },
+  { id: "capabilities", label: "Dispatches" },
+  { id: "runtime", label: "Specimens" },
+  { id: "docs", label: "Colophon" },
 ];
 
 export const EDITORIAL_METRICS: MetricItem[] = [
   { label: "Issue Index", value: 9, prefix: "NO. 0" },
-  { label: "Specimens", value: 105 },
+  { label: "Specimens", value: TOTAL_VAULT_ITEMS },
   { label: "Read Time", value: 11, suffix: " min" },
 ];
 
 export const EDITORIAL_ARTICLES: FeatureItem[] = [
   {
     id: "grid-honesty",
-    tag: "ESSAY // 01",
+    tag: "ESSAY // DESIGN OPS",
     title: "On Structural Grid Honesty",
     desc: "Why exposed 1px hairlines, honest typography, and disciplined whitespace outlast decorative chrome.",
     metric: "11 MIN",
   },
   {
     id: "motion-grammar",
-    tag: "ESSAY // 02",
+    tag: "ESSAY // ROUTING",
     title: "Physics as Editorial Punctuation",
     desc: "Treating spring damping, optical refraction, and scroll inertia as deliberate reading cues.",
     metric: "8 MIN",
   },
   {
     id: "zero-dep-craft",
-    tag: "ESSAY // 03",
+    tag: "ESSAY // OBSERVABILITY",
     title: "Zero-Dependency Interface Craft",
     desc: "Building durable tactile interactions with native WAAPI, SVG filters, and hardware-composited transforms.",
     metric: "6 MIN",
@@ -168,6 +197,19 @@ export const MARQUEE_ITEMS_BY_TEMPLATE: Record<LabTemplateId, string[]> = {
   ],
 };
 
+export function getDeployButtonLabel(stage: DeployStage): string {
+  switch (stage) {
+    case "building":
+      return "Building...";
+    case "validating":
+      return "Validating...";
+    case "live":
+      return "Live ✓";
+    default:
+      return "Deploy";
+  }
+}
+
 export function TelemetryBand({
   theme,
   telemetryIds,
@@ -181,79 +223,79 @@ export function TelemetryBand({
   reducedMotion: boolean;
   onSimulateTelemetry: () => void;
 }) {
-    if (telemetryIds.length === 0) return null;
-    return (
-      <section
-        className="dummy-telemetry-band"
-        data-testid="dummy-telemetry-band"
-        style={{
-          background: theme.surface,
-          border: `${theme.borderWidth} solid ${theme.border}`,
-          borderRadius: theme.radius,
-          boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-        }}
+  if (telemetryIds.length === 0) return null;
+  return (
+    <section
+      className="dummy-telemetry-band"
+      data-testid="dummy-telemetry-band"
+      style={{
+        background: theme.surface,
+        border: `${theme.borderWidth} solid ${theme.border}`,
+        borderRadius: theme.radius,
+        boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
+      }}
+    >
+      <div
+        className="dummy-telemetry-band-head"
+        style={{ borderBottom: `1px solid ${theme.border}` }}
       >
-        <div
-          className="dummy-telemetry-band-head"
-          style={{ borderBottom: `1px solid ${theme.border}` }}
+        <span
+          style={{
+            fontFamily: theme.fontMono,
+            fontSize: 10,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            color: theme.accent,
+          }}
         >
-          <span
-            style={{
-              fontFamily: theme.fontMono,
-              fontSize: 10,
-              fontWeight: 600,
-              letterSpacing: "0.08em",
-              color: theme.accent,
-            }}
-          >
-            LIVE TELEMETRY ({telemetryIds.length})
-          </span>
-          <button
-            type="button"
-            onClick={onSimulateTelemetry}
-            style={{
-              appearance: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-              padding: "2px 7px",
-              borderRadius: theme.radius,
-              border: `1px solid ${theme.borderStrong}`,
-              background: "transparent",
-              color: theme.surfaceInk,
-              fontFamily: theme.fontMono,
-              fontSize: 9.5,
-              cursor: "pointer",
-            }}
-          >
-            <RefreshCw size={10} />
-            <span>Simulate</span>
-          </button>
-        </div>
+          LIVE TELEMETRY ({telemetryIds.length})
+        </span>
+        <button
+          type="button"
+          onClick={onSimulateTelemetry}
+          style={{
+            appearance: "none",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            padding: "2px 7px",
+            borderRadius: theme.radius,
+            border: `1px solid ${theme.borderStrong}`,
+            background: "transparent",
+            color: theme.surfaceInk,
+            fontFamily: theme.fontMono,
+            fontSize: 9.5,
+            cursor: "pointer",
+          }}
+        >
+          <RefreshCw size={10} />
+          <span>Simulate</span>
+        </button>
+      </div>
 
-        <div
-          className="dummy-telemetry-band-grid"
-          data-count={telemetryIds.length}
-        >
-          {telemetryIds.map((telId) => (
-            <div
-              key={telId}
-              className="dummy-telemetry-cell"
-              style={{
-                border: `1px solid ${theme.border}`,
-                borderRadius: theme.radius,
-                background: theme.elevated,
-              }}
-            >
-              {renderTelemetryWidget(telId, {
-                seed: telemetrySeed,
-                reducedMotion,
-              })}
-            </div>
-          ))}
-        </div>
-      </section>
-    );
+      <div
+        className="dummy-telemetry-band-grid"
+        data-count={telemetryIds.length}
+      >
+        {telemetryIds.map((telId) => (
+          <div
+            key={telId}
+            className="dummy-telemetry-cell"
+            style={{
+              border: `1px solid ${theme.border}`,
+              borderRadius: theme.radius,
+              background: theme.elevated,
+            }}
+          >
+            {renderTelemetryWidget(telId, {
+              seed: telemetrySeed,
+              reducedMotion,
+            })}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function HeroEyebrow({
@@ -269,106 +311,620 @@ export function HeroEyebrow({
   inspectSlots: boolean;
   epoch: number;
 }) {
-    if (slots.heroTitleSecondary === "split-flap-clock") {
-      return (
-        <SlotInspectorWrap
-          slot="hero-title"
-          activeIds={["split-flap-clock"]}
-          inspectSlots={inspectSlots}
-        >
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <span
-              style={{
-                fontFamily: theme.fontMono,
-                fontSize: 10,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: theme.accent,
-              }}
-            >
-              {defaultText}
-            </span>
-            <div style={{ transform: "scale(0.84)", transformOrigin: "left center" }}>
-              {renderKineticText("split-flap-clock", defaultText, theme, epoch)}
-            </div>
-          </div>
-        </SlotInspectorWrap>
-      );
-    }
-
-    const innerText = slots.heroTitleSecondary
-      ? renderKineticText(slots.heroTitleSecondary, defaultText, theme, epoch)
-      : defaultText;
-
-    if (theme.profile === "brutalist") {
-      return (
-        <span
-          className="dummy-brutal-sticker"
-          style={{
-            background: theme.accent,
-            color: theme.accentInk,
-            border: "2px solid #000000",
-            boxShadow: "3px 3px 0 #000000",
-            fontFamily: theme.fontMono,
-          }}
-        >
-          {innerText}
-        </span>
-      );
-    }
-
-    if (theme.profile === "acid") {
-      return (
+  if (slots.heroTitleSecondary === "split-flap-clock") {
+    return (
+      <SlotInspectorWrap
+        slot="hero-title"
+        activeIds={["split-flap-clock"]}
+        inspectSlots={inspectSlots}
+      >
         <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span
             style={{
-              background:
-                theme.chrome ??
-                "linear-gradient(135deg, #ffffff 0%, #7c8496 45%, #f8fafc 55%, #272b36 100%)",
-              color: "#050507",
-              padding: "2px 10px",
-              borderRadius: 999,
               fontFamily: theme.fontMono,
               fontSize: 10,
-              fontWeight: 700,
               letterSpacing: "0.08em",
-            }}
-          >
-            {innerText}
-          </span>
-          <span
-            style={{
-              fontFamily: theme.fontMono,
-              fontSize: 10,
+              textTransform: "uppercase",
               color: theme.accent,
-              letterSpacing: "0.1em",
             }}
           >
-            ||| || ||| | |||| SN-9904X
+            {defaultText}
           </span>
+          <div style={{ transform: "scale(0.84)", transformOrigin: "left center" }}>
+            {renderKineticText("split-flap-clock", defaultText, theme, epoch)}
+          </div>
         </div>
-      );
-    }
+      </SlotInspectorWrap>
+    );
+  }
 
+  const innerText = slots.heroTitleSecondary
+    ? renderKineticText(slots.heroTitleSecondary, defaultText, theme, epoch)
+    : defaultText;
+
+  if (theme.profile === "brutalist") {
     return (
       <span
+        className="dummy-brutal-sticker"
         style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          padding: "3px 9px",
-          borderRadius: theme.radius,
-          border: `1px solid ${theme.borderStrong}`,
-          background: theme.surface,
-          color: theme.accent,
+          background: theme.accent,
+          color: theme.accentInk,
+          border: "2px solid #000000",
+          boxShadow: "3px 3px 0 #000000",
           fontFamily: theme.fontMono,
-          fontSize: 10,
-          fontWeight: 600,
-          letterSpacing: "0.07em",
-          textTransform: "uppercase",
         }}
       >
         {innerText}
       </span>
     );
+  }
+
+  if (theme.profile === "acid") {
+    return (
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <span
+          style={{
+            background:
+              theme.chrome ??
+              "linear-gradient(135deg, #ffffff 0%, #7c8496 45%, #f8fafc 55%, #272b36 100%)",
+            color: "#050507",
+            padding: "2px 10px",
+            borderRadius: 999,
+            fontFamily: theme.fontMono,
+            fontSize: 10,
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+          }}
+        >
+          {innerText}
+        </span>
+        <span
+          style={{
+            fontFamily: theme.fontMono,
+            fontSize: 10,
+            color: theme.accent,
+            letterSpacing: "0.1em",
+          }}
+        >
+          ||| || ||| | |||| SN-9904X
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        padding: "3px 9px",
+        borderRadius: theme.radius,
+        border: `1px solid ${theme.borderStrong}`,
+        background: theme.surface,
+        color: theme.accent,
+        fontFamily: theme.fontMono,
+        fontSize: 10,
+        fontWeight: 600,
+        letterSpacing: "0.07em",
+        textTransform: "uppercase",
+      }}
+    >
+      {innerText}
+    </span>
+  );
+}
+
+/* ============================================================================
+   Modular Section #capabilities — Filterable Cards + Hard-State Sandbox
+   ============================================================================ */
+const FACET_FIELDS = [
+  { key: "domain", label: "Domain", options: ["ROUTING", "DESIGN OPS", "OBSERVABILITY"] },
+];
+
+export function CapabilitiesHardStateSection({
+  sectionTitle = "Core Capabilities",
+  features,
+  cardIds,
+  motifIds,
+  patternIds,
+  selectedCardIds,
+  onToggleSelectCard,
+  onArchiveSelected,
+  onClearSelection,
+  undoMessage,
+  onUndoArchive,
+  onCommitArchive,
+  theme,
+  epoch,
+  inspectSlots,
+}: {
+  sectionTitle?: string;
+  features: FeatureItem[];
+  cardIds: string[];
+  motifIds: string[];
+  patternIds: string[];
+  selectedCardIds: string[];
+  onToggleSelectCard: (id: string) => void;
+  onArchiveSelected: () => void;
+  onClearSelection: () => void;
+  undoMessage: string | null;
+  onUndoArchive: () => void;
+  onCommitArchive: () => void;
+  theme: ResolvedStyleTheme;
+  epoch: number;
+  inspectSlots: boolean;
+}) {
+  const [surfaceState, setSurfaceState] = useState<HardStateMode>("ready");
+  const [activeFacets, setActiveFacets] = useState<ActiveFacet[]>([]);
+
+  const hasFacetedFilter = patternIds.includes("faceted-filter-bar");
+  const hasHardState = patternIds.includes("hard-state-surface");
+  const hasActionDock = patternIds.includes("contextual-action-dock");
+  const hasUndoBar = patternIds.includes("inline-undo-bar");
+
+  const loaderMotifs = motifIds.filter(
+    (id) =>
+      id === "braille-spinner" ||
+      id === "stepped-block-loader" ||
+      id === "orbital-ring-loader"
+  );
+
+  const filteredFeatures = useMemo(() => {
+    if (activeFacets.length === 0) return features;
+    return features.filter((f) => {
+      const hay = `${f.tag} ${f.title} ${f.desc}`.toUpperCase();
+      return activeFacets.every((facet) => {
+        const matches = hay.includes(facet.value.toUpperCase());
+        return facet.operator === "is" ? matches : !matches;
+      });
+    });
+  }, [features, activeFacets]);
+
+  const cardsView = (
+    <DummyFeatureGrid
+      cardIds={cardIds}
+      motifIds={motifIds}
+      features={filteredFeatures.length > 0 ? filteredFeatures : features}
+      selectedIds={selectedCardIds}
+      onToggleSelect={onToggleSelectCard}
+      theme={theme}
+      epoch={epoch}
+      inspectSlots={inspectSlots}
+    />
+  );
+
+  return (
+    <section
+      id="capabilities"
+      data-section-anchor="capabilities"
+      className="dummy-section-anchor"
+      style={{ display: "flex", flexDirection: "column", gap: 10 }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          <h2
+            style={{
+              margin: 0,
+              fontFamily: theme.fontHeading,
+              fontSize: 18,
+              fontWeight: 700,
+              color: theme.ink,
+            }}
+          >
+            {sectionTitle}
+          </h2>
+          <span
+            style={{
+              fontFamily: theme.fontMono,
+              fontSize: 10,
+              color: theme.inkMuted,
+            }}
+          >
+            Click any card to select ({selectedCardIds.length} selected)
+          </span>
+        </div>
+
+        {/* Segmented Hard-State Switcher */}
+        <div
+          role="group"
+          aria-label="Preview state mode"
+          style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}
+        >
+          <span style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.inkMuted, marginRight: 2 }}>
+            STATE:
+          </span>
+          {(["ready", "loading", "empty", "error"] as HardStateMode[]).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              data-state-mode={mode}
+              aria-pressed={surfaceState === mode}
+              onClick={() => setSurfaceState(mode)}
+              style={{
+                appearance: "none",
+                cursor: "pointer",
+                padding: "3px 8px",
+                borderRadius: theme.radius,
+                border: `1px solid ${surfaceState === mode ? theme.accent : theme.borderStrong}`,
+                background: surfaceState === mode ? theme.accent : theme.surface,
+                color: surfaceState === mode ? theme.accentInk : theme.surfaceInk,
+                fontFamily: theme.fontMono,
+                fontSize: 9.5,
+                fontWeight: 600,
+                textTransform: "capitalize",
+              }}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {hasFacetedFilter && (
+        <div data-testid="labs-faceted-filter">
+          <FacetedFilterBar
+            fields={FACET_FIELDS}
+            initialFacets={activeFacets}
+            onChange={setActiveFacets}
+          />
+        </div>
+      )}
+
+      {surfaceState === "loading" && loaderMotifs.length > 0 && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            padding: "10px 14px",
+            borderRadius: theme.radius,
+            border: `1px solid ${theme.border}`,
+            background: theme.surface,
+          }}
+        >
+          {loaderMotifs.map((id) => (
+            <div key={id} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              {renderMotifWidget(id, 0.9)}
+              <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
+                {id}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {hasHardState || surfaceState !== "ready" ? (
+        <HardStateSurface
+          mode={surfaceState}
+          allowSwitch={false}
+          onRetry={() => setSurfaceState("ready")}
+        >
+          {cardsView}
+        </HardStateSurface>
+      ) : (
+        cardsView
+      )}
+
+      {(selectedCardIds.length > 0 || hasActionDock) && (
+        <div data-testid="labs-contextual-dock">
+          <ContextualActionDock
+            selectedCount={Math.max(selectedCardIds.length, hasActionDock ? 2 : 0)}
+            actions={[
+              { id: "archive", label: "Archive", shortcut: "E" },
+              { id: "promote", label: "Promote Edge", shortcut: "P" },
+            ]}
+            onAction={(actionId) => {
+              if (actionId === "archive") onArchiveSelected();
+            }}
+            onClear={onClearSelection}
+          />
+        </div>
+      )}
+
+      {(undoMessage || hasUndoBar) && (
+        <div data-testid="labs-undo-bar">
+          <InlineUndoBar
+            key={undoMessage ?? "inline-undo"}
+            message={undoMessage ?? "Archived selected capability cards"}
+            onUndo={onUndoArchive}
+            onCommit={onCommitArchive}
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ============================================================================
+   Modular Section #runtime — Multi-Widget Interactive Lab Bench
+   ============================================================================ */
+const RUNTIME_PATTERN_IDS = new Set([
+  "signature-ink-pad",
+  "cascader-select",
+  "resizable-split-pane",
+  "inertia-scroll-frame",
+  "chapter-theme-morph",
+]);
+
+export function RuntimeLabBenchSection({
+  workspaceIds,
+  patternIds,
+  theme,
+  epoch,
+  inspectSlots,
+}: {
+  workspaceIds: string[];
+  patternIds: string[];
+  theme: ResolvedStyleTheme;
+  epoch: number;
+  inspectSlots: boolean;
+}) {
+  const benchPatterns = patternIds.filter((id) => RUNTIME_PATTERN_IDS.has(id));
+
+  return (
+    <section
+      id="runtime"
+      data-section-anchor="runtime"
+      className="dummy-section-anchor"
+      style={{
+        background: theme.surface,
+        border: `${theme.borderWidth} solid ${theme.border}`,
+        borderRadius: theme.radius,
+        boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 8,
+          borderBottom: `1px solid ${theme.border}`,
+          paddingBottom: 8,
+        }}
+      >
+        <span style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 600, color: theme.accent, letterSpacing: "0.08em" }}>
+          RUNTIME // INTERACTIVE LAB BENCH
+        </span>
+        <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
+          {workspaceIds.length + benchPatterns.length} ACTIVE MODULES
+        </span>
+      </div>
+
+      <SlotInspectorWrap
+        slot="interactive-stage"
+        activeIds={workspaceIds}
+        inspectSlots={inspectSlots}
+      >
+        {workspaceIds.length > 0 || benchPatterns.length > 0 ? (
+          <div className="dummy-bench-grid">
+            {workspaceIds.map((id) => (
+              <div
+                key={id}
+                data-bench-widget={id}
+                className="dummy-bench-cell"
+                style={{
+                  border: `1px solid ${theme.border}`,
+                  borderRadius: theme.radius,
+                  background: theme.elevated,
+                  padding: 12,
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: theme.fontMono,
+                    fontSize: 9.5,
+                    color: theme.surfaceMuted,
+                    marginBottom: 8,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                  }}
+                >
+                  {id}
+                </div>
+                <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
+                  {renderWorkspaceWidget(id, theme, epoch)}
+                </div>
+              </div>
+            ))}
+            {benchPatterns.map((pId) => (
+              <div
+                key={pId}
+                data-bench-pattern={pId}
+                className="dummy-bench-cell"
+                style={{
+                  border: `1px solid ${theme.border}`,
+                  borderRadius: theme.radius,
+                  background: theme.elevated,
+                  padding: 12,
+                }}
+              >
+                {renderPatternSandbox(pId)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            style={{
+              padding: "16px 14px",
+              border: `1px dashed ${theme.borderStrong}`,
+              borderRadius: theme.radius,
+              fontSize: 12,
+              color: theme.surfaceMuted,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 8,
+            }}
+          >
+            <span>
+              Add tactile widgets (<code>coverflow-carousel</code>, <code>before-after-curtain</code>,{" "}
+              <code>stacked-card-deck</code>, <code>detent-rotary-knob</code>) or patterns to test them side-by-side here.
+            </span>
+            <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
+              {TOTAL_VAULT_ITEMS} PRIMITIVES READY
+            </span>
+          </div>
+        )}
+      </SlotInspectorWrap>
+    </section>
+  );
+}
+
+/* ============================================================================
+   Modular Section #docs — Developer & AI Agent Console
+   ============================================================================ */
+const DOCS_PATTERN_IDS = new Set([
+  "copyable-terminal",
+  "file-tree-explorer",
+  "scrollspy-rail",
+]);
+
+export function DevAiConsoleSection({
+  aiConsoleIds,
+  patternIds,
+  theme,
+  epoch,
+  inspectSlots,
+}: {
+  aiConsoleIds: string[];
+  patternIds: string[];
+  theme: ResolvedStyleTheme;
+  epoch: number;
+  inspectSlots: boolean;
+}) {
+  const [promptRunCount, setPromptRunCount] = useState(0);
+  const docsPatterns = patternIds.filter((id) => DOCS_PATTERN_IDS.has(id));
+
+  return (
+    <section
+      id="docs"
+      data-section-anchor="docs"
+      className="dummy-section-anchor"
+      style={{
+        background: theme.surface,
+        border: `${theme.borderWidth} solid ${theme.border}`,
+        borderRadius: theme.radius,
+        boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 8,
+          flexWrap: "wrap",
+          borderBottom: `1px solid ${theme.border}`,
+          paddingBottom: 8,
+        }}
+      >
+        <span style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 600, color: theme.accent, letterSpacing: "0.08em" }}>
+          DOCS // DEVELOPER &amp; AI AGENT CONSOLE
+        </span>
+        <button
+          type="button"
+          onClick={() => setPromptRunCount((c) => c + 1)}
+          style={{
+            appearance: "none",
+            cursor: "pointer",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            padding: "4px 10px",
+            borderRadius: theme.radius,
+            border: `1px solid ${theme.borderStrong}`,
+            background: theme.accent,
+            color: theme.accentInk,
+            fontFamily: theme.fontMono,
+            fontSize: 10,
+            fontWeight: 600,
+          }}
+        >
+          <Play size={10} />
+          <span>Run Demo Prompt{promptRunCount > 0 ? ` (#${promptRunCount})` : ""}</span>
+        </button>
+      </div>
+
+      <SlotInspectorWrap
+        slot="ai-console"
+        activeIds={aiConsoleIds}
+        inspectSlots={inspectSlots}
+      >
+        {aiConsoleIds.length > 0 || docsPatterns.length > 0 ? (
+          <div className="dummy-bench-grid">
+            {aiConsoleIds.map((id) => (
+              <div
+                key={`${id}-${promptRunCount}`}
+                data-console-widget={id}
+                className="dummy-bench-cell"
+                style={{
+                  border: `1px solid ${theme.border}`,
+                  borderRadius: theme.radius,
+                  background: theme.elevated,
+                  padding: 12,
+                }}
+              >
+                {renderWorkspaceWidget(id, theme, epoch + promptRunCount)}
+              </div>
+            ))}
+            {docsPatterns.map((pId) => (
+              <div
+                key={pId}
+                data-console-pattern={pId}
+                className="dummy-bench-cell"
+                style={{
+                  border: `1px solid ${theme.border}`,
+                  borderRadius: theme.radius,
+                  background: theme.elevated,
+                  padding: 12,
+                }}
+              >
+                {renderPatternSandbox(pId)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            style={{
+              fontFamily: theme.fontMono,
+              fontSize: 11,
+              lineHeight: 1.7,
+              padding: "12px 14px",
+              borderRadius: theme.radius,
+              background: theme.canvas,
+              border: `1px solid ${theme.border}`,
+              color: theme.inkMuted,
+            }}
+          >
+            <div>
+              <span style={{ color: theme.accent }}>$</span> npx shadcn@latest add Aidilzin/ui-vault/style-{theme.styleId}
+            </div>
+            <div style={{ color: theme.pairInk }}>
+              ✓ Verified {TOTAL_VAULT_ITEMS} vault primitives · 0 global :root leaks ·{" "}
+              {promptRunCount > 0 ? `Agent prompt run #${promptRunCount} completed in 180ms` : "Ready for AI prompt run"}
+            </div>
+          </div>
+        )}
+      </SlotInspectorWrap>
+    </section>
+  );
 }

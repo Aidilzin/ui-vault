@@ -64,12 +64,12 @@ export function InfiniteMarquee({
             key={`${item}-${idx}`}
             style={{
               padding: "6px 12px",
-              background: "#15181e",
-              border: "1px solid rgba(255, 255, 255, 0.12)",
+              background: "var(--fui-surface, #15181e)",
+              border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.12))",
               borderRadius: 4,
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               fontSize: 11,
-              color: "#e8ecf2",
+              color: "var(--fui-ink, #e8ecf2)",
               whiteSpace: "nowrap",
             }}
           >

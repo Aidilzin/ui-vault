@@ -25,16 +25,16 @@ export function InlineCodeDiff({
   const [state, setState] = useState<"open" | "accepted" | "rejected">("open");
 
   return (
-    <div style={{ width: "100%", maxWidth: 330, background: "#090a0c", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 4, overflow: "hidden", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
-      <div style={{ padding: "6px 10px", background: "#15181e", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10 }}>
-        <span style={{ color: "#e8ecf2" }}>{fileName}</span>
+    <div style={{ width: "100%", maxWidth: 330, background: "var(--fui-canvas, #090a0c)", border: "1px solid var(--fui-border, rgba(255,255,255,0.12))", borderRadius: 4, overflow: "hidden", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>
+      <div style={{ padding: "6px 10px", background: "var(--fui-surface, #15181e)", borderBottom: "1px solid var(--fui-border, rgba(255,255,255,0.08))", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10 }}>
+        <span style={{ color: "var(--fui-ink, #e8ecf2)" }}>{fileName}</span>
         {state === "open" ? (
           <div style={{ display: "flex", gap: 4 }}>
             <button type="button" onClick={() => setState("accepted")} style={{ padding: "1px 6px", borderRadius: 2, border: "1px solid rgba(52,211,153,0.45)", background: "rgba(52,211,153,0.12)", color: "#34d399", fontSize: 9, cursor: "pointer" }}>Accept</button>
             <button type="button" onClick={() => setState("rejected")} style={{ padding: "1px 6px", borderRadius: 2, border: "1px solid rgba(244,63,94,0.45)", background: "rgba(244,63,94,0.12)", color: "#f43f5e", fontSize: 9, cursor: "pointer" }}>Reject</button>
           </div>
         ) : (
-          <button type="button" onClick={() => setState("open")} style={{ padding: "1px 6px", borderRadius: 2, border: "1px solid rgba(255,255,255,0.16)", background: "transparent", color: state === "accepted" ? "#34d399" : "#f43f5e", fontSize: 9, cursor: "pointer" }}>
+          <button type="button" onClick={() => setState("open")} style={{ padding: "1px 6px", borderRadius: 2, border: "1px solid var(--fui-border, rgba(255,255,255,0.16))", background: "transparent", color: state === "accepted" ? "#34d399" : "#f43f5e", fontSize: 9, cursor: "pointer" }}>
             {state.toUpperCase()} (Undo)
           </button>
         )}

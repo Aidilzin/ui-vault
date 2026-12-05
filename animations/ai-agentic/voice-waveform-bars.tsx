@@ -96,7 +96,7 @@ export function VoiceWaveformBars({
               style={{
                 padding: "3px 8px",
                 borderRadius: 999,
-                border: "1px solid rgba(148,163,184,0.28)",
+                border: "1px solid var(--fui-border, rgba(148,163,184,0.28))",
                 background: mode === s ? "rgba(56,189,248,0.18)" : "transparent",
                 color: mode === s ? "#38bdf8" : "inherit",
                 fontSize: 10,

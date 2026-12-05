@@ -37,14 +37,14 @@ export function SplitFlapClock() {
               width: 52,
               height: 66,
               borderRadius: 6,
-              background: "#15181e",
-              border: "1px solid rgba(255,255,255,0.16)",
+              background: "var(--fui-surface, #15181e)",
+              border: "1px solid var(--fui-border, rgba(255,255,255,0.16))",
               display: "grid",
               placeItems: "center",
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               fontSize: 32,
               fontWeight: 700,
-              color: "#e8ecf2",
+              color: "var(--fui-ink, #e8ecf2)",
               overflow: "hidden",
             }}
           >
@@ -55,12 +55,12 @@ export function SplitFlapClock() {
               style={{
                 position: "absolute",
                 inset: "0 0 50% 0",
-                background: "rgba(255,255,255,0.06)",
+                background: "var(--fui-elevated, rgba(255,255,255,0.06))",
                 transformOrigin: "bottom center",
                 animation: "uv-split-flap-top 240ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             />
-            <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 1, background: "#090a0c" }} />
+            <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: "50%", height: 1, background: "var(--fui-canvas, #090a0c)" }} />
           </div>
         ))}
       </div>
@@ -70,9 +70,9 @@ export function SplitFlapClock() {
         style={{
           padding: "4px 10px",
           borderRadius: 3,
-          border: "1px solid rgba(255,255,255,0.18)",
-          background: "#15181e",
-          color: "#e8ecf2",
+          border: "1px solid var(--fui-border, rgba(255,255,255,0.18))",
+          background: "var(--fui-surface, #15181e)",
+          color: "var(--fui-ink, #e8ecf2)",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: 10,
           cursor: "pointer",

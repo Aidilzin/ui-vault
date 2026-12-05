@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   applyTypographyOverride,
   getScopedStageStyle,
@@ -7,6 +7,8 @@ import {
 import type { LabTemplateId, LabViewportMode } from "../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../lib/lab-slots";
 import { nodeById, type TextureNode } from "../lib/vault-data";
+import type { ToastItem } from "@vault/animations/micro-feedback/stacked-toast-deck";
+import { StatusBeaconPill } from "@vault/motifs/status-beacon-pill";
 import {
   renderMotifWidget,
   renderPatternSandbox,
@@ -17,6 +19,7 @@ import { LandingTemplate } from "./templates/LandingTemplate";
 import { WorkbenchTemplate } from "./templates/WorkbenchTemplate";
 import { EditorialTemplate } from "./templates/EditorialTemplate";
 import { LayoutShellOverride } from "./templates/LayoutShellOverride";
+import { TOTAL_VAULT_ITEMS, type DeployStage } from "./templates/shared";
 
 export interface DummySitePreviewProps {
   theme: ResolvedStyleTheme;
@@ -39,7 +42,34 @@ export interface DummySitePreviewProps {
   epoch: number;
   reducedMotion: boolean;
   onReplay: () => void;
+  drawerOpen?: boolean;
+  onDrawerOpenChange?: (open: boolean) => void;
+  commandOpen?: boolean;
+  onCommandOpenChange?: (open: boolean) => void;
+  shortcutsOpen?: boolean;
+  onShortcutsOpenChange?: (open: boolean) => void;
+  fireToastEpoch?: number;
+  triggerUndoEpoch?: number;
+  onActiveSectionChange?: (section: string) => void;
 }
+
+const INTEGRATED_PATTERNS = new Set([
+  "faceted-filter-bar",
+  "hard-state-surface",
+  "contextual-action-dock",
+  "inline-undo-bar",
+  "signature-ink-pad",
+  "cascader-select",
+  "resizable-split-pane",
+  "inertia-scroll-frame",
+  "chapter-theme-morph",
+  "copyable-terminal",
+  "file-tree-explorer",
+  "scrollspy-rail",
+  "command-palette",
+  "shortcut-cheat-sheet",
+  "fullscreen-editorial-menu",
+]);
 
 export function DummySitePreview({
   theme: baseTheme,
@@ -62,10 +92,26 @@ export function DummySitePreview({
   epoch,
   reducedMotion,
   onReplay,
+  drawerOpen = false,
+  onDrawerOpenChange,
+  commandOpen = false,
+  onCommandOpenChange,
+  shortcutsOpen = false,
+  onShortcutsOpenChange,
+  fireToastEpoch = 0,
+  triggerUndoEpoch = 0,
+  onActiveSectionChange,
 }: DummySitePreviewProps) {
+  const browserShellRef = useRef<HTMLDivElement>(null);
   const browserScrollRef = useRef<HTMLDivElement>(null);
-  const [drawerOpen, setDrawerOpen] = useState(true);
-  const [toastOpen, setToastOpen] = useState(true);
+
+  const [activeSection, setActiveSection] = useState("platform");
+  const [deployStage, setDeployStage] = useState<DeployStage>("idle");
+  const [trafficPulse, setTrafficPulse] = useState(0);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
+  const [undoMessage, setUndoMessage] = useState<string | null>(null);
+  const deployTimersRef = useRef<number[]>([]);
 
   const theme = useMemo(
     () => applyTypographyOverride(baseTheme, typographyId),
@@ -88,22 +134,157 @@ export function DummySitePreview({
     return ids;
   }, [slots.interactiveStage, hasElasticCols]);
 
+  const pushToast = useCallback((title: string, tag = "OK", color = "var(--fui-accent, #38bdf8)") => {
+    setToasts((prev) => [
+      { id: `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title, tag, color },
+      ...prev,
+    ].slice(0, 4));
+  }, []);
+
+  // Toolbar "Fire Toast" signal
+  useEffect(() => {
+    if (fireToastEpoch <= 0) return;
+    pushToast(
+      `Registry synced (${TOTAL_VAULT_ITEMS} primitives · ${theme.styleId})`,
+      "LIVE",
+      "var(--fui-signal-ok, #34d399)"
+    );
+  }, [fireToastEpoch, pushToast, theme.styleId]);
+
+  // Toolbar "Trigger Undo" signal
+  useEffect(() => {
+    if (triggerUndoEpoch <= 0) return;
+    setUndoMessage(`Archived 2 items (#${triggerUndoEpoch})`);
+  }, [triggerUndoEpoch]);
+
+  // Cleanup deploy timers
+  useEffect(() => {
+    return () => {
+      for (const t of deployTimersRef.current) window.clearTimeout(t);
+    };
+  }, []);
+
+  // Track active section via IntersectionObserver on browserScrollRef
+  useEffect(() => {
+    const root = browserScrollRef.current;
+    if (!root || layoutId || typeof IntersectionObserver === "undefined") return;
+    const anchors = Array.from(root.querySelectorAll<HTMLElement>("[data-section-anchor]"));
+    if (anchors.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) {
+          const sec = (visible.target as HTMLElement).dataset.sectionAnchor;
+          if (sec) {
+            setActiveSection(sec);
+            onActiveSectionChange?.(sec);
+          }
+        }
+      },
+      { root, threshold: [0.25, 0.55] }
+    );
+
+    anchors.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [layoutId, template, onActiveSectionChange]);
+
+  const handleNavigateSection = useCallback(
+    (sectionId: string) => {
+      setActiveSection(sectionId);
+      onActiveSectionChange?.(sectionId);
+      const scroller = browserScrollRef.current;
+      if (scroller) {
+        const target = scroller.querySelector<HTMLElement>(
+          `[data-section-anchor="${sectionId}"]`
+        );
+        if (target) {
+          const scrollerRect = scroller.getBoundingClientRect();
+          const targetRect = target.getBoundingClientRect();
+          const nextTop = Math.max(0, scroller.scrollTop + (targetRect.top - scrollerRect.top) - 56);
+          scroller.scrollTo({
+            top: nextTop,
+            behavior: reducedMotion ? "auto" : "smooth",
+          });
+        }
+      }
+      if (!audioMuted && audioId) triggerVaultAudioById(audioId);
+    },
+    [audioId, audioMuted, onActiveSectionChange, reducedMotion]
+  );
+
+  const handleDeploy = useCallback(() => {
+    for (const t of deployTimersRef.current) window.clearTimeout(t);
+    deployTimersRef.current = [];
+    setDeployStage("building");
+    pushToast(`Building ${theme.styleId} bundle...`, "CI", "var(--fui-accent, #38bdf8)");
+    if (!audioMuted && audioId) triggerVaultAudioById(audioId);
+
+    const t1 = window.setTimeout(() => {
+      setDeployStage("validating");
+      pushToast(`Validating ${TOTAL_VAULT_ITEMS} primitives...`, "CHECK", "var(--fui-signal-warn, #f59e0b)");
+    }, 450);
+
+    const t2 = window.setTimeout(() => {
+      setDeployStage("live");
+      pushToast(`Deployed ${theme.styleId} to 42 edge PoPs`, "LIVE", "var(--fui-signal-ok, #34d399)");
+      if (!audioMuted) triggerVaultAudioById(audioId ?? "harmonic-confirm-chime");
+    }, 950);
+
+    deployTimersRef.current = [t1, t2];
+  }, [audioId, audioMuted, pushToast, theme.styleId]);
+
+  const handleSimulateTraffic = useCallback(() => {
+    setTrafficPulse((n) => n + 1);
+    onSimulateTelemetry();
+    if (!audioMuted && audioId) triggerVaultAudioById(audioId);
+  }, [audioId, audioMuted, onSimulateTelemetry]);
+
+  const handleToggleSelectCard = useCallback((id: string) => {
+    setSelectedCardIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }, []);
+
+  const handleArchiveSelected = useCallback(() => {
+    const count = Math.max(1, selectedCardIds.length);
+    setUndoMessage(`Archived ${count} capability ${count === 1 ? "card" : "cards"}`);
+    setSelectedCardIds([]);
+    pushToast(`Archived ${count} item(s) — Undo ready`, "UNDO", "var(--fui-accent, #38bdf8)");
+  }, [pushToast, selectedCardIds.length]);
+
   const templateProps = {
     theme,
     slots,
     workspaceIds,
     telemetryIds,
+    patternIds,
+    motifIds,
     telemetrySeed,
-    onSimulateTelemetry,
+    trafficPulse,
+    onSimulateTraffic: handleSimulateTraffic,
     backdropOpacity,
     inspectSlots,
     epoch,
     reducedMotion,
     browserScrollRef,
-    drawerOpen,
-    toastOpen,
-    onToggleDrawer: () => setDrawerOpen((v) => !v),
-    onToggleToast: () => setToastOpen((v) => !v),
+    activeSection,
+    onNavigateSection: handleNavigateSection,
+    deployStage,
+    onDeploy: handleDeploy,
+    selectedCardIds,
+    onToggleSelectCard: handleToggleSelectCard,
+    onArchiveSelected: handleArchiveSelected,
+    onClearSelection: () => setSelectedCardIds([]),
+    undoMessage,
+    onUndoArchive: () => {
+      setUndoMessage(null);
+      pushToast("Restored archived capability cards", "OK", "var(--fui-signal-ok, #34d399)");
+    },
+    onCommitArchive: () => setUndoMessage(null),
+    onOpenCommand: () => onCommandOpenChange?.(true),
     onReplay,
   };
 
@@ -129,10 +310,17 @@ export function DummySitePreview({
       </div>
     ) : null;
 
+  const extraBandPatterns = layoutId
+    ? patternIds.filter((id) => id !== "command-palette" && id !== "shortcut-cheat-sheet" && id !== "fullscreen-editorial-menu")
+    : patternIds.filter((id) => !INTEGRATED_PATTERNS.has(id));
+
   return (
     <div
+      ref={browserShellRef}
       className="dummy-browser-shell"
       data-viewport={viewport}
+      data-light={theme.isLight}
+      style={scopedStyle}
     >
       <div
         ref={browserScrollRef}
@@ -161,19 +349,7 @@ export function DummySitePreview({
               }
             }
           }}
-          style={{
-            ...scopedStyle,
-            "--pat-canvas": theme.canvas,
-            "--pat-surface": theme.surface,
-            "--pat-elevated": theme.elevated,
-            "--pat-border": theme.border,
-            "--pat-ink": theme.ink,
-            "--pat-muted": theme.inkMuted,
-            "--pat-accent": theme.accent,
-            "--pat-radius": theme.radius,
-            "--mot-ink": theme.ink,
-            "--mot-accent": theme.accent,
-          } as CSSProperties}
+          style={scopedStyle}
         >
           {activeTexture && (
             <div
@@ -259,7 +435,26 @@ export function DummySitePreview({
             >
               {motifIds.map((mId) => (
                 <div key={mId} style={{ display: "inline-flex", alignItems: "center" }}>
-                  {renderMotifWidget(mId, 0.9)}
+                  {mId === "status-beacon-pill" ? (
+                    <StatusBeaconPill
+                      label={
+                        deployStage === "building"
+                          ? "BUILDING"
+                          : deployStage === "validating"
+                            ? "VALIDATING"
+                            : deployStage === "live"
+                              ? "DEPLOYED LIVE"
+                              : "EDGE NOMINAL"
+                      }
+                      tone={
+                        deployStage === "building" || deployStage === "validating"
+                          ? "warn"
+                          : "ok"
+                      }
+                    />
+                  ) : (
+                    renderMotifWidget(mId, 0.9)
+                  )}
                 </div>
               ))}
             </div>
@@ -274,7 +469,7 @@ export function DummySitePreview({
               workspaceIds={workspaceIds}
               telemetryIds={telemetryIds}
               telemetrySeed={telemetrySeed}
-              onSimulateTelemetry={onSimulateTelemetry}
+              onSimulateTelemetry={handleSimulateTraffic}
               inspectSlots={inspectSlots}
               epoch={epoch}
               reducedMotion={reducedMotion}
@@ -290,19 +485,22 @@ export function DummySitePreview({
             </>
           )}
 
-          {patternIds.length > 0 && (
+          {extraBandPatterns.length > 0 && (
             <section
               data-testid="dummy-patterns-band"
               style={{
                 padding: "16px 20px 24px",
                 display: "grid",
-                gridTemplateColumns: patternIds.length > 1 ? "repeat(auto-fit, minmax(280px, 1fr))" : "1fr",
+                gridTemplateColumns:
+                  extraBandPatterns.length > 1
+                    ? "repeat(auto-fit, minmax(280px, 1fr))"
+                    : "1fr",
                 gap: 14,
                 position: "relative",
                 zIndex: 2,
               }}
             >
-              {patternIds.map((pId) => (
+              {extraBandPatterns.map((pId) => (
                 <div key={pId}>{renderPatternSandbox(pId)}</div>
               ))}
             </section>
@@ -310,12 +508,22 @@ export function DummySitePreview({
         </div>
       </div>
 
-      {/* Trapped inside .dummy-browser-shell (transform: translateZ(0)) so fixed overlays & dock stay scoped */}
+      {/* Trapped inside .dummy-browser-shell (scoped tokens hoisted!) */}
       <DummyFloatingDock active={hasDock} inspectSlots={inspectSlots} />
       <DummyOverlayPortal
         overlayIds={slots.overlay}
         drawerOpen={drawerOpen}
-        toastOpen={toastOpen}
+        onDrawerOpenChange={onDrawerOpenChange}
+        toasts={toasts}
+        onDismissToast={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+        commandOpen={commandOpen}
+        onCommandOpenChange={onCommandOpenChange}
+        shortcutsOpen={shortcutsOpen}
+        onShortcutsOpenChange={onShortcutsOpenChange}
+        onCommandAction={(actionId) => {
+          pushToast(`Executed command: ${actionId}`, "CMD", "var(--fui-accent, #38bdf8)");
+          if (actionId === "deploy") handleDeploy();
+        }}
         inspectSlots={inspectSlots}
       />
     </div>

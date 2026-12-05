@@ -41,23 +41,28 @@ export function StackedCardDeck({ items = DEFAULT_CARDS }: { items?: DeckCardIte
             inset: 0,
             textAlign: "left",
             padding: "14px 16px",
-            borderRadius: 6,
-            background: idx === 0 ? "#15181e" : "#0f1115",
-            border: `1px solid ${idx === 0 ? "rgba(56,189,248,0.45)" : "rgba(255,255,255,0.1)"}`,
-            color: "#e8ecf2",
+            borderRadius: "var(--fui-radius, 6px)",
+            background: idx === 0 ? "var(--fui-surface, #15181e)" : "var(--fui-elevated, #0f1115)",
+            border: `1px solid ${idx === 0 ? "color-mix(in srgb, var(--fui-accent, #38bdf8) 45%, transparent)" : "var(--fui-border, rgba(255,255,255,0.12))"}`,
+            color: "var(--fui-ink, #e8ecf2)",
+            boxShadow: idx === 0 ? "0 8px 20px rgba(0, 0, 0, 0.12)" : "none",
             cursor: "pointer",
             zIndex: cards.length - idx,
             transformOrigin: "top center",
             transform: `translate3d(0, ${idx * -9}px, 0) scale(${(1 - idx * 0.05).toFixed(3)})`,
-            opacity: Math.max(0.4, 1 - idx * 0.25),
+            opacity: Math.max(0.45, 1 - idx * 0.24),
             transition: reduced
               ? "none"
               : "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease",
           }}
         >
-          <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 9, color: "#38bdf8" }}>{card.tag}</div>
+          <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 9, color: "var(--fui-accent, #38bdf8)" }}>
+            {card.tag}
+          </div>
           <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4 }}>{card.title}</div>
-          <div style={{ fontSize: 11, color: "#8b94a3", marginTop: 3 }}>{card.body}</div>
+          <div style={{ fontSize: 11, color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))", marginTop: 3 }}>
+            {card.body}
+          </div>
         </button>
       ))}
     </div>

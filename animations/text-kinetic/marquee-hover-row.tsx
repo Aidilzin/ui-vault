@@ -65,7 +65,7 @@ export function MarqueeHoverRow({
         background: hovered && reduced ? accentBg : "transparent",
         color: hovered && reduced ? accentInk : "inherit",
         border: "none",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+        borderBottom: "1px solid var(--fui-border, rgba(255, 255, 255, 0.1))",
         textAlign: "left",
         cursor: "pointer",
         transition: "background-color 140ms ease, color 140ms ease",

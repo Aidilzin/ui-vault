@@ -25,7 +25,7 @@ export function SlashPromptComposer() {
             left: 0,
             right: 0,
             bottom: "calc(100% + 6px)",
-            background: "#15181e",
+            background: "var(--fui-surface, #15181e)",
             border: "1px solid rgba(56,189,248,0.4)",
             borderRadius: 4,
             padding: 4,
@@ -43,8 +43,8 @@ export function SlashPromptComposer() {
               style={{
                 padding: "3px 8px",
                 borderRadius: 3,
-                border: "1px solid rgba(255,255,255,0.12)",
-                background: "#0f1115",
+                border: "1px solid var(--fui-border, rgba(255,255,255,0.12))",
+                background: "var(--fui-canvas, #0f1115)",
                 color: "#38bdf8",
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
                 fontSize: 10,
@@ -57,7 +57,7 @@ export function SlashPromptComposer() {
         </div>
       )}
 
-      <div style={{ background: "#0f1115", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 6, padding: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ background: "var(--fui-canvas, #0f1115)", border: "1px solid var(--fui-border, rgba(255,255,255,0.14))", borderRadius: 6, padding: 8, display: "flex", flexDirection: "column", gap: 6 }}>
         <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
           {chips.map((chip) => (
             <button
@@ -88,11 +88,11 @@ export function SlashPromptComposer() {
             aria-label="Prompt composer"
             style={{
               flex: 1,
-              background: "#090a0c",
-              border: "1px solid rgba(255,255,255,0.08)",
+              background: "var(--fui-canvas, #090a0c)",
+              border: "1px solid var(--fui-border, rgba(255,255,255,0.08))",
               borderRadius: 4,
               padding: "5px 8px",
-              color: "#e8ecf2",
+              color: "var(--fui-ink, #e8ecf2)",
               fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
               fontSize: 11,
               outline: "none",

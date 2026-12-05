@@ -34,7 +34,7 @@ export function LampHorizonGlow({
         position: "relative",
         overflow: "hidden",
         background: "#07090e",
-        border: "1px solid rgba(255,255,255,0.1)",
+        border: "1px solid var(--fui-border, rgba(255,255,255,0.1))",
         borderRadius: 6,
         padding: "36px 20px 22px",
         textAlign: "center",

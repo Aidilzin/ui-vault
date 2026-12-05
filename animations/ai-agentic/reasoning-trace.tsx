@@ -54,7 +54,7 @@ export function ReasoningTrace({
   }, [thinkingMs]);
 
   return (
-    <div style={{ width: "100%", maxWidth: 330, background: "#0f1115", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 4, overflow: "hidden" }}>
+    <div style={{ width: "100%", maxWidth: 330, background: "var(--fui-canvas, #0f1115)", border: "1px solid var(--fui-border, rgba(255,255,255,0.1))", borderRadius: 4, overflow: "hidden" }}>
       <style>{SHIMMER_CSS}</style>
       <button
         type="button"
@@ -71,7 +71,7 @@ export function ReasoningTrace({
           cursor: "pointer",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: 11,
-          color: "#8b94a3",
+          color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))",
         }}
       >
         <span
@@ -86,7 +86,7 @@ export function ReasoningTrace({
                   color: "transparent",
                   animation: "uv-reasoning-shimmer 2s linear infinite",
                 }
-              : { color: "#e8ecf2" }
+              : { color: "var(--fui-ink, #e8ecf2)" }
           }
         >
           {thinking ? "Reasoning..." : `Thought for ${elapsedSec.toFixed(1)}s`}
@@ -94,7 +94,7 @@ export function ReasoningTrace({
         <span style={{ fontSize: 10 }}>{open ? "▾" : "▸"}</span>
       </button>
       {open && (
-        <div style={{ padding: "0 12px 10px", borderTop: "1px solid rgba(255,255,255,0.06)", fontSize: 11, color: "#8b94a3", display: "flex", flexDirection: "column", gap: 4, paddingTop: 8 }}>
+        <div style={{ padding: "0 12px 10px", borderTop: "1px solid var(--fui-border, rgba(255,255,255,0.06))", fontSize: 11, color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))", display: "flex", flexDirection: "column", gap: 4, paddingTop: 8 }}>
           {thoughts.map((line, i) => (
             <div key={i} style={{ display: "flex", gap: 6 }}>
               <span style={{ color: "#586170", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>0{i + 1}</span>

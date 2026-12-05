@@ -80,7 +80,7 @@ export function ElasticSlider({
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: 11,
           fontVariantNumeric: "tabular-nums",
-          color: "#8b94a3",
+          color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))",
         }}
       >
         <span>GAIN</span>

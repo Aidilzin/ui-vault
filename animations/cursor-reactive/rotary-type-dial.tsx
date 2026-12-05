@@ -60,8 +60,8 @@ export function RotaryTypeDial({ defaultAngle = 45, label = "TRACKING" }: Rotary
           width: 96,
           height: 96,
           borderRadius: "50%",
-          border: "1px solid rgba(255,255,255,0.22)",
-          background: "#0f1115",
+          border: "1px solid var(--fui-border, rgba(255,255,255,0.22))",
+          background: "var(--fui-canvas, #0f1115)",
           display: "grid",
           placeItems: "center",
           cursor: "grab",
@@ -78,11 +78,11 @@ export function RotaryTypeDial({ defaultAngle = 45, label = "TRACKING" }: Rotary
         >
           <span style={{ position: "absolute", top: 0, left: "50%", width: 2, height: 14, transform: "translateX(-50%)", background: "#38bdf8" }} />
         </div>
-        <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 13, fontVariantNumeric: "tabular-nums", color: "#e8ecf2" }}>
+        <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 13, fontVariantNumeric: "tabular-nums", color: "var(--fui-ink, #e8ecf2)" }}>
           {angle}°
         </span>
       </div>
-      <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, color: "#8b94a3" }}>
+      <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))" }}>
         {label} // DRAG DIAL
       </span>
     </div>

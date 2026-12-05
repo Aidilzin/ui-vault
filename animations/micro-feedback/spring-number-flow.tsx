@@ -48,11 +48,11 @@ export function SpringNumberFlow() {
           fontSize: 28,
           fontWeight: 700,
           fontVariantNumeric: "tabular-nums",
-          color: "#e8ecf2",
+          color: "var(--fui-ink, #e8ecf2)",
           overflow: "hidden",
           padding: "4px 12px",
-          background: "#0f1115",
-          border: "1px solid rgba(255,255,255,0.12)",
+          background: "var(--fui-canvas, #0f1115)",
+          border: "1px solid var(--fui-border, rgba(255,255,255,0.12))",
           borderRadius: 6,
         }}
       >

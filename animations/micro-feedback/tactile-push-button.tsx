@@ -36,7 +36,7 @@ export function TactilePushButton({
         position: "relative",
         padding: "10px 20px",
         borderRadius: 6,
-        border: "1px solid rgba(255, 255, 255, 0.25)",
+        border: "1px solid var(--fui-border, rgba(255, 255, 255, 0.25))",
         background: faceColor,
         color: inkColor,
         fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",

@@ -1,25 +1,26 @@
 import { Activity, Cpu } from "lucide-react";
 import { LabBackdropLayer } from "../LabBackdropLayer";
 import {
-  DummyFeatureGrid,
+  ComposedHeroTitle,
   DummyHeroCta,
   DummyMarqueeBand,
   DummyMetricsBar,
   DummyNavSlot,
-  DummyOverlayTriggers,
   DummyScrollFxSection,
   DummyScrollProgress,
   SlotInspectorWrap,
-  renderKineticText,
-  renderWorkspaceWidget,
 } from "../DummySiteSlots";
 import {
+  CapabilitiesHardStateSection,
+  DevAiConsoleSection,
   HeroEyebrow,
   MARQUEE_ITEMS_BY_TEMPLATE,
+  RuntimeLabBenchSection,
   TelemetryBand,
   WORKBENCH_CARDS,
   WORKBENCH_METRICS,
   WORKBENCH_NAV,
+  getDeployButtonLabel,
   type DummyTemplateProps,
 } from "./shared";
 
@@ -28,188 +29,185 @@ export function WorkbenchTemplate({
   slots,
   workspaceIds,
   telemetryIds,
+  patternIds,
+  motifIds,
   telemetrySeed,
-  onSimulateTelemetry,
+  trafficPulse,
+  onSimulateTraffic,
   backdropOpacity,
   inspectSlots,
   epoch,
   reducedMotion,
   browserScrollRef,
-  drawerOpen,
-  toastOpen,
-  onToggleDrawer,
-  onToggleToast,
-  onReplay,
+  activeSection,
+  onNavigateSection,
+  deployStage,
+  onDeploy,
+  selectedCardIds,
+  onToggleSelectCard,
+  onArchiveSelected,
+  onClearSelection,
+  undoMessage,
+  onUndoArchive,
+  onCommitArchive,
+  onOpenCommand,
 }: DummyTemplateProps) {
-    const hasComposer = workspaceIds.includes("slash-prompt-composer");
-    const streamWidgets = workspaceIds.filter((id) => id !== "slash-prompt-composer");
+  const headlineText = "Autonomous Patch Pipeline";
 
-    return (
-      <>
-        <header
-          className="dummy-navbar"
+  return (
+    <>
+      <header
+        className="dummy-navbar"
+        style={{
+          background: theme.surface,
+          borderBottom: `${theme.borderWidth} solid ${theme.border}`,
+          color: theme.surfaceInk,
+        }}
+      >
+        <div className="dummy-brand">
+          <Cpu size={14} color={theme.accent} />
+          <span style={{ fontFamily: theme.fontMono, fontWeight: 700, fontSize: 12 }}>
+            AGENT // WORKBENCH
+          </span>
+        </div>
+
+        <DummyNavSlot
+          navIds={slots.nav}
+          links={WORKBENCH_NAV}
+          activeLink={activeSection}
+          onNavigate={onNavigateSection}
+          theme={theme}
+          inspectSlots={inspectSlots}
+        />
+
+        <div className="dummy-nav-right">
+          <button
+            type="button"
+            className="dummy-nav-cta"
+            data-deploy-stage={deployStage}
+            onClick={onDeploy}
+            style={{
+              background: theme.accent,
+              color: theme.accentInk,
+              borderRadius: theme.radius,
+              border: `${theme.borderWidth} solid ${theme.borderStrong}`,
+              fontFamily: theme.fontMono,
+            }}
+          >
+            {getDeployButtonLabel(deployStage)}
+          </button>
+        </div>
+      </header>
+
+      <DummyScrollProgress
+        scrollFxIds={slots.scrollFx}
+        scrollRef={browserScrollRef}
+        theme={theme}
+      />
+
+      <section
+        id="platform"
+        data-section-anchor="platform"
+        className="dummy-hero dummy-hero-compact dummy-section-anchor"
+        style={{ borderBottom: `${theme.borderWidth} solid ${theme.border}` }}
+      >
+        {slots.heroBgPrimary && (
+          <SlotInspectorWrap
+            slot="hero-bg"
+            activeIds={[slots.heroBgPrimary]}
+            inspectSlots={inspectSlots}
+            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+          >
+            <LabBackdropLayer
+              animationId={slots.heroBgPrimary}
+              theme={theme}
+              opacity={backdropOpacity}
+              motionEpoch={epoch}
+              reducedMotion={reducedMotion}
+            />
+          </SlotInspectorWrap>
+        )}
+        <div
+          className="dummy-hero-scrim"
+          aria-hidden="true"
           style={{
-            background: theme.surface,
-            borderBottom: `${theme.borderWidth} solid ${theme.border}`,
+            background: slots.heroBgPrimary ? theme.heroScrim : "transparent",
           }}
-        >
-          <div className="dummy-brand">
-            <Cpu size={15} color={theme.accent} />
-            <span
-              style={{
-                fontFamily: theme.fontMono,
-                fontWeight: 700,
-                fontSize: 12,
-                color: theme.surfaceInk,
-              }}
-            >
-              AETHER // AGENT STUDIO
-            </span>
+        />
+        <div className="dummy-hero-inner">
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <Activity size={13} color={theme.accent} />
+            <HeroEyebrow
+              defaultText={`SESSION #408 // ${theme.styleId.toUpperCase()}`}
+              theme={theme}
+              slots={slots}
+              inspectSlots={inspectSlots}
+              epoch={epoch}
+            />
           </div>
 
-          <DummyNavSlot
-            navIds={slots.nav}
-            links={WORKBENCH_NAV}
+          <ComposedHeroTitle
+            titleIds={slots.heroTitle}
+            text={headlineText}
             theme={theme}
+            epoch={epoch}
             inspectSlots={inspectSlots}
+            className="dummy-hero-h1 dummy-hero-h1-sm"
           />
 
-          <div className="dummy-nav-right">
-            <DummyOverlayTriggers
-              overlayIds={slots.overlay}
-              drawerOpen={drawerOpen}
-              toastOpen={toastOpen}
-              onToggleDrawer={onToggleDrawer}
-              onToggleToast={onToggleToast}
-              theme={theme}
-            />
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                fontFamily: theme.fontMono,
-                fontSize: 10,
-                color: theme.pairInk,
-              }}
-            >
-              <Activity size={11} />
-              <span>RUN #408</span>
-            </span>
-          </div>
-        </header>
+          <p className="dummy-hero-sub" style={{ color: theme.inkMuted }}>
+            Orchestrate reasoning traces, sandboxed tool calls, human approval gates, and
+            live inline code diffs in one deterministic agent shell.
+          </p>
 
-        <DummyScrollProgress
+          <DummyHeroCta
+            ctaIds={slots.heroCta}
+            titleIds={slots.heroTitle}
+            primaryLabel="Approve Plan"
+            secondaryLabel="Inspect Console"
+            theme={theme}
+            inspectSlots={inspectSlots}
+            onAction={() => {
+              if (patternIds.includes("command-palette")) onOpenCommand();
+              else onNavigateSection("runtime");
+            }}
+            onSecondaryAction={() => onNavigateSection("docs")}
+          />
+        </div>
+      </section>
+
+      <div className="dummy-body-stack">
+        <DummyScrollFxSection
           scrollFxIds={slots.scrollFx}
           scrollRef={browserScrollRef}
           theme={theme}
-        />
-
-        <div className="dummy-workbench-split">
-          {/* Left Sidebar: Metrics & Agent Status Cards */}
-          <aside
-            className="dummy-workbench-sidebar"
-            style={{
-              borderRight: `${theme.borderWidth} solid ${theme.border}`,
-              background: theme.profile === "swiss" ? "transparent" : theme.surface,
-            }}
-          >
-            <DummyMetricsBar
-              metricIds={slots.metrics}
-              items={WORKBENCH_METRICS}
-              theme={theme}
-              epoch={epoch}
-              inspectSlots={inspectSlots}
-            />
-
-            <div style={{ marginTop: 12 }}>
-              <div
-                style={{
-                  fontFamily: theme.fontMono,
-                  fontSize: 10,
-                  letterSpacing: "0.08em",
-                  color: theme.surfaceMuted,
-                  marginBottom: 8,
-                }}
-              >
-                ACTIVE AGENTS (3)
-              </div>
-              <DummyFeatureGrid
-                cardIds={slots.featureCards}
-                features={WORKBENCH_CARDS}
+          reducedMotion={reducedMotion}
+          inspectSlots={inspectSlots}
+        >
+          <div className="dummy-sections-gap">
+            <section
+              id="telemetry"
+              data-section-anchor="telemetry"
+              className="dummy-section-anchor"
+              style={{ display: "flex", flexDirection: "column", gap: 12 }}
+            >
+              <DummyMetricsBar
+                metricIds={slots.metrics}
+                items={WORKBENCH_METRICS}
                 theme={theme}
                 epoch={epoch}
                 inspectSlots={inspectSlots}
+                trafficPulse={trafficPulse}
+                onSimulateTraffic={onSimulateTraffic}
               />
-            </div>
-          </aside>
-
-          {/* Right Execution Canvas */}
-          <div className="dummy-workbench-main">
-            {/* Run Header with Optional Hero-BG */}
-            <div
-              className="dummy-workbench-hero"
-              style={{
-                position: "relative",
-                overflow: "hidden",
-                borderBottom: `${theme.borderWidth} solid ${theme.border}`,
-              }}
-            >
-              {slots.heroBgPrimary && (
-                <LabBackdropLayer
-                  animationId={slots.heroBgPrimary}
-                  theme={theme}
-                  opacity={backdropOpacity}
-                  motionEpoch={epoch}
-                  reducedMotion={reducedMotion}
-                />
-              )}
-
-              <div
-                style={{
-                  position: "relative",
-                  zIndex: 1,
-                  padding: "16px 18px",
-                  background: slots.heroBgPrimary
-                    ? `linear-gradient(90deg, ${theme.heroScrim} 0%, transparent 92%)`
-                    : undefined,
-                }}
-              >
-                {<HeroEyebrow defaultText={"AUTONOMOUS PATCH PIPELINE"} theme={theme} slots={slots} inspectSlots={inspectSlots} epoch={epoch} />}
-
-                <SlotInspectorWrap
-                  slot="hero-title"
-                  activeIds={slots.heroTitlePrimary ? [slots.heroTitlePrimary] : []}
-                  inspectSlots={inspectSlots}
-                >
-                  <h1
-                    style={{
-                      margin: "8px 0 6px",
-                      fontFamily: theme.fontHeading,
-                      fontSize: 22,
-                      fontWeight: 700,
-                      color: theme.ink,
-                    }}
-                  >
-                    {renderKineticText(
-                      slots.heroTitlePrimary,
-                      "Refactor token pipeline & verify 105 registry items",
-                      theme,
-                      epoch
-                    )}
-                  </h1>
-                </SlotInspectorWrap>
-
-                <DummyHeroCta
-                  ctaIds={slots.heroCta}
-                  primaryLabel="Approve Patch"
-                  secondaryLabel="Export Trace"
-                  theme={theme}
-                  inspectSlots={inspectSlots}
-                  onAction={onReplay}
-                />
-              </div>
-            </div>
+              <TelemetryBand
+                theme={theme}
+                telemetryIds={telemetryIds}
+                telemetrySeed={telemetrySeed}
+                reducedMotion={reducedMotion}
+                onSimulateTelemetry={onSimulateTraffic}
+              />
+            </section>
 
             <DummyMarqueeBand
               marqueeIds={slots.marqueeBand}
@@ -218,67 +216,54 @@ export function WorkbenchTemplate({
               inspectSlots={inspectSlots}
             />
 
-            {/* Agent Execution Stream */}
-            <DummyScrollFxSection
-              scrollFxIds={slots.scrollFx}
-              scrollRef={browserScrollRef}
+            <CapabilitiesHardStateSection
+              sectionTitle="Autonomous Agents"
+              features={WORKBENCH_CARDS}
+              cardIds={slots.featureCards}
+              motifIds={motifIds}
+              patternIds={patternIds}
+              selectedCardIds={selectedCardIds}
+              onToggleSelectCard={onToggleSelectCard}
+              onArchiveSelected={onArchiveSelected}
+              onClearSelection={onClearSelection}
+              undoMessage={undoMessage}
+              onUndoArchive={onUndoArchive}
+              onCommitArchive={onCommitArchive}
               theme={theme}
-              reducedMotion={reducedMotion}
+              epoch={epoch}
               inspectSlots={inspectSlots}
-            >
-              <div className="dummy-workbench-thread">
-                <TelemetryBand theme={theme} telemetryIds={telemetryIds} telemetrySeed={telemetrySeed} reducedMotion={reducedMotion} onSimulateTelemetry={onSimulateTelemetry} />
-                <SlotInspectorWrap
-                  slot="interactive-stage"
-                  activeIds={workspaceIds}
-                  inspectSlots={inspectSlots}
-                >
-                  {streamWidgets.length > 0 ? (
-                    <div className="dummy-agent-stack">
-                      {streamWidgets.map((id) => (
-                        <div key={id} className="dummy-workspace-item">
-                          {renderWorkspaceWidget(id, theme, epoch)}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div
-                      className="dummy-default-deploy-panel"
-                      style={{
-                        background: theme.surface,
-                        border: `1px solid ${theme.border}`,
-                        borderRadius: theme.radius,
-                        padding: 16,
-                      }}
-                    >
-                      <div style={{ fontFamily: theme.fontMono, fontSize: 11, color: theme.accent }}>
-                        AGENT EXECUTION CANVAS READY
-                      </div>
-                      <div style={{ fontSize: 12, color: theme.surfaceMuted, marginTop: 6 }}>
-                        Toggle <code>reasoning-trace</code>, <code>tool-call-step</code>,{" "}
-                        <code>streaming-token-text</code>, <code>inline-code-diff</code>, or{" "}
-                        <code>slash-prompt-composer</code> from the left rail to compose a live agent UI.
-                      </div>
-                    </div>
-                  )}
-                </SlotInspectorWrap>
-              </div>
-            </DummyScrollFxSection>
+            />
 
-            {/* Pinned Prompt Composer at Bottom of Workbench */}
-            {hasComposer && (
-              <div
-                className="dummy-workbench-composer"
-                style={{
-                  borderTop: `${theme.borderWidth} solid ${theme.border}`,
-                  background: theme.surface,
-                }}
-              >
-                {renderWorkspaceWidget("slash-prompt-composer", theme, epoch)}
-              </div>
-            )}
+            <RuntimeLabBenchSection
+              workspaceIds={workspaceIds}
+              patternIds={patternIds}
+              theme={theme}
+              epoch={epoch}
+              inspectSlots={inspectSlots}
+            />
+
+            <DevAiConsoleSection
+              aiConsoleIds={slots.aiConsole}
+              patternIds={patternIds}
+              theme={theme}
+              epoch={epoch}
+              inspectSlots={inspectSlots}
+            />
           </div>
-        </div>
-      </>
-    );
+        </DummyScrollFxSection>
+      </div>
+
+      <footer
+        className="dummy-footer"
+        style={{
+          borderTop: `${theme.borderWidth} solid ${theme.border}`,
+          color: theme.inkMuted,
+          fontFamily: theme.fontMono,
+        }}
+      >
+        <span>AGENT WORKBENCH // SANDBOXED</span>
+        <span>STYLE: {theme.styleId.toUpperCase()}</span>
+      </footer>
+    </>
+  );
 }

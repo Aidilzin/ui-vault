@@ -53,12 +53,12 @@ export function AnimatedConnectorBeam({
           position: "relative",
           zIndex: 2,
           padding: "8px 12px",
-          background: "#15181e",
-          border: "1px solid rgba(255,255,255,0.16)",
+          background: "var(--fui-surface, #15181e)",
+          border: "1px solid var(--fui-border, rgba(255,255,255,0.16))",
           borderRadius: 6,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: 10,
-          color: "#e8ecf2",
+          color: "var(--fui-ink, #e8ecf2)",
         }}
       >
         {fromLabel}
@@ -105,7 +105,7 @@ export function AnimatedConnectorBeam({
           position: "relative",
           zIndex: 2,
           padding: "8px 12px",
-          background: "#15181e",
+          background: "var(--fui-surface, #15181e)",
           border: `1px solid ${beamColor}66`,
           borderRadius: 6,
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",

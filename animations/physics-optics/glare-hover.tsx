@@ -100,7 +100,7 @@ export function GlareHover({
   height = "auto",
   background = "transparent",
   borderRadius = "6px",
-  borderColor = "rgba(255, 255, 255, 0.14)",
+  borderColor = "var(--fui-border, rgba(255, 255, 255, 0.14))",
   children,
   glareColor = "#ffffff",
   glareOpacity = 0.45,

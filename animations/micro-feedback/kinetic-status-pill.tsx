@@ -7,7 +7,7 @@ import { useState } from "react";
 type PillState = "idle" | "syncing" | "nominal";
 
 const STATE_CONFIG: Record<PillState, { label: string; color: string; bg: string }> = {
-  idle: { label: "IDLE // CLICK TO SYNC", color: "#8b94a3", bg: "rgba(139, 148, 163, 0.12)" },
+  idle: { label: "IDLE // CLICK TO SYNC", color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))", bg: "rgba(139, 148, 163, 0.12)" },
   syncing: { label: "SYNCING TELEMETRY...", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.14)" },
   nominal: { label: "NOMINAL // 25 NODES OK", color: "#34d399", bg: "rgba(52, 211, 153, 0.14)" },
 };

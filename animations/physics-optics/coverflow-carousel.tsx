@@ -83,7 +83,7 @@ export function CoverflowCarousel({
               borderRadius: 12,
               border: `1px solid ${offset === 0 ? (item.accent ?? "#38bdf8") : "rgba(148,163,184,0.28)"}`,
               background: `linear-gradient(145deg, ${item.accent ?? "#38bdf8"}26, rgba(15,19,28,0.92))`,
-              color: "#e5eaf3",
+              color: "var(--fui-ink, #e5eaf3)",
               padding: 12,
               display: "flex",
               flexDirection: "column",

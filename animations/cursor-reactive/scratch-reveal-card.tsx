@@ -67,7 +67,7 @@ export function ScratchRevealCard({
         maxWidth: 260,
         height: 112,
         borderRadius: 12,
-        border: "1px solid rgba(148,163,184,0.28)",
+        border: "1px solid var(--fui-border, rgba(148,163,184,0.28))",
         background: "linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.18))",
         display: "flex",
         flexDirection: "column",
@@ -86,7 +86,7 @@ export function ScratchRevealCard({
         style={{
           marginTop: 6,
           fontSize: 10,
-          border: "1px solid rgba(148,163,184,0.3)",
+          border: "1px solid var(--fui-border, rgba(148,163,184,0.3))",
           borderRadius: 999,
           padding: "2px 8px",
           background: "transparent",

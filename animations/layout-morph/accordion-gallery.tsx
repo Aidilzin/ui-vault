@@ -36,7 +36,7 @@ export function AccordionGallery() {
               borderRadius: 4,
               border: `1px solid ${isOpen ? panel.accent : "rgba(255,255,255,0.12)"}`,
               background: panel.bg,
-              color: "#e8ecf2",
+              color: "var(--fui-ink, #e8ecf2)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
@@ -51,7 +51,7 @@ export function AccordionGallery() {
             </span>
             <div style={{ whiteSpace: "nowrap", overflow: "hidden" }}>
               <div style={{ fontSize: 11, fontWeight: 700 }}>{panel.title}</div>
-              {isOpen && <div style={{ fontSize: 10, color: "#8b94a3", marginTop: 2 }}>{panel.subtitle}</div>}
+              {isOpen && <div style={{ fontSize: 10, color: "var(--fui-muted, var(--fui-ink-muted, #8b94a3))", marginTop: 2 }}>{panel.subtitle}</div>}
             </div>
           </button>
         );
