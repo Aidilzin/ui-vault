@@ -20,6 +20,7 @@ import { ExpandableToolbar } from "@vault/animations/layout-morph/expandable-too
 import { AnimatedConnectorBeam } from "@vault/animations/physics-optics/animated-connector-beam";
 import { renderTelemetryWidget } from "../foundations/registry";
 import { SlotInspectorWrap, renderWorkspaceWidget } from "../DummySiteSlots";
+import { ComponentFx, FxTarget, useLayoutPlan } from "../lab-fx";
 import {
   ActiveLoaderMotifs,
   DeployBeacon,
@@ -138,6 +139,8 @@ export function WorkbenchTemplate({
 
   const hasCascader = patternIds.includes("cascader-select");
   const hasSplitPane = patternIds.includes("resizable-split-pane");
+  // Seeded layout plan: explorer side, inspector placement, pane ratios, topbar density.
+  const plan = useLayoutPlan("workbench", { hasSplitPane });
   const hasSlideCommit = slots.heroCta.includes("slide-to-commit");
   const hasHoldConfirm = slots.heroCta.includes("hold-to-confirm");
   const hasKineticStatus = slots.nav.includes("kinetic-status-pill");
@@ -182,8 +185,8 @@ export function WorkbenchTemplate({
               { id: "terminal", label: "Terminal", icon: TerminalIcon },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
+            <FxTarget key={id} id={`workbench.tab.${id}`} kind="chip">
             <button
-              key={id}
               type="button"
               data-wb-tab={id}
               aria-selected={centerTab === id}
@@ -198,7 +201,7 @@ export function WorkbenchTemplate({
                 borderRadius: theme.radius,
                 border: `1px solid ${centerTab === id ? theme.borderStrong : "transparent"}`,
                 background: centerTab === id ? theme.elevated : "transparent",
-                color: centerTab === id ? theme.accentText : theme.surfaceMuted,
+                color: centerTab === id ? theme.accentTextSurface : theme.surfaceMuted,
                 fontFamily: theme.fontMono,
                 fontSize: 10,
                 fontWeight: centerTab === id ? 700 : 500,
@@ -207,6 +210,7 @@ export function WorkbenchTemplate({
               <Icon size={11} />
               <span>{label}</span>
             </button>
+            </FxTarget>
           ))}
         </div>
 
@@ -228,7 +232,7 @@ export function WorkbenchTemplate({
                   background: surfaceMode === mode ? theme.accent : "transparent",
                   color: surfaceMode === mode ? theme.accentInk : theme.surfaceMuted,
                   fontFamily: theme.fontMono,
-                  fontSize: 9,
+                  fontSize: 10,
                   fontWeight: 600,
                   textTransform: "capitalize",
                 }}
@@ -238,6 +242,7 @@ export function WorkbenchTemplate({
             ))}
           </div>
 
+          <FxTarget id="workbench.btn.run" kind="button">
           <button
             type="button"
             data-testid="workbench-run-task-btn"
@@ -267,6 +272,7 @@ export function WorkbenchTemplate({
               <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={14} />
             )}
           </button>
+          </FxTarget>
         </div>
       </div>
 
@@ -305,7 +311,7 @@ export function WorkbenchTemplate({
                     }}
                   >
                     <div>
-                      <div style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 700, color: theme.accentText }}>
+                      <div style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 700, color: theme.accentTextSurface }}>
                         {activeBuffer.path}
                       </div>
                       <div style={{ fontSize: 12, color: theme.surfaceMuted, marginTop: 2 }}>
@@ -444,7 +450,7 @@ export function WorkbenchTemplate({
                   borderBottom: `1px solid ${theme.border}`,
                   fontFamily: theme.fontMono,
                   fontSize: 10,
-                  color: theme.accentText,
+                  color: theme.accentTextSurface,
                   fontWeight: 700,
                 }}
               >
@@ -523,7 +529,7 @@ export function WorkbenchTemplate({
           borderBottom: `1px solid ${theme.border}`,
         }}
       >
-        <span style={{ fontFamily: theme.fontMono, fontSize: 10, fontWeight: 700, color: theme.accentText }}>
+        <span style={{ fontFamily: theme.fontMono, fontSize: 10, fontWeight: 700, color: theme.accentTextSurface }}>
           LIVE TELEMETRY &amp; BUDGET
         </span>
         <button
@@ -551,6 +557,7 @@ export function WorkbenchTemplate({
 
       <div className="dummy-wb-inspector-body">
         {/* Live Concurrency / Token Budget Control */}
+        <FxTarget id="workbench.panel.budget" kind="panel">
         <div
           data-testid="workbench-budget-card"
           style={{
@@ -569,7 +576,7 @@ export function WorkbenchTemplate({
             </span>
             <strong
               data-testid="workbench-budget-value"
-              style={{ fontFamily: theme.fontMono, fontSize: 13, color: theme.accentText }}
+              style={{ fontFamily: theme.fontMono, fontSize: 13, color: theme.accentTextSurface }}
             >
               {tokenCeilingK}k tok / {maxConcurrency} workers
             </strong>
@@ -628,6 +635,7 @@ export function WorkbenchTemplate({
             <span>EST. ${estHourlyCost}/hr</span>
           </div>
         </div>
+        </FxTarget>
 
         {hasFleuron && (
           <div style={{ display: "flex", justifyContent: "center" }}>
@@ -647,10 +655,12 @@ export function WorkbenchTemplate({
                 background: theme.surface,
               }}
             >
-              {renderTelemetryWidget(telId, {
-                seed: telemetrySeed,
-                reducedMotion,
-              })}
+              <ComponentFx id={telId}>
+                {renderTelemetryWidget(telId, {
+                  seed: telemetrySeed,
+                  reducedMotion,
+                })}
+              </ComponentFx>
             </div>
           ))}
         </div>
@@ -674,7 +684,11 @@ export function WorkbenchTemplate({
   );
 
   return (
-    <div className="dummy-wb-shell" data-testid="workbench-app-shell">
+    <div
+      className="dummy-wb-shell"
+      data-testid="workbench-app-shell"
+      data-density={plan.variants.density}
+    >
       {/* Top Slim Command Bar (Zero Marketing Hero) */}
       <header
         className="dummy-wb-topbar"
@@ -806,7 +820,13 @@ export function WorkbenchTemplate({
       </header>
 
       {/* 3-Pane Operational App Body */}
-      <div className="dummy-wb-grid" data-split={hasSplitPane}>
+      <div
+        className="dummy-wb-grid"
+        data-split={hasSplitPane}
+        data-explorer={plan.variants.explorer}
+        data-inspector={plan.variants.inspector}
+        data-ratio={plan.variants.ratio}
+      >
         {/* Left Explorer Rail */}
         <aside
           className="dummy-wb-explorer"
@@ -820,7 +840,7 @@ export function WorkbenchTemplate({
             className="dummy-wb-pane-bar"
             style={{ borderBottom: `1px solid ${theme.border}` }}
           >
-            <span style={{ fontFamily: theme.fontMono, fontSize: 10, fontWeight: 700, color: theme.accentText }}>
+            <span style={{ fontFamily: theme.fontMono, fontSize: 10, fontWeight: 700, color: theme.accentTextSurface }}>
               EXPLORER
             </span>
             <span style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.surfaceMuted }}>

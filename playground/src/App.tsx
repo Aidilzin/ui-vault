@@ -18,9 +18,6 @@ const FoundationsView = lazy(() =>
     default: m.FoundationsView,
   }))
 );
-const RelationsExplorer = lazy(() =>
-  import("./components/RelationsExplorer").then((m) => ({ default: m.RelationsExplorer }))
-);
 const MixLabsStudio = lazy(() =>
   import("./components/MixLabsStudio").then((m) => ({ default: m.MixLabsStudio }))
 );
@@ -51,15 +48,11 @@ import {
   nodeById,
   styleNodes,
   type AnimationNode,
-  type HybridRecipe,
 } from "./lib/vault-data";
 import {
-  inferLabTemplateFromMix,
   readUrlState,
-  resolveBestStyleForMix,
-  resolveHybridToLabMix,
+  reseedOnMixChange,
   syncUrlState,
-  type CustomLabMix,
   type LabState,
 } from "./lib/lab-helpers";
 
@@ -76,8 +69,16 @@ export function App() {
   );
   const [foundationsSubView, setFoundationsSubView] =
     useState<FoundationsSubView>("textures");
-  const [labState, setLabState] = useState<LabState>(
+  const [labState, setLabStateRaw] = useState<LabState>(
     () => initialUrl.current.lab
+  );
+  // Every user-driven mix change re-rolls the variation seed (unless the updater
+  // already set one, e.g. the Reroll button). URL loads keep the URL seed.
+  const setLabState = useCallback(
+    (updater: (prev: LabState) => LabState) => {
+      setLabStateRaw((prev) => reseedOnMixChange(prev, updater(prev)));
+    },
+    []
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
@@ -179,6 +180,7 @@ export function App() {
         animationIds: pairedAnims.length > 0 ? pairedAnims : prev.animationIds,
         template:
           node.cluster === "06-editorial-warm" ? "editorial" : prev.template,
+        templateSockets: {},
       }));
     } else if (node.kind === "animation") {
       const pairedStyle = styleNodes.find(
@@ -310,54 +312,7 @@ export function App() {
     setActiveTab("labs");
   }, []);
 
-  const handleOpenHybridInLab = useCallback((hybrid: HybridRecipe) => {
-    const mix = resolveHybridToLabMix(hybrid);
-    setLabState((prev) => ({
-      ...prev,
-      styleId: mix.styleId,
-      layoutId: mix.layoutId,
-      animationIds: mix.animationIds,
-      textureId: mix.textureId,
-      textureOpacity: mix.textureOpacity ?? prev.textureOpacity,
-      typographyId: mix.typographyId,
-      telemetryIds: mix.telemetryIds,
-      patternIds: mix.patternIds,
-      motifIds: mix.motifIds,
-      audioId: mix.audioId,
-      template: mix.suggestedTemplate ?? prev.template,
-    }));
-    setActiveTab("labs");
-  }, []);
-
-  const handleOpenMixInLab = useCallback((mix: CustomLabMix) => {
-    setLabState((prev) => {
-      const styleId = resolveBestStyleForMix(mix, prev.styleId);
-      const texNode = mix.textureId ? nodeById.get(mix.textureId) : undefined;
-      const textureOpacity =
-        texNode && texNode.kind === "texture"
-          ? texNode.defaultOpacity
-          : prev.textureOpacity;
-
-      return {
-        ...prev,
-        styleId,
-        layoutId: mix.layoutId,
-        animationIds: mix.animationIds,
-        textureId: mix.textureId,
-        textureOpacity,
-        typographyId: mix.typographyId,
-        telemetryIds: mix.telemetryIds,
-        patternIds: mix.patternIds,
-        motifIds: mix.motifIds,
-        audioId: mix.audioId,
-        audioMuted: mix.audioId ? false : prev.audioMuted,
-        template: inferLabTemplateFromMix(mix),
-      };
-    });
-    setActiveTab("labs");
-  }, []);
-
-  const isViewportLocked = activeTab === "relations" || activeTab === "labs";
+  const isViewportLocked = activeTab === "labs";
 
   return (
     <>
@@ -420,20 +375,6 @@ export function App() {
             />
           )}
 
-          {activeTab === "relations" && (
-            <RelationsExplorer
-              searchQuery={searchQuery}
-              activeLabStyleId={labState.styleId}
-              reducedMotion={reducedMotion}
-              onClearGlobalSearch={() => setSearchQuery("")}
-              onCopy={handleCopy}
-              onJumpToNode={handleJumpToNode}
-              onOpenNodeInLab={handleOpenNodeInLab}
-              onOpenHybridInLab={handleOpenHybridInLab}
-              onOpenMixInLab={handleOpenMixInLab}
-            />
-          )}
-
           {activeTab === "labs" && (
             <MixLabsStudio
               labState={labState}
@@ -441,6 +382,8 @@ export function App() {
               motionEpoch={motionEpoch}
               reducedMotion={reducedMotion}
               onCopy={handleCopy}
+              initialRelationMapOpen={initialUrl.current.openRelationMap}
+              initialRelationFocusId={initialUrl.current.focusRelationNodeId}
             />
           )}
 

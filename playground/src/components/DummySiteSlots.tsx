@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -18,11 +17,6 @@ import {
 } from "lucide-react";
 
 // Cursor-reactive
-import { MagneticButton } from "@vault/animations/cursor-reactive/magnetic-button";
-import { BorderSpotlight } from "@vault/animations/cursor-reactive/border-spotlight";
-import { StarBorder } from "@vault/animations/cursor-reactive/star-border";
-import { CrosshairReticle } from "@vault/animations/cursor-reactive/crosshair-reticle";
-import { BorderBeam } from "@vault/animations/cursor-reactive/border-beam";
 import { KineticCardTrail } from "@vault/animations/cursor-reactive/kinetic-card-trail";
 import { RotaryTypeDial } from "@vault/animations/cursor-reactive/rotary-type-dial";
 import { TargetBracketCursor } from "@vault/animations/cursor-reactive/target-bracket-cursor";
@@ -43,7 +37,6 @@ import { TextMorphSwap } from "@vault/animations/text-kinetic/text-morph-swap";
 import { LineShadowHeading } from "@vault/animations/text-kinetic/line-shadow-heading";
 
 // Layout-morph
-import { FlipCard } from "@vault/animations/layout-morph/flip-card";
 import { MakeWayGrid } from "@vault/animations/layout-morph/make-way-grid";
 import { SpotlightTabs } from "@vault/animations/layout-morph/spotlight-tabs";
 import { BlurFade } from "@vault/animations/layout-morph/blur-fade";
@@ -55,31 +48,22 @@ import { ExpandableToolbar } from "@vault/animations/layout-morph/expandable-too
 import { FolderPaperFan } from "@vault/animations/layout-morph/folder-paper-fan";
 
 // Shader-canvas
-import { PixelCard } from "@vault/animations/shader-canvas/pixel-card";
 
 // Physics-optics
-import { LiquidGlassSurface } from "@vault/animations/physics-optics/liquid-glass-filter";
-import { SpringTiltCard } from "@vault/animations/physics-optics/spring-tilt-card";
-import { GlareHover } from "@vault/animations/physics-optics/glare-hover";
 import { ElasticSlider } from "@vault/animations/physics-optics/elastic-slider";
 import { DockMagnify } from "@vault/animations/physics-optics/dock-magnify";
-import { SvgTurbulenceHover } from "@vault/animations/physics-optics/svg-turbulence-hover";
 import { AnimatedConnectorBeam } from "@vault/animations/physics-optics/animated-connector-beam";
-import { HolographicFoilCard } from "@vault/animations/physics-optics/holographic-foil-card";
 import { GooeyPillNav } from "@vault/animations/physics-optics/gooey-pill-nav";
 import { PerspectiveBook } from "@vault/animations/physics-optics/perspective-book";
 import { OpticalZoomLens } from "@vault/animations/physics-optics/optical-zoom-lens";
 import { CoverflowCarousel } from "@vault/animations/physics-optics/coverflow-carousel";
-import { FlutedGlassPanel } from "@vault/animations/physics-optics/fluted-glass-panel";
 
 // Scroll-driven
 import { ScrollProgressBar } from "@vault/animations/scroll-driven/scroll-progress-bar";
 import { ElasticColumnScroll } from "@vault/animations/scroll-driven/elastic-column-scroll";
-import { ProgressiveBlurEdge } from "@vault/animations/scroll-driven/progressive-blur-edge";
 import { InfiniteMarquee } from "@vault/animations/scroll-driven/infinite-marquee";
 
 // Micro-feedback
-import { ClickSpark } from "@vault/animations/micro-feedback/click-spark";
 import { CountUp } from "@vault/animations/micro-feedback/count-up";
 import { HoldToConfirm } from "@vault/animations/micro-feedback/hold-to-confirm";
 import { TactilePressBadge } from "@vault/animations/micro-feedback/tactile-press-badge";
@@ -119,6 +103,8 @@ import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
 import type { ResolvedStyleTheme } from "../lib/style-theme";
 import { getComposeRole, SLOT_INSPECTOR_NAME, type SlotId } from "../lib/lab-slots";
 import { animationDemoRegistry } from "../demos";
+import { FxTarget, type FxApi } from "./lab-fx";
+import { renderCtaControlSwap, SocketComposer } from "./SocketComposer";
 
 export interface FeatureItem {
   id: string;
@@ -247,19 +233,20 @@ export function DummyNavSlot({
   ) : (
     <div className="dummy-nav-links">
       {links.map((link) => (
-        <button
-          key={link.id}
-          type="button"
-          className="dummy-nav-link"
-          data-active={activeLink === link.id}
-          onClick={() => handleSelect(link.id)}
-          style={{
-            color: activeLink === link.id ? theme.accentText : theme.surfaceMuted,
-            fontFamily: theme.fontMono,
-          }}
-        >
-          {link.label}
-        </button>
+        <FxTarget key={link.id} id={`nav.link.${link.id}`} kind="nav-item">
+          <button
+            type="button"
+            className="dummy-nav-link"
+            data-active={activeLink === link.id}
+            onClick={() => handleSelect(link.id)}
+            style={{
+              color: activeLink === link.id ? theme.accentTextSurface : theme.surfaceMuted,
+              fontFamily: theme.fontMono,
+            }}
+          >
+            {link.label}
+          </button>
+        </FxTarget>
       ))}
     </div>
   );
@@ -445,40 +432,55 @@ export function ComposedHeroTitle({
   }
 
   return (
-    <SlotInspectorWrap
-      slot="hero-title"
-      activeIds={appliedChain}
-      inspectSlots={inspectSlots}
-      conflictHint={conflictParts.length > 0 ? conflictParts.join("; ") : undefined}
+    <SocketComposer
+      elementId="hero.title"
+      label="Hero Headline"
+      accepts={["text-fx", "surface-fx", "audio", "motif"]}
+      sockets={activeTextFx ? { "text-fx": activeTextFx } : undefined}
     >
-      <h1
-        className={className}
-        data-profile={theme.profile}
-        data-cursor={dataCursor}
-        data-composed-stack={appliedChain.join(",")}
-        style={{ fontFamily: theme.fontHeading, color: theme.ink, ...style }}
-      >
-        {rendered}
-      </h1>
-    </SlotInspectorWrap>
+      {({ textFxId }) => {
+        const finalRendered = textFxId
+          ? renderKineticText(textFxId, text, theme, epoch)
+          : rendered;
+        return (
+          <SlotInspectorWrap
+            slot="hero-title"
+            activeIds={textFxId ? [textFxId] : appliedChain}
+            inspectSlots={inspectSlots}
+            conflictHint={conflictParts.length > 0 ? conflictParts.join("; ") : undefined}
+          >
+            <h1
+              className={className}
+              data-profile={theme.profile}
+              data-cursor={dataCursor}
+              data-composed-stack={(textFxId ? [textFxId] : appliedChain).join(",")}
+              style={{ fontFamily: theme.fontHeading, color: theme.ink, ...style }}
+            >
+              {finalRendered}
+            </h1>
+          </SlotInspectorWrap>
+        );
+      }}
+    </SocketComposer>
   );
 }
 
 /* ============================================================================
-   3. Hero CTA Slot (`hero-cta`) — Composable Outer-to-Inner Pipeline
-   transform (magnetic-button) -> surface-optic (liquid-fill / tactile-push) -> text-fx (shiny-text) -> click-fx (click-spark)
+   3. Hero CTA Slot (`hero-cta`) — buttons are FxTargets: decorators are scattered per instance
+   (seeded), composed outer->inner click-fx -> entrance -> transform -> surface-optic.
    ============================================================================ */
 export function DummyHeroCta({
   ctaIds,
-  titleIds = [],
   primaryLabel,
   secondaryLabel,
   theme,
   inspectSlots,
   onAction,
   onSecondaryAction,
+  targetPrefix = "hero",
 }: {
   ctaIds: string[];
+  /** @deprecated shiny-text is now scattered via FxTarget; kept for call-site compatibility. */
   titleIds?: string[];
   primaryLabel: string;
   secondaryLabel: string;
@@ -486,17 +488,13 @@ export function DummyHeroCta({
   inspectSlots: boolean;
   onAction: () => void;
   onSecondaryAction?: () => void;
+  targetPrefix?: string;
 }) {
-  const hasMagnetic = ctaIds.includes("magnetic-button");
-  const hasTactilePush = ctaIds.includes("tactile-push-button");
-  const hasLiquidFill = ctaIds.includes("liquid-fill-button");
   const hasCopySpell = ctaIds.includes("magnetic-copy-spell");
   const hasHoldConfirm = ctaIds.includes("hold-to-confirm");
   const hasSlideCommit = ctaIds.includes("slide-to-commit");
   const hasPullCord = ctaIds.includes("pull-cord-switch");
   const hasPressBadge = ctaIds.includes("tactile-press-badge");
-  const hasClickSpark = ctaIds.includes("click-spark");
-  const hasShinyText = titleIds.includes("shiny-text");
 
   const primaryBtnStyle: CSSProperties = {
     appearance: "none",
@@ -533,92 +531,57 @@ export function DummyHeroCta({
     gap: 6,
   };
 
-  const labelNode = hasShinyText ? (
-    <ShinyText
-      text={primaryLabel}
-      baseColor={theme.accentInk}
-      shineColor="#ffffff"
-      speedSec={2.6}
-    />
-  ) : (
-    <span>{primaryLabel}</span>
-  );
-
-  // Outer-to-inner composed primary CTA chain
-  const composedChain: string[] = [];
-  let primaryControl: ReactNode;
-
-  if (hasTactilePush) {
-    composedChain.push("tactile-push-button");
-    primaryControl = (
-      <TactilePushButton
-        label={primaryLabel}
-        faceColor={theme.accent}
-        lipColor={theme.borderStrong}
-        inkColor={theme.accentInk}
-        onClick={onAction}
+  /** Each button decides its own look from the decorators the scatter gave THIS instance. */
+  const renderButton = (fx: FxApi, label: string, onClick: () => void, primary: boolean) => {
+    if (fx.has("tactile-push-button")) {
+      return (
+        <TactilePushButton
+          label={label}
+          faceColor={primary ? theme.accent : theme.surface}
+          lipColor={theme.borderStrong}
+          inkColor={primary ? theme.accentInk : theme.surfaceInk}
+          onClick={onClick}
+        />
+      );
+    }
+    if (fx.has("liquid-fill-button")) {
+      return <LiquidFillButton onClick={onClick}>{label}</LiquidFillButton>;
+    }
+    const labelNode = fx.has("shiny-text") ? (
+      <ShinyText
+        text={label}
+        baseColor={primary ? theme.accentInk : theme.surfaceInk}
+        shineColor={primary ? "#ffffff" : theme.accent}
+        speedSec={2.6}
       />
+    ) : (
+      <span>{label}</span>
     );
-  } else if (hasLiquidFill) {
-    composedChain.push("liquid-fill-button");
-    primaryControl = (
-      <LiquidFillButton onClick={onAction}>{primaryLabel}</LiquidFillButton>
-    );
-  } else {
-    primaryControl = (
-      <button type="button" style={primaryBtnStyle} onClick={onAction}>
+    return (
+      <button
+        type="button"
+        style={primary ? primaryBtnStyle : secondaryBtnStyle}
+        onClick={onClick}
+      >
         {labelNode}
-        <ArrowRight size={13} />
+        {primary && <ArrowRight size={13} />}
       </button>
     );
-  }
-
-  if (hasShinyText) composedChain.push("shiny-text");
-
-  if (hasMagnetic) {
-    composedChain.unshift("magnetic-button");
-    primaryControl = (
-      <MagneticButton
-        strength={0.34}
-        style={
-          hasTactilePush || hasLiquidFill
-            ? { background: "transparent", border: "none", padding: 0 }
-            : primaryBtnStyle
-        }
-        onClick={hasTactilePush || hasLiquidFill ? undefined : onAction}
-      >
-        {hasTactilePush || hasLiquidFill ? (
-          primaryControl
-        ) : (
-          <>
-            {labelNode}
-            <ArrowRight size={13} />
-          </>
-        )}
-      </MagneticButton>
-    );
-  }
-
-  if (hasClickSpark) {
-    composedChain.push("click-spark");
-    primaryControl = (
-      <ClickSpark sparkColor={theme.accent} sparkCount={10} style={{ display: "inline-block" }}>
-        {primaryControl}
-      </ClickSpark>
-    );
-  }
+  };
 
   const secondaryClick = onSecondaryAction ?? onAction;
 
   const row = (
-    <div className="dummy-cta-row" data-composed-stack={composedChain.join(",")}>
-      {primaryControl}
+    <div className="dummy-cta-row" data-composed-stack={ctaIds.join(",")}>
+      <FxTarget id={`${targetPrefix}.cta.primary`} kind="button">
+        {(fx) => renderButton(fx, primaryLabel, onAction, true)}
+      </FxTarget>
       {hasCopySpell ? (
         <MagneticCopySpell />
       ) : (
-        <button type="button" style={secondaryBtnStyle} onClick={secondaryClick}>
-          <span>{secondaryLabel}</span>
-        </button>
+        <FxTarget id={`${targetPrefix}.cta.secondary`} kind="button">
+          {(fx) => renderButton(fx, secondaryLabel, secondaryClick, false)}
+        </FxTarget>
       )}
       {hasHoldConfirm && (
         <HoldToConfirm
@@ -648,13 +611,30 @@ export function DummyHeroCta({
   );
 
   return (
-    <SlotInspectorWrap
-      slot="hero-cta"
-      activeIds={composedChain.length > 0 ? composedChain : ctaIds}
-      inspectSlots={inspectSlots}
+    <SocketComposer
+      elementId={`${targetPrefix}.cta`}
+      label="Hero CTA"
+      accepts={["micro-fx", "surface-fx", "border-fx", "audio", "motif"]}
+      allowControlSwap
     >
-      {row}
-    </SlotInspectorWrap>
+      {({ controlSwapId }) => {
+        const swapped = controlSwapId
+          ? renderCtaControlSwap(controlSwapId, theme, primaryLabel, onAction)
+          : null;
+        if (swapped) {
+          return (
+            <SlotInspectorWrap slot="hero-cta" activeIds={[controlSwapId!]} inspectSlots={inspectSlots}>
+              <div className="dummy-cta-row">{swapped}</div>
+            </SlotInspectorWrap>
+          );
+        }
+        return (
+          <SlotInspectorWrap slot="hero-cta" activeIds={ctaIds} inspectSlots={inspectSlots}>
+            {row}
+          </SlotInspectorWrap>
+        );
+      }}
+    </SocketComposer>
   );
 }
 
@@ -669,7 +649,12 @@ export function DummyMetricsBar({
   inspectSlots,
   trafficPulse = 0,
   onSimulateTraffic,
+  targetPrefix = "metrics",
+  variant,
 }: {
+  targetPrefix?: string;
+  /** Layout-plan variant: "strip" (default) | "big-number". */
+  variant?: string;
   metricIds: string[];
   items: MetricItem[];
   theme: ResolvedStyleTheme;
@@ -680,8 +665,6 @@ export function DummyMetricsBar({
 }) {
   const [localPulse, setLocalPulse] = useState(0);
   const pulseCount = trafficPulse + localPulse;
-  const hasCountUp = metricIds.includes("count-up");
-  const hasOdometer = metricIds.includes("odometer-ticker");
   const hasSpringFlow = metricIds.includes("spring-number-flow");
 
   const delta = pulseCount * 17;
@@ -691,9 +674,15 @@ export function DummyMetricsBar({
   };
 
   return (
+    <SocketComposer
+      elementId={`${targetPrefix}.bar`}
+      label="Metrics Strip"
+      accepts={["surface-fx", "border-fx", "audio", "motif"]}
+    >
     <SlotInspectorWrap slot="metrics" activeIds={metricIds} inspectSlots={inspectSlots}>
       <div
         className="dummy-metrics-bar"
+        data-variant={variant && variant !== "strip" ? variant : undefined}
         style={{
           background: theme.profile === "swiss" ? "transparent" : theme.surface,
           borderTop: `${theme.borderWidth} solid ${theme.border}`,
@@ -712,50 +701,54 @@ export function DummyMetricsBar({
                 : m.value + (idx === 2 ? delta : pulseCount * 3);
 
             return (
-              <div
+              <FxTarget
                 key={m.label}
-                className="dummy-metric-cell"
-                style={{
-                  borderColor: theme.border,
-                }}
+                id={`${targetPrefix}.cell.${idx}`}
+                kind="metric"
+                slotClassName="dummy-metric-cell"
+                slotStyle={{ borderColor: theme.border }}
               >
-                <span
-                  style={{
-                    fontFamily: theme.fontMono,
-                    fontSize: 10,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    color: theme.surfaceMuted,
-                  }}
-                >
-                  {m.label}
-                </span>
-                <div
-                  style={{
-                    fontFamily: theme.fontHeading,
-                    fontSize: 22,
-                    fontWeight: 700,
-                    fontVariantNumeric: "tabular-nums",
-                    color: idx === 0 ? theme.accentText : theme.surfaceInk,
-                    marginTop: 2,
-                  }}
-                >
-                  {hasOdometer && idx === 2 ? (
-                    <OdometerTicker value={Math.round(liveVal)} padLength={4} />
-                  ) : hasCountUp ? (
-                    <CountUp
-                      key={`cu-${epoch}-${pulseCount}-${idx}`}
-                      from={0}
-                      to={liveVal}
-                      decimals={m.decimals ?? 0}
-                      prefix={m.prefix ?? ""}
-                      suffix={m.suffix ?? ""}
-                    />
-                  ) : (
-                    `${m.prefix ?? ""}${liveVal.toLocaleString()}${m.suffix ?? ""}`
-                  )}
-                </div>
-              </div>
+                {(fx) => (
+                  <>
+                    <span
+                      style={{
+                        fontFamily: theme.fontMono,
+                        fontSize: 10,
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        color: theme.surfaceMuted,
+                      }}
+                    >
+                      {m.label}
+                    </span>
+                    <div
+                      style={{
+                        fontFamily: theme.fontHeading,
+                        fontSize: 22,
+                        fontWeight: 700,
+                        fontVariantNumeric: "tabular-nums",
+                        color: idx === 0 ? theme.accentTextSurface : theme.surfaceInk,
+                        marginTop: 2,
+                      }}
+                    >
+                      {fx.has("odometer-ticker") ? (
+                        <OdometerTicker value={Math.round(liveVal)} padLength={4} />
+                      ) : fx.has("count-up") ? (
+                        <CountUp
+                          key={`cu-${epoch}-${pulseCount}-${idx}`}
+                          from={0}
+                          to={liveVal}
+                          decimals={m.decimals ?? 0}
+                          prefix={m.prefix ?? ""}
+                          suffix={m.suffix ?? ""}
+                        />
+                      ) : (
+                        `${m.prefix ?? ""}${liveVal.toLocaleString()}${m.suffix ?? ""}`
+                      )}
+                    </div>
+                  </>
+                )}
+              </FxTarget>
             );
           })}
         </div>
@@ -787,6 +780,7 @@ export function DummyMetricsBar({
         </div>
       </div>
     </SlotInspectorWrap>
+    </SocketComposer>
   );
 }
 
@@ -802,9 +796,16 @@ export function DummyFeatureGrid({
   selectedIds = [],
   onToggleSelect,
   theme,
-  epoch,
   inspectSlots,
+  targetPrefix = "cards",
+  variant,
+  count,
 }: {
+  targetPrefix?: string;
+  /** Layout-plan arrangement: cols-3 | grid-2x2 | bento-lead | staggered-masonry | list-rows. */
+  variant?: string;
+  /** Layout-plan card count (slices `features`). */
+  count?: number;
   cardIds: string[];
   motifIds?: string[];
   features: FeatureItem[];
@@ -815,6 +816,8 @@ export function DummyFeatureGrid({
   inspectSlots: boolean;
 }) {
   const [flipMode, setFlipMode] = useState<"grid" | "list">("grid");
+  const shownFeatures = count !== undefined ? features.slice(0, count) : features;
+  const layoutVariant = variant && variant !== "default" ? variant : undefined;
   const hasSiblingDim = cardIds.includes("sibling-dim");
   const hasFlip = cardIds.includes("flip-card");
   const hasMakeWay = cardIds.includes("make-way-grid");
@@ -845,7 +848,7 @@ export function DummyFeatureGrid({
     return (
       <SlotInspectorWrap slot="feature-cards" activeIds={decorativeCardIds} inspectSlots={inspectSlots}>
         <MakeWayGrid
-          items={features.map((f) => ({
+          items={shownFeatures.map((f) => ({
             id: f.id,
             title: `${f.tag} · ${f.title}`,
             detail: f.desc,
@@ -855,6 +858,8 @@ export function DummyFeatureGrid({
     );
   }
 
+  // Decorators are scattered per card instance (seeded) by FxTarget: each card gets its own
+  // subset instead of every card receiving every selected decorator.
   const wrapFeatureCard = (cardInner: ReactNode, feat: FeatureItem, idx: number): ReactNode => {
     let node: ReactNode = cardInner;
 
@@ -866,152 +871,25 @@ export function DummyFeatureGrid({
       );
     }
 
-    // INNER LAYER: surface-optic wrappers
-    if (decorativeCardIds.includes("svg-turbulence-hover")) {
-      node = (
-        <SvgTurbulenceHover key={`turb-${epoch}`} maxScale={16}>
-          {node}
-        </SvgTurbulenceHover>
-      );
-    }
-    if (decorativeCardIds.includes("crosshair-reticle")) {
-      node = (
-        <CrosshairReticle color={theme.accent} style={{ height: "100%" }}>
-          {node}
-        </CrosshairReticle>
-      );
-    }
-    if (decorativeCardIds.includes("pixel-card")) {
-      node = (
-        <PixelCard
-          key={`px-${epoch}`}
-          colors={[theme.accent, theme.accentAlt, theme.surfaceMuted]}
-          style={{ height: "100%" }}
-        >
-          {node}
-        </PixelCard>
-      );
-    }
-    if (decorativeCardIds.includes("glare-hover")) {
-      node = (
-        <GlareHover
-          key={`gl-${epoch}`}
-          width="100%"
-          height="100%"
-          background={theme.surface}
-          borderColor={theme.border}
-          borderRadius={theme.radius}
-          glareColor={theme.accent}
-          glareOpacity={0.4}
-          rimGlint
-        >
-          {node}
-        </GlareHover>
-      );
-    }
-    if (decorativeCardIds.includes("star-border")) {
-      node = (
-        <StarBorder color={theme.accent} speedSec={4.5} style={{ height: "100%" }}>
-          {node}
-        </StarBorder>
-      );
-    }
-    if (decorativeCardIds.includes("border-beam")) {
-      node = (
-        <BorderBeam
-          colorFrom={theme.accent}
-          colorTo={theme.accentAlt}
-          durationSec={4.5}
-          style={{ height: "100%" }}
-        >
-          {node}
-        </BorderBeam>
-      );
-    }
-    if (decorativeCardIds.includes("border-spotlight")) {
-      node = (
-        <BorderSpotlight
-          spotlightColor={theme.accent}
-          radius={190}
-          style={{
-            height: "100%",
-            borderRadius: theme.radius,
-          }}
-        >
-          {node}
-        </BorderSpotlight>
-      );
-    }
-    if (decorativeCardIds.includes("fluted-glass-panel")) {
-      node = <FlutedGlassPanel>{node}</FlutedGlassPanel>;
-    }
-    if (decorativeCardIds.includes("liquid-glass-filter")) {
-      node = (
-        <LiquidGlassSurface
-          blurPx={14}
-          displacementScale={10}
-          style={{ height: "100%", borderRadius: theme.radius }}
-        >
-          {node}
-        </LiquidGlassSurface>
-      );
-    }
-
-    // OUTER LAYER: transform & entrance wrappers (isolated wrapper nodes prevent CSS transform collision)
-    if (decorativeCardIds.includes("holographic-foil-card")) {
-      node = (
-        <HolographicFoilCard style={{ height: "100%", padding: 0 }}>
-          {node}
-        </HolographicFoilCard>
-      );
-    }
-    if (decorativeCardIds.includes("spring-tilt-card")) {
-      node = (
-        <SpringTiltCard
-          key={`tilt-${epoch}`}
-          maxTiltDeg={9}
-          perspectivePx={760}
-          style={{ height: "100%" }}
-        >
-          {node}
-        </SpringTiltCard>
-      );
-    }
-    if (hasFlip) {
-      node = (
-        <FlipCard
-          key={`flip-${feat.id}`}
-          layoutKey={flipMode}
-          durationMs={260}
-          style={{ height: "100%" }}
-        >
-          {node}
-        </FlipCard>
-      );
-    }
-    if (decorativeCardIds.includes("blur-fade")) {
-      node = (
-        <BlurFade
-          key={`bf-${epoch}-${idx}`}
-          delayMs={idx * 90}
-          durationMs={420}
-          style={{ height: "100%" }}
-        >
-          {node}
-        </BlurFade>
-      );
-    }
-
     return (
-      <div
+      <SocketComposer
         key={feat.id}
-        data-composed-stack={composedStackIds.join(",")}
+        elementId={`${targetPrefix}.${feat.id}`}
+        label={feat.title}
+        accepts={["surface-fx", "border-fx", "micro-fx", "audio", "motif"]}
         className={`dummy-feature-slot ${
           theme.profile === "modern-bento" && idx === 0 ? "dummy-bento-lead" : ""
         }`}
       >
-        {node}
-      </div>
+        <FxTarget
+          id={`${targetPrefix}.${feat.id}`}
+          kind="card"
+          index={idx}
+          layoutKey={flipMode}
+        >
+          {node}
+        </FxTarget>
+      </SocketComposer>
     );
   };
 
@@ -1047,8 +925,10 @@ export function DummyFeatureGrid({
         className={`dummy-features-grid ${hasSiblingDim ? "sibling-dim-group" : ""}`}
         data-flip-mode={flipMode}
         data-profile={theme.profile}
+        data-layout={layoutVariant}
+        data-count={layoutVariant ? shownFeatures.length : undefined}
       >
-        {features.map((feat, idx) => {
+        {shownFeatures.map((feat, idx) => {
           const isSelected = selectedIds.includes(feat.id);
           const baseCard = (
             <article
@@ -1090,7 +970,7 @@ export function DummyFeatureGrid({
                     fontSize: 10,
                     letterSpacing: "0.06em",
                     textTransform: "uppercase",
-                    color: theme.accentText,
+                    color: theme.accentTextSurface,
                     fontWeight: 600,
                   }}
                 >
@@ -1180,77 +1060,47 @@ export function DummyScrollFxSection({
   inspectSlots: boolean;
   children: ReactNode;
 }) {
-  const hasVelocitySkew = scrollFxIds.includes("velocity-skew");
+  // velocity-skew / scroll-sticky-scale are NOT applied to this wrapper any more: they are
+  // scattered onto individual FxTargets (see components/lab-fx). This section only owns the
+  // tracing beam and the progressive blur edge.
   const hasTracingBeam = scrollFxIds.includes("tracing-scroll-beam");
-  const hasStickyScale = scrollFxIds.includes("scroll-sticky-scale");
   const hasProgressiveBlur = scrollFxIds.includes("progressive-blur-edge");
 
-  const skewElRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0.15);
 
   useEffect(() => {
-    const scroller = scrollRef.current;
-    if (!scroller) return;
+    // No listener at all unless a scroll-driven effect actually needs progress.
+    if (!hasTracingBeam) return;
     if (reducedMotion) {
       setScrollProgress(1);
-      if (skewElRef.current) skewElRef.current.style.transform = "none";
       return;
     }
+    const scroller = scrollRef.current;
+    if (!scroller) return;
 
-    let lastTop = scroller.scrollTop;
-    let currentSkew = 0;
-    let targetSkew = 0;
-    let rafId = 0;
-
-    const onScroll = () => {
-      const top = scroller.scrollTop;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
       const max = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-      if (hasTracingBeam || hasStickyScale) {
-        setScrollProgress(Math.max(0.05, Math.min(1, top / max)));
-      }
-      if (hasVelocitySkew) {
-        const delta = top - lastTop;
-        lastTop = top;
-        targetSkew = Math.max(-5, Math.min(5, delta * 0.08));
-      }
+      setScrollProgress(Math.max(0.05, Math.min(1, scroller.scrollTop / max)));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
     };
 
-    const tick = () => {
-      if (hasVelocitySkew && skewElRef.current) {
-        currentSkew += (targetSkew - currentSkew) * 0.14;
-        targetSkew *= 0.84;
-        if (Math.abs(currentSkew) < 0.01) currentSkew = 0;
-        skewElRef.current.style.transform =
-          currentSkew === 0 ? "none" : `skewY(${currentSkew.toFixed(3)}deg)`;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    onScroll();
+    update();
     scroller.addEventListener("scroll", onScroll, { passive: true });
-    if (hasVelocitySkew) {
-      rafId = requestAnimationFrame(tick);
-    }
     return () => {
       scroller.removeEventListener("scroll", onScroll);
-      if (rafId) cancelAnimationFrame(rafId);
+      if (raf) cancelAnimationFrame(raf);
     };
-  }, [scrollRef, hasVelocitySkew, hasTracingBeam, hasStickyScale, reducedMotion]);
+  }, [scrollRef, hasTracingBeam, reducedMotion]);
 
-  const stickyScale =
-    hasStickyScale && !reducedMotion
-      ? 0.94 + scrollProgress * 0.06
-      : 1;
-
-  let content: ReactNode = (
+  const content: ReactNode = (
     <div
-      ref={skewElRef}
       style={{
         position: "relative",
         paddingLeft: hasTracingBeam ? 22 : undefined,
-        transform: hasStickyScale && !hasVelocitySkew ? `scale(${stickyScale.toFixed(3)})` : undefined,
-        transformOrigin: "top center",
-        willChange: hasVelocitySkew || hasStickyScale ? "transform" : undefined,
       }}
     >
       {hasTracingBeam && (
@@ -1278,16 +1128,27 @@ export function DummyScrollFxSection({
         </div>
       )}
       {children}
+      {hasProgressiveBlur && (
+        // Sticky bottom overlay: no overflow:hidden wrapper, so sticky children keep working.
+        <div
+          aria-hidden="true"
+          style={{
+            position: "sticky",
+            bottom: 0,
+            height: 40,
+            marginTop: -40,
+            pointerEvents: "none",
+            zIndex: 12,
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            maskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 100%)",
+            background: `linear-gradient(to bottom, transparent 0%, ${theme.canvas} 100%)`,
+          }}
+        />
+      )}
     </div>
   );
-
-  if (hasProgressiveBlur) {
-    content = (
-      <ProgressiveBlurEdge edgeHeight={40} maxBlurPx={8}>
-        {content}
-      </ProgressiveBlurEdge>
-    );
-  }
 
   return (
     <SlotInspectorWrap
@@ -1385,7 +1246,7 @@ export function AmbientSectionWrap({
     { label: "01 // AETHER", bg: theme.surface, ink: theme.surfaceInk },
     { label: "02 // MONOLITH", bg: theme.accent, ink: theme.accentInk },
     { label: "03 // SOLARIS", bg: theme.elevated, ink: theme.surfaceInk },
-    { label: "04 // FORMA", bg: theme.surface, ink: theme.accentText },
+    { label: "04 // FORMA", bg: theme.surface, ink: theme.accentTextSurface },
   ];
 
   return (

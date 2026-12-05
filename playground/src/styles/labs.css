@@ -551,3 +551,542 @@
   flex: 1;
   accent-color: var(--fui-signal-active);
 }
+
+/* ==========================================================================
+   Embedded Relation Map Drawer (Milestone 2)
+   ========================================================================== */
+.rel-map-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 8, 12, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.rel-map-drawer {
+  width: min(1020px, 95vw);
+  background: var(--fui-surface);
+  border-left: 1px solid var(--fui-border-strong);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+}
+
+.rel-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--fui-border);
+  background: var(--fui-canvas);
+}
+
+.rel-map-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--fui-border);
+}
+
+.rel-map-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 820px) {
+  .rel-map-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+}
+
+.rel-map-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--fui-canvas);
+  border-right: 1px solid var(--fui-border);
+}
+
+.rel-map-svg {
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  display: block;
+}
+
+.rel-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  border-top: 1px solid var(--fui-border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--fui-ink-muted);
+}
+
+.rel-map-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+.rel-map-inspector {
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rel-map-nb-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fui-border);
+}
+
+.rel-map-hybrids-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.rel-map-hybrid-card {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ==========================================================================
+   Drag-and-Drop Palette, SocketComposer, Freeform Stage & Export (M3 & M4)
+   ========================================================================== */
+.lab-palette-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.lab-palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.lab-palette-chip {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--fui-border);
+  background: var(--fui-canvas);
+  color: var(--fui-ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: grab;
+  text-align: left;
+  transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+}
+
+.lab-palette-chip:hover {
+  border-color: var(--fui-border-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lab-palette-chip[data-active="true"] {
+  border-color: var(--fui-signal-active);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.lab-palette-chip[data-dragging="true"] {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.lab-palette-chip-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lab-palette-grip {
+  color: var(--fui-ink-faint);
+  flex-shrink: 0;
+}
+
+.lab-palette-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-palette-chip-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.lab-perf-pill {
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-size: 8.5px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.lab-socket-focus-banner {
+  padding: 8px 10px;
+  background: rgba(52, 211, 153, 0.1);
+  border-bottom: 1px solid rgba(52, 211, 153, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lab-rail-footer {
+  padding: 7px 10px;
+  border-top: 1px solid var(--fui-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--fui-canvas);
+}
+
+/* Portal DragOverlay Chip */
+.lab-drag-overlay-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 4px;
+  background: rgba(15, 18, 25, 0.96);
+  border: 1px solid var(--fui-signal-active, #38bdf8);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.lab-drag-overlay-chip[data-compat="synergy"] {
+  border-color: #34d399;
+}
+
+.lab-drag-overlay-chip[data-compat="clash"] {
+  border-color: #f59e0b;
+}
+
+/* SocketComposer Edit Mode Chrome (outside overflow:hidden wrappers) */
+.socket-host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+
+.socket-pill-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(11, 14, 20, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  backdrop-filter: blur(6px);
+  z-index: 6;
+}
+
+.socket-host-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.7);
+  margin-right: 4px;
+}
+
+.socket-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
+}
+
+.socket-pill[data-filled="true"] {
+  border-style: solid;
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.socket-pill[data-focused="true"] {
+  border-style: solid;
+  border-color: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.28);
+}
+
+.socket-pill[data-drag-state="incompatible"] {
+  opacity: 0.32;
+}
+
+.socket-pill[data-drag-state="synergy"] {
+  border-style: solid;
+  border-color: #34d399;
+  background: rgba(52, 211, 153, 0.18);
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.32);
+}
+
+.socket-pill[data-drag-state="compatible"] {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: rgba(203, 213, 225, 0.14);
+}
+
+.socket-pill[data-drag-state="clash"] {
+  border-style: solid;
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.18);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.32);
+}
+
+.socket-pill[data-over="true"] {
+  transform: scale(1.04);
+}
+
+.socket-pill-kind {
+  opacity: 0.7;
+}
+
+.socket-pill-val {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.socket-pill-clear {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.socket-pill-clear:hover {
+  opacity: 1;
+  color: #fb7185;
+}
+
+.socket-perf-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.socket-stage-body {
+  min-width: 0;
+}
+
+/* Freeform Stage */
+.freeform-stage-root {
+  position: relative;
+  min-height: 100%;
+  padding: 18px 20px 32px;
+  box-sizing: border-box;
+}
+
+.freeform-stage-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.freeform-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: rgba(11, 14, 20, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.freeform-empty-dropzone {
+  min-height: 280px;
+  border: 2px dashed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.freeform-empty-dropzone[data-over="true"] {
+  box-shadow: inset 0 0 0 2px rgba(52, 211, 153, 0.35);
+}
+
+.freeform-blocks-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.freeform-block-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.freeform-block-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+/* Bottom Compatibility & Clash Strip + 3-Tab Export Drawer */
+.lab-dock-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.lab-clash-drawer {
+  background: var(--fui-surface);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  border-radius: 4px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-clash-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lab-clash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.lab-clash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  border-radius: 3px;
+  background: var(--fui-canvas);
+  border: 1px solid var(--fui-border);
+}
+
+.lab-clash-row-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--fui-ink);
+}
+
+.lab-clash-swaps {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lab-export-modal {
+  width: min(880px, 94vw);
+  background: var(--fui-surface);
+  border-left: 1px solid var(--fui-border-strong);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+}
+
+.lab-export-code {
+  flex: 1;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  background: var(--fui-canvas);
+  color: var(--fui-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+[data-reduced-motion="true"] .lab-palette-chip,
+[data-reduced-motion="true"] .socket-pill,
+[data-reduced-motion="true"] .freeform-empty-dropzone {
+  transition: none !important;
+  transform: none !important;
+}

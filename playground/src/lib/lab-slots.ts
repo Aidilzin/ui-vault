@@ -1,3 +1,5 @@
+import { vaultRelations, type VaultNode } from "./vault-data";
+
 export type SlotId =
   | "nav"
   | "hero-bg"
@@ -446,4 +448,346 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
   }
 
   return result;
+}
+
+/* ============================================================================
+   Sandbox Capability Taxonomy & Nested Socket Model (Milestone 1)
+   ============================================================================ */
+
+export type SocketKind =
+  | "theme"
+  | "layout"
+  | "backdrop"
+  | "texture"
+  | "typography"
+  | "cursor"
+  | "audio"
+  | "block"
+  | "text-fx"
+  | "surface-fx"
+  | "border-fx"
+  | "micro-fx"
+  | "motif";
+
+export type ExclusivityGroup = "cursor" | "backdrop" | "pointer-capture";
+
+export interface VaultDraggableMeta {
+  id: string;
+  provides: SocketKind;
+  accepts?: SocketKind[];
+  exclusivityGroup?: ExclusivityGroup;
+  perfWeight: 1 | 2 | 3;
+  /** True for standalone control-swap micro-fx (only valid in CTA/control sockets, not generic card wrappers). */
+  controlSwap?: boolean;
+  /** True for continuous ambient/looping kinetic animations counted toward the Motion Noise Budget. */
+  continuousMotion?: boolean;
+}
+
+export interface PlacedElement {
+  instanceId: string;
+  itemId: string;
+  label?: string;
+  /** Host archetype for Freeform Stage blocks (e.g. "headline", "card", "cta", or "vault" for real vault patterns/telemetry/widgets). */
+  hostKind?: "headline" | "card" | "cta" | "vault";
+  sockets: Partial<Record<SocketKind, string>>;
+}
+
+export interface SandboxRecipe {
+  mode: "template" | "freeform";
+  templateId: "landing" | "workbench" | "editorial" | "studio";
+  globals: {
+    theme: string;
+    layout: string | null;
+    backdrop: string | null;
+    texture: string | null;
+    typography: string | null;
+    cursor: string | null;
+    audio: string | null;
+  };
+  regions: {
+    freeform: PlacedElement[];
+  };
+  /** Element-level socket overrides for Template Mode (takes precedence over resolveLabSlots). */
+  templateSockets: Record<string, Partial<Record<SocketKind, string>>>;
+  /** Active template-level animation/block IDs for auditing full recipes. */
+  activeAnimationIds: string[];
+  activePatternIds: string[];
+  activeTelemetryIds: string[];
+  activeMotifIds: string[];
+}
+
+export const SOCKET_LABELS: Record<SocketKind, string> = {
+  theme: "Style",
+  layout: "Layout",
+  backdrop: "Backdrop",
+  texture: "Texture",
+  typography: "Typography",
+  cursor: "Cursor",
+  audio: "Sound",
+  block: "Block",
+  "text-fx": "Text FX",
+  "surface-fx": "Surface",
+  "border-fx": "Border",
+  "micro-fx": "Micro FX",
+  motif: "Motif",
+};
+
+export const GLOBAL_SOCKETS: SocketKind[] = [
+  "theme",
+  "layout",
+  "backdrop",
+  "texture",
+  "typography",
+  "cursor",
+  "audio",
+];
+
+export const ELEMENT_SOCKETS: SocketKind[] = [
+  "text-fx",
+  "surface-fx",
+  "border-fx",
+  "micro-fx",
+  "audio",
+  "motif",
+];
+
+/** Standalone button/control micro-fx that swap a CTA control rather than wrapping arbitrary cards. */
+export const CONTROL_SWAP_MICRO_FX = new Set<string>([
+  "hold-to-confirm",
+  "slide-to-commit",
+  "liquid-fill-button",
+  "tactile-push-button",
+  "pull-cord-switch",
+  "tactile-press-badge",
+  "magnetic-copy-spell",
+]);
+
+const BORDER_FX_IDS = new Set<string>([
+  "border-spotlight",
+  "border-beam",
+  "star-border",
+  "crosshair-reticle",
+]);
+
+const SURFACE_FX_IDS = new Set<string>([
+  "spring-tilt-card",
+  "holographic-foil-card",
+  "liquid-glass-filter",
+  "glare-hover",
+  "fluted-glass-panel",
+  "pixel-card",
+  "svg-turbulence-hover",
+  "blur-fade",
+  "flip-card",
+  "velocity-skew",
+  "magnetic-button",
+]);
+
+const CURSOR_IDS = new Set<string>([
+  "context-morph-cursor",
+  "target-bracket-cursor",
+]);
+
+const POINTER_CAPTURE_IDS = new Set<string>([
+  "scratch-reveal-card",
+  "spring-tilt-card",
+  "optical-zoom-lens",
+  "before-after-curtain",
+  "holographic-foil-card",
+  "detent-rotary-knob",
+  "elastic-slider",
+  "slide-to-commit",
+  "signature-ink-pad",
+]);
+
+const HEAVY_PERF_IDS = new Set<string>([
+  "aurora-mesh-bg",
+  "caustics-shader-bg",
+  "orbital-canvas",
+  "bayer-dither",
+  "flickering-telemetry-grid",
+  "pixel-hover-grid",
+  "svg-turbulence-hover",
+  "liquid-glass-filter",
+  "crt-grain-overlay",
+  "kinetic-card-trail",
+]);
+
+const CONTINUOUS_MOTION_IDS = new Set<string>([
+  "aurora-mesh-bg",
+  "caustics-shader-bg",
+  "orbital-canvas",
+  "bayer-dither",
+  "flickering-telemetry-grid",
+  "meteor-shower",
+  "svg-ripple-pulse",
+  "eclipse-orb",
+  "ascii-filter",
+  "infinite-marquee",
+  "border-beam",
+  "star-border",
+  "shiny-text",
+  "text-morph-swap",
+  "animated-connector-beam",
+  "voice-waveform-bars",
+  "streaming-token-text",
+  "braille-spinner",
+  "orbital-ring-loader",
+  "stepped-block-loader",
+]);
+
+const DEFAULT_BLOCK_ACCEPTS: SocketKind[] = [
+  "surface-fx",
+  "border-fx",
+  "audio",
+  "motif",
+];
+
+function deriveMetaForNode(node: VaultNode): VaultDraggableMeta {
+  // Base perf weight from node metadata
+  let perfWeight: 1 | 2 | 3 = 1;
+  if (HEAVY_PERF_IDS.has(node.id)) {
+    perfWeight = 3;
+  } else if ("perfTier" in node) {
+    if (node.perfTier === "high") perfWeight = 3;
+    else if (node.perfTier === "medium") perfWeight = 2;
+  } else if (node.kind === "texture" && node.mechanism === "svg-turbulence") {
+    perfWeight = 3;
+  }
+
+  const continuousMotion = CONTINUOUS_MOTION_IDS.has(node.id);
+
+  switch (node.kind) {
+    case "style":
+      return { id: node.id, provides: "theme", perfWeight: 1 };
+    case "layout":
+      return { id: node.id, provides: "layout", perfWeight: 1 };
+    case "texture":
+      return { id: node.id, provides: "texture", perfWeight };
+    case "typography":
+      return { id: node.id, provides: "typography", perfWeight: 1 };
+    case "audio":
+      return { id: node.id, provides: "audio", perfWeight: 1 };
+    case "motif":
+      return {
+        id: node.id,
+        provides: "motif",
+        perfWeight: 1,
+        continuousMotion,
+      };
+    case "pattern":
+    case "telemetry":
+      return {
+        id: node.id,
+        provides: "block",
+        accepts: [...DEFAULT_BLOCK_ACCEPTS],
+        exclusivityGroup: POINTER_CAPTURE_IDS.has(node.id)
+          ? "pointer-capture"
+          : undefined,
+        perfWeight,
+        continuousMotion,
+      };
+    case "animation": {
+      const slot = ANIMATION_SLOT_MAP[node.id];
+      if (CURSOR_IDS.has(node.id)) {
+        return {
+          id: node.id,
+          provides: "cursor",
+          exclusivityGroup: "cursor",
+          perfWeight: Math.max(perfWeight, 2) as 1 | 2 | 3,
+          continuousMotion: true,
+        };
+      }
+      if (slot === "hero-bg") {
+        return {
+          id: node.id,
+          provides: "backdrop",
+          exclusivityGroup: "backdrop",
+          perfWeight: Math.max(perfWeight, 2) as 1 | 2 | 3,
+          continuousMotion,
+        };
+      }
+      if (node.mechanic === "text-kinetic" && node.id !== "marquee-hover-row") {
+        return {
+          id: node.id,
+          provides: "text-fx",
+          perfWeight,
+          continuousMotion,
+        };
+      }
+      if (BORDER_FX_IDS.has(node.id)) {
+        return {
+          id: node.id,
+          provides: "border-fx",
+          perfWeight,
+          continuousMotion,
+        };
+      }
+      if (SURFACE_FX_IDS.has(node.id)) {
+        return {
+          id: node.id,
+          provides: "surface-fx",
+          exclusivityGroup: POINTER_CAPTURE_IDS.has(node.id)
+            ? "pointer-capture"
+            : undefined,
+          perfWeight,
+          continuousMotion,
+        };
+      }
+      if (node.mechanic === "micro-feedback" && (slot === "hero-cta" || node.id === "click-spark")) {
+        return {
+          id: node.id,
+          provides: "micro-fx",
+          controlSwap: CONTROL_SWAP_MICRO_FX.has(node.id),
+          exclusivityGroup: POINTER_CAPTURE_IDS.has(node.id)
+            ? "pointer-capture"
+            : undefined,
+          perfWeight,
+          continuousMotion,
+        };
+      }
+      // Everything else (layout-morph, page-flow, ai-agentic, showcase-reel, visual-plate, state-control, scroll-fx, nav, metrics, overlay)
+      return {
+        id: node.id,
+        provides: "block",
+        accepts: [...DEFAULT_BLOCK_ACCEPTS],
+        exclusivityGroup: POINTER_CAPTURE_IDS.has(node.id)
+          ? "pointer-capture"
+          : undefined,
+        perfWeight,
+        continuousMotion,
+      };
+    }
+  }
+}
+
+/** Programmatically derived draggable capability metadata for every item in relations.json. */
+export const VAULT_DRAGGABLE_META: Record<string, VaultDraggableMeta> = (() => {
+  const map: Record<string, VaultDraggableMeta> = {};
+  for (const node of vaultRelations.nodes) {
+    map[node.id] = deriveMetaForNode(node);
+  }
+  return map;
+})();
+
+export function getDraggableMeta(itemId: string): VaultDraggableMeta | null {
+  return VAULT_DRAGGABLE_META[itemId] ?? null;
+}
+
+export function getItemsBySocketKind(kind: SocketKind): VaultDraggableMeta[] {
+  return Object.values(VAULT_DRAGGABLE_META).filter((m) => m.provides === kind);
+}
+
+/** Check if a dragged item can be accepted by a specific socket (enforcing controlSwap restriction). */
+export function canAcceptInSocket(
+  meta: VaultDraggableMeta | null,
+  socket: SocketKind,
+  allowControlSwap = false
+): boolean {
+  if (!meta) return false;
+  if (meta.provides !== socket) return false;
+  if (socket === "micro-fx" && meta.controlSwap && !allowControlSwap) {
+    return false;
+  }
+  return true;
 }

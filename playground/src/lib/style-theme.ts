@@ -31,6 +31,8 @@ export interface ResolvedStyleTheme {
   accentInk: string;
   /** WCAG AA (>= 4.5:1) readable accent for inline text, nav links, and eyebrows on canvas/surface. */
   accentText: string;
+  /** Accent readable (>= 4.5:1) on `surface` only: use for text inside cards/panels/bars. */
+  accentTextSurface: string;
   /** High-contrast badge/eyebrow fill & ink pair. */
   accentBadgeBg: string;
   accentBadgeInk: string;
@@ -140,51 +142,77 @@ function rgbToHex(r: number, g: number, b: number): string {
 }
 
 /**
- * Guarantees >= 4.5:1 WCAG AA contrast for accent text against both canvas and surface.
- * Darkens bright accents on light themes (or falls back to crisp ink for brutalist/yellow accents)
- * and lightens dim accents on dark themes.
+ * Resolves an accent readable (>= 4.6:1) against every background in `bgs`.
+ * Darkens the accent when the backgrounds are light, lightens when dark. If the
+ * backgrounds disagree on polarity or no tint passes, falls back to `fallbackInk`.
  */
-export function resolveReadableAccentText(
+export function resolveReadableAccentOn(
   accent: string,
-  canvas: string,
-  surface: string,
-  ink: string,
-  isLight: boolean,
-  profile: SurfaceProfile
+  bgs: string[],
+  fallbackInk: string
 ): string {
-  const cCanvas = getContrastRatio(accent, canvas);
-  const cSurface = getContrastRatio(accent, surface);
-  if (cCanvas !== null && cSurface !== null && cCanvas >= 4.5 && cSurface >= 4.5) {
-    return accent;
-  }
-
+  const passes = (c: string, min: number) =>
+    bgs.every((b) => (getContrastRatio(c, b) ?? 0) >= min);
+  if (passes(accent, 4.5)) return accent;
   const ch = parseRgbChannels(accent);
-  if (!ch) return ink;
-
-  // On brutalist light themes with luminous yellow/lime accents, crisp black ink reads cleanly
-  const accentLum = getRelativeLuminance(accent) ?? 0;
-  if (isLight && profile === "brutalist" && accentLum > 0.55) {
-    return ink;
-  }
-
-  // Iteratively adjust brightness toward dark (light theme) or light (dark theme)
+  if (!ch) return fallbackInk;
+  const lums = bgs.map((b) => getRelativeLuminance(b) ?? 0);
+  const lightBg = lums.every((l) => l > 0.48);
+  const darkBg = lums.every((l) => l <= 0.48);
+  if (!lightBg && !darkBg) return fallbackInk;
   for (let step = 1; step <= 14; step++) {
     const t = step / 15;
-    const next = isLight
+    const next = lightBg
       ? rgbToHex(ch[0] * (1 - t), ch[1] * (1 - t), ch[2] * (1 - t))
       : rgbToHex(
           ch[0] + (255 - ch[0]) * t,
           ch[1] + (255 - ch[1]) * t,
           ch[2] + (255 - ch[2]) * t
         );
-    const rC = getContrastRatio(next, canvas) ?? 0;
-    const rS = getContrastRatio(next, surface) ?? 0;
-    if (rC >= 4.6 && rS >= 4.6) {
-      return next;
-    }
+    if (passes(next, 4.6)) return next;
   }
+  return fallbackInk;
+}
 
-  return ink;
+/** Back-compat wrapper: accent readable on both canvas and surface. */
+export function resolveReadableAccentText(
+  accent: string,
+  canvas: string,
+  surface: string,
+  ink: string,
+  _isLight?: boolean,
+  _profile?: SurfaceProfile
+): string {
+  return resolveReadableAccentOn(accent, [canvas, surface], ink);
+}
+
+/** Composites a (possibly translucent) rgb(a)/hex color over an opaque base; returns hex. */
+export function compositeOver(fg: string, base: string): string {
+  const parse = (c: string): [number, number, number, number] | null => {
+    const m = c.trim().match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+    if (m) return [+m[1], +m[2], +m[3], m[4] !== undefined ? +m[4] : 1];
+    const ch = parseRgbChannels(c);
+    return ch ? [ch[0], ch[1], ch[2], 1] : null;
+  };
+  const f = parse(fg);
+  const b = parse(base);
+  if (!f || !b) return base;
+  return rgbToHex(
+    f[0] * f[3] + b[0] * (1 - f[3]),
+    f[1] * f[3] + b[1] * (1 - f[3]),
+    f[2] * f[3] + b[2] * (1 - f[3])
+  );
+}
+
+/** Picks whichever of near-black / white yields the higher contrast on `bg`. */
+export function getBestInk(bg: string, fallback = "#ffffff"): string {
+  const dark = "#111318";
+  const cd = getContrastRatio(dark, bg);
+  const cw = getContrastRatio("#ffffff", bg);
+  if (cd === null || cw === null) return fallback;
+  if (cd >= 4.5) return dark;
+  if (cw >= 4.5) return "#ffffff";
+  return "#000000";
 }
 
 export function getContrastInk(bg: string, fallback = "#ffffff"): string {
@@ -390,28 +418,34 @@ export function resolveStyleTheme(styleId: string): ResolvedStyleTheme {
   const inkMuted =
     canvasLum !== null ? getMutedInk(canvas, rawInkMuted) : rawInkMuted;
 
-  const surfaceLum = getRelativeLuminance(surface);
+  // Translucent glass surfaces: judge legibility against the surface as actually seen over the canvas.
+  const effSurface = compositeOver(surface, canvas);
+  const surfaceLum = getRelativeLuminance(effSurface);
   const surfaceInk =
-    surfaceLum !== null ? getContrastInk(surface, ink) : ink;
+    surfaceLum !== null ? getContrastInk(effSurface, ink) : ink;
   const surfaceMuted =
-    surfaceLum !== null ? getMutedInk(surface, inkMuted) : inkMuted;
-  const accentInk = getContrastInk(accent, isLight ? "#ffffff" : "#111318");
-  const accentText = resolveReadableAccentText(
-    accent,
-    canvas,
-    surface,
-    ink,
-    isLight,
-    profile
-  );
-  const accentBadgeBg =
-    profile === "brutalist" || (isLight && (getContrastRatio(accent, surface) ?? 9) < 3.0)
-      ? accent
-      : hexToRgba(accentText, isLight ? 0.1 : 0.14, surface);
-  const accentBadgeInk =
-    profile === "brutalist" || (isLight && (getContrastRatio(accent, surface) ?? 9) < 3.0)
-      ? accentInk
-      : accentText;
+    surfaceLum !== null ? getMutedInk(effSurface, inkMuted) : inkMuted;
+  const accentInk = getBestInk(accent, isLight ? "#ffffff" : "#111318");
+  const sameTone = (surfaceLum ?? 0) > 0.48 === isLight;
+  const accentText = sameTone
+    ? resolveReadableAccentOn(accent, [canvas, effSurface], ink)
+    : resolveReadableAccentOn(accent, [canvas], ink);
+  const accentTextSurface = sameTone
+    ? accentText
+    : resolveReadableAccentOn(accent, [effSurface], surfaceInk);
+  const solidBadge =
+    profile === "brutalist" ||
+    (isLight && (getContrastRatio(accent, effSurface) ?? 9) < 3.0);
+  const accentBadgeBg = solidBadge
+    ? accent
+    : hexToRgba(accentTextSurface, isLight ? 0.1 : 0.14, surface);
+  const accentBadgeInk = solidBadge
+    ? accentInk
+    : resolveReadableAccentOn(
+        accentTextSurface,
+        [effSurface, compositeOver(accentBadgeBg, effSurface)],
+        surfaceInk
+      );
 
   const borderWidth = THICK_BORDER_STYLES.has(styleId)
     ? "2px"
@@ -500,6 +534,7 @@ export function resolveStyleTheme(styleId: string): ResolvedStyleTheme {
     accentAlt,
     accentInk,
     accentText,
+    accentTextSurface,
     accentBadgeBg,
     accentBadgeInk,
     radius,
@@ -567,6 +602,7 @@ export function getScopedStageStyle(theme: ResolvedStyleTheme): CSSProperties {
     "--lab-accent-alt": theme.accentAlt,
     "--lab-accent-ink": theme.accentInk,
     "--lab-accent-text": theme.accentText,
+    "--lab-accent-text-surface": theme.accentTextSurface,
     "--lab-accent-badge-bg": theme.accentBadgeBg,
     "--lab-accent-badge-ink": theme.accentBadgeInk,
     "--lab-radius": theme.radius,
@@ -595,11 +631,11 @@ export function getScopedStageStyle(theme: ResolvedStyleTheme): CSSProperties {
     "--fui-ink-faint": theme.surfaceMuted,
     "--fui-accent": theme.accent,
     "--fui-accent-ink": theme.accentInk,
-    "--fui-accent-text": theme.accentText,
+    "--fui-accent-text": theme.accentTextSurface,
     "--fui-accent-badge-bg": theme.accentBadgeBg,
     "--fui-accent-badge-ink": theme.accentBadgeInk,
     "--fui-radius": theme.radius,
-    "--fui-signal-active": theme.accentText,
+    "--fui-signal-active": theme.accentTextSurface,
     "--fui-signal-ok": theme.pairInk,
     "--pat-canvas": theme.canvas,
     "--pat-surface": theme.surface,
@@ -607,7 +643,7 @@ export function getScopedStageStyle(theme: ResolvedStyleTheme): CSSProperties {
     "--pat-border": theme.border,
     "--pat-ink": theme.surfaceInk,
     "--pat-muted": theme.surfaceMuted,
-    "--pat-accent": theme.accentText,
+    "--pat-accent": theme.accentTextSurface,
     "--pat-radius": theme.radius,
     "--mot-ink": theme.ink,
     "--mot-accent": theme.accentText,

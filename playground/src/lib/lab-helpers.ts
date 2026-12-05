@@ -17,129 +17,75 @@ import {
   type TypographyNode,
 } from "./vault-data";
 import type { ActiveTab } from "../components/TopCommandBar";
-import { getSlotBadgeLabel } from "./lab-slots";
+import {
+  getDraggableMeta,
+  getSlotBadgeLabel,
+  resolveLabSlots,
+  type PlacedElement,
+  type SandboxRecipe,
+  type SocketKind,
+} from "./lab-slots";
+import { formatSeed, newSeed, parseSeed } from "./lab-random";
 
 export const MAX_LAB_ANIMATIONS = 6;
 export const MAX_LAB_TELEMETRY = 3;
 export const MAX_LAB_PATTERNS = 2;
 export const MAX_LAB_MOTIFS = 2;
 
+const SANDBOX_STORAGE_KEY = "ui-vault.sandbox-sockets.v1";
+
+interface PersistedSandboxExtras {
+  freeformElements: PlacedElement[];
+  templateSockets: Record<string, Partial<Record<SocketKind, string>>>;
+}
+
+export function loadPersistedSandboxExtras(): PersistedSandboxExtras {
+  if (typeof window === "undefined") {
+    return { freeformElements: [], templateSockets: {} };
+  }
+  try {
+    const raw = window.localStorage.getItem(SANDBOX_STORAGE_KEY);
+    if (!raw) return { freeformElements: [], templateSockets: {} };
+    const parsed = JSON.parse(raw) as Partial<PersistedSandboxExtras>;
+    return {
+      freeformElements: Array.isArray(parsed.freeformElements)
+        ? parsed.freeformElements
+        : [],
+      templateSockets:
+        parsed.templateSockets && typeof parsed.templateSockets === "object"
+          ? parsed.templateSockets
+          : {},
+    };
+  } catch {
+    return { freeformElements: [], templateSockets: {} };
+  }
+}
+
+export function savePersistedSandboxExtras(
+  freeformElements: PlacedElement[],
+  templateSockets: Record<string, Partial<Record<SocketKind, string>>>
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (
+      freeformElements.length === 0 &&
+      Object.keys(templateSockets).length === 0
+    ) {
+      window.localStorage.removeItem(SANDBOX_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(
+        SANDBOX_STORAGE_KEY,
+        JSON.stringify({ freeformElements, templateSockets })
+      );
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export type LabTemplateId = "landing" | "workbench" | "editorial" | "studio";
 
 export type LabViewportMode = "desktop" | "tablet" | "mobile";
-
-export interface CustomLabMix {
-  styleId: string | null;
-  layoutId: string | null;
-  textureId: string | null;
-  typographyId: string | null;
-  audioId: string | null;
-  animationIds: string[];
-  telemetryIds: string[];
-  patternIds: string[];
-  motifIds: string[];
-}
-
-export const EMPTY_CUSTOM_MIX: CustomLabMix = {
-  styleId: null,
-  layoutId: null,
-  textureId: null,
-  typographyId: null,
-  audioId: null,
-  animationIds: [],
-  telemetryIds: [],
-  patternIds: [],
-  motifIds: [],
-};
-
-/**
- * Smart Labs archetype auto-routing for custom 9-layer mixes:
- * 1. studio: any page-flow animation, fullscreen-editorial-menu, studio-showcase-curtain, horizontal-exhibition-rail
- * 2. workbench: any ai-agentic animation, file-tree-explorer, resizable-split-pane, split-ai-ide, triage-workbench
- * 3. editorial: chapter-theme-morph, scrollspy-rail, swiss-editorial-grid, editorial-index-preview
- * 4. landing: default
- */
-export function inferLabTemplateFromMix(mix: CustomLabMix): LabTemplateId {
-  const hasPageFlow = mix.animationIds.some(
-    (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "page-flow"
-  );
-  if (
-    hasPageFlow ||
-    mix.patternIds.includes("fullscreen-editorial-menu") ||
-    mix.layoutId === "studio-showcase-curtain" ||
-    mix.layoutId === "horizontal-exhibition-rail"
-  ) {
-    return "studio";
-  }
-
-  const hasAgentic = mix.animationIds.some(
-    (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "ai-agentic"
-  );
-  if (
-    hasAgentic ||
-    mix.patternIds.includes("file-tree-explorer") ||
-    mix.patternIds.includes("resizable-split-pane") ||
-    mix.layoutId === "split-ai-ide" ||
-    mix.layoutId === "triage-workbench"
-  ) {
-    return "workbench";
-  }
-
-  if (
-    mix.patternIds.includes("chapter-theme-morph") ||
-    mix.patternIds.includes("scrollspy-rail") ||
-    mix.layoutId === "swiss-editorial-grid" ||
-    mix.layoutId === "editorial-index-preview"
-  ) {
-    return "editorial";
-  }
-
-  return "landing";
-}
-
-/**
- * Resolves the highest-pairing compatible style when a user launches a custom mix
- * without explicitly picking a base style.
- */
-export function resolveBestStyleForMix(
-  mix: CustomLabMix,
-  fallbackStyleId: string
-): string {
-  if (mix.styleId && nodeById.get(mix.styleId)?.kind === "style") {
-    return mix.styleId;
-  }
-
-  const otherIds = [
-    ...(mix.layoutId ? [mix.layoutId] : []),
-    ...(mix.textureId ? [mix.textureId] : []),
-    ...(mix.typographyId ? [mix.typographyId] : []),
-    ...(mix.audioId ? [mix.audioId] : []),
-    ...mix.animationIds,
-    ...mix.telemetryIds,
-    ...mix.patternIds,
-    ...mix.motifIds,
-  ];
-
-  if (otherIds.length === 0) return fallbackStyleId;
-
-  let bestId = fallbackStyleId;
-  let bestScore = 0;
-
-  for (const style of styleNodes) {
-    let score = 0;
-    for (const id of otherIds) {
-      const rel = getRelationStatus(style.id, id);
-      if (rel === "pairs") score += 2;
-      else if (rel === "clashes") score -= 3;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      bestId = style.id;
-    }
-  }
-
-  return bestId;
-}
 
 export interface LabState {
   styleId: string;
@@ -156,6 +102,89 @@ export interface LabState {
   template: LabTemplateId;
   backdropOpacity: number;
   viewport: LabViewportMode;
+  /** Variation seed (uint32). Drives effect scatter and, later, layout variants. Stored in URL as `seed`. */
+  seed: number;
+  /**
+   * Explicit effect links: a target key (a scatter `TargetKind` such as
+   * "button", or `component:<vault-id>`) mapped to the effects that must land on EVERY such target.
+   * Stored in the URL as `fx=button:magnetic-button+click-spark,card:border-spotlight`.
+   */
+  fxAssign: FxAssign;
+  /** Sandbox canvas mode: 4 curated page templates vs. clean Freeform Stage. */
+  sandboxMode: "template" | "freeform";
+  /** Placed blocks on the Freeform Stage, each with nested element sockets. */
+  freeformElements: PlacedElement[];
+  /** Element-level socket overrides in Template Mode (takes precedence over resolveLabSlots). */
+  templateSockets: Record<string, Partial<Record<SocketKind, string>>>;
+}
+
+export type FxAssign = Record<string, string[]>;
+
+const TARGET_KINDS: readonly string[] = [
+  "card",
+  "button",
+  "heading",
+  "metric",
+  "media",
+  "panel",
+  "nav-item",
+  "chip",
+];
+
+export const COMPONENT_FX_PREFIX = "component:";
+
+export function isValidFxKey(key: string): boolean {
+  return TARGET_KINDS.includes(key) || (key.startsWith(COMPONENT_FX_PREFIX) && nodeById.has(key.slice(COMPONENT_FX_PREFIX.length)));
+}
+
+/** Human label for an fx key, e.g. "button" -> "buttons", "component:command-palette" -> "command-palette". */
+export function fxKeyLabel(key: string): string {
+  if (key.startsWith(COMPONENT_FX_PREFIX)) return key.slice(COMPONENT_FX_PREFIX.length);
+  return key === "nav-item" ? "nav items" : `${key}s`;
+}
+
+export function parseFxParam(raw: string | null): FxAssign {
+  const out: FxAssign = {};
+  if (!raw) return out;
+  for (const entry of raw.split(",")) {
+    const cut = entry.lastIndexOf(":");
+    if (cut < 1) continue;
+    const key = entry.slice(0, cut).trim();
+    if (!isValidFxKey(key)) continue;
+    const ids = Array.from(
+      new Set(
+        entry
+          .slice(cut + 1)
+          .split("+")
+          .map((s) => s.trim())
+          .filter((id) => nodeById.get(id)?.kind === "animation")
+      )
+    );
+    if (ids.length > 0) out[key] = ids;
+  }
+  return out;
+}
+
+export function formatFxParam(fx: FxAssign): string {
+  return Object.entries(fx)
+    .filter(([, ids]) => ids.length > 0)
+    .map(([key, ids]) => `${key}:${ids.join("+")}`)
+    .join(",");
+}
+
+/** Short notes for prompts / CLI comments, one per link. */
+export function formatFxLinkLines(fx: FxAssign): string[] {
+  return Object.entries(fx)
+    .filter(([, ids]) => ids.length > 0)
+    .map(([key, ids]) =>
+      key.startsWith(COMPONENT_FX_PREFIX)
+        ? `component \`${fxKeyLabel(key)}\` <- ${ids.join(", ")} (wrap its rendered slot; no effect if the slot is absent)`
+        : `every ${key} <- ${ids.join(", ")} (apply to ALL ${fxKeyLabel(key)} on the page)`
+    );
+}
+
+export function fxAssignKey(fx: FxAssign): string {
+  return formatFxParam(fx);
 }
 
 export const DEFAULT_LAB_STATE: LabState = {
@@ -173,7 +202,43 @@ export const DEFAULT_LAB_STATE: LabState = {
   template: "landing",
   backdropOpacity: 0.38,
   viewport: "desktop",
+  seed: 0x9e3779b1,
+  fxAssign: {},
+  sandboxMode: "template",
+  freeformElements: [],
+  templateSockets: {},
 };
+
+/** Derives the canonical SandboxRecipe from LabState for compatibility auditing, Relation Map, and export. */
+export function toSandboxRecipe(lab: LabState): SandboxRecipe {
+  const slots = resolveLabSlots(lab.animationIds);
+  const activeCursor =
+    slots.cursor[0] ??
+    lab.animationIds.find((id) => getDraggableMeta(id)?.provides === "cursor") ??
+    null;
+
+  return {
+    mode: lab.sandboxMode,
+    templateId: lab.template,
+    globals: {
+      theme: lab.styleId,
+      layout: lab.layoutId,
+      backdrop: slots.heroBgPrimary,
+      texture: lab.textureId,
+      typography: lab.typographyId,
+      cursor: activeCursor,
+      audio: lab.audioId,
+    },
+    regions: {
+      freeform: lab.freeformElements,
+    },
+    templateSockets: lab.templateSockets,
+    activeAnimationIds: lab.animationIds,
+    activePatternIds: lab.patternIds,
+    activeTelemetryIds: lab.telemetryIds,
+    activeMotifIds: lab.motifIds,
+  };
+}
 
 export interface LabPairEdge {
   a: string;
@@ -321,14 +386,25 @@ export function pickRandomCompatibleMix(excludeStyleId?: string): {
     };
   }
 
-  const count = Math.min(picked.pairedAnims.length, Math.random() > 0.45 ? 4 : 3);
+  const count = Math.min(picked.pairedAnims.length, Math.random() > 0.45 ? 3 : 2);
   const chosen: string[] = [];
+  let heavyCount = 0;
+  let continuousCount = 0;
+  let cursorCount = 0;
+
   for (const anim of shuffle(picked.pairedAnims)) {
+    const meta = getDraggableMeta(anim.id);
+    if (meta?.perfWeight === 3 && heavyCount >= 1) continue;
+    if (meta?.continuousMotion && continuousCount >= 2) continue;
+    if (meta?.exclusivityGroup === "cursor" && cursorCount >= 1) continue;
     const clashesChosen = chosen.some(
       (id) => getRelationStatus(id, anim.id) === "clashes"
     );
     if (!clashesChosen) {
       chosen.push(anim.id);
+      if (meta?.perfWeight === 3) heavyCount += 1;
+      if (meta?.continuousMotion) continuousCount += 1;
+      if (meta?.exclusivityGroup === "cursor") cursorCount += 1;
       if (chosen.length >= count) break;
     }
   }
@@ -472,7 +548,8 @@ export function buildLabShadcnCommand(
   telemetryIds: string[] = [],
   patternIds: string[] = [],
   motifIds: string[] = [],
-  audioId: string | null = null
+  audioId: string | null = null,
+  fxAssign: FxAssign = {}
 ): string {
   const items: string[] = [];
   const style = nodeById.get(styleId);
@@ -509,7 +586,11 @@ export function buildLabShadcnCommand(
     const anim = nodeById.get(id);
     if (anim) items.push(anim.registryItem);
   }
-  return getShadcnAddCommand(items);
+  const cmd = getShadcnAddCommand(items);
+  const fxLines = formatFxLinkLines(fxAssign);
+  return fxLines.length > 0
+    ? [cmd, ...fxLines.map((l) => `# effect link: ${l.replace(/`/g, "")}`)].join("\n")
+    : cmd;
 }
 
 export function buildLabAgentPrompt(
@@ -524,7 +605,8 @@ export function buildLabAgentPrompt(
   telemetryIds: string[] = [],
   patternIds: string[] = [],
   motifIds: string[] = [],
-  audioId: string | null = null
+  audioId: string | null = null,
+  fxAssign: FxAssign = {}
 ): string {
   const style = nodeById.get(styleId) as StyleNode | undefined;
   const layout = layoutId
@@ -562,7 +644,8 @@ export function buildLabAgentPrompt(
     telemetryIds,
     patternIds,
     motifIds,
-    audioId
+    audioId,
+    fxAssign
   );
 
   const animLines =
@@ -668,6 +751,15 @@ export function buildLabAgentPrompt(
     animLines
   );
 
+  const fxLines = formatFxLinkLines(fxAssign);
+  if (fxLines.length > 0) {
+    lines.push(
+      ``,
+      `Explicit effect links (applied exactly as listed):`,
+      ...fxLines.map((l) => `- ${l}`)
+    );
+  }
+
   if (clashSection) lines.push(clashSection);
 
   lines.push(
@@ -689,6 +781,8 @@ export function buildLabAgentPrompt(
 export interface ParsedUrlState {
   tab: ActiveTab | null;
   lab: LabState;
+  openRelationMap: boolean;
+  focusRelationNodeId: string | null;
 }
 
 const VALID_TABS = new Set<ActiveTab>([
@@ -696,19 +790,51 @@ const VALID_TABS = new Set<ActiveTab>([
   "styles",
   "patterns",
   "foundations",
-  "relations",
   "labs",
   "references",
 ]);
 
 export function readUrlState(): ParsedUrlState {
   if (typeof window === "undefined") {
-    return { tab: null, lab: DEFAULT_LAB_STATE };
+    return {
+      tab: null,
+      lab: DEFAULT_LAB_STATE,
+      openRelationMap: false,
+      focusRelationNodeId: null,
+    };
   }
 
   const params = new URLSearchParams(window.location.search);
-  const rawTab = params.get("tab") as ActiveTab | null;
-  const tab = rawTab && VALID_TABS.has(rawTab) ? rawTab : null;
+  const rawTab = params.get("tab");
+  const hash = window.location.hash.replace(/^#\/?/, "").trim();
+  const isLegacyRelationsUrl =
+    rawTab === "relations" ||
+    hash === "relations" ||
+    hash.startsWith("relations/");
+
+  if (isLegacyRelationsUrl) {
+    const hashFocus = hash.startsWith("relations/") ? hash.slice("relations/".length) : null;
+    const paramFocus = params.get("focus") ?? params.get("style");
+    const focusCandidate = hashFocus || paramFocus;
+    const focusRelationNodeId =
+      focusCandidate && nodeById.has(focusCandidate) ? focusCandidate : null;
+
+    const rawStyle = params.get("style");
+    const validStyle =
+      rawStyle && nodeById.get(rawStyle)?.kind === "style"
+        ? rawStyle
+        : DEFAULT_LAB_STATE.styleId;
+
+    return {
+      tab: "labs",
+      openRelationMap: true,
+      focusRelationNodeId,
+      lab: { ...DEFAULT_LAB_STATE, styleId: validStyle, seed: newSeed() },
+    };
+  }
+
+  const tab =
+    rawTab && VALID_TABS.has(rawTab as ActiveTab) ? (rawTab as ActiveTab) : null;
 
   const rawStyle = params.get("style");
   const validStyle =
@@ -812,8 +938,15 @@ export function readUrlState(): ParsedUrlState {
         ? "tablet"
         : "desktop";
 
+  const rawMode = params.get("mode");
+  const sandboxMode: "template" | "freeform" =
+    rawMode === "freeform" ? "freeform" : "template";
+  const extras = loadPersistedSandboxExtras();
+
   return {
     tab,
+    openRelationMap: params.get("relmap") === "1",
+    focusRelationNodeId: null,
     lab: {
       styleId: validStyle,
       layoutId,
@@ -829,6 +962,12 @@ export function readUrlState(): ParsedUrlState {
       template,
       backdropOpacity: DEFAULT_LAB_STATE.backdropOpacity,
       viewport,
+      // A URL seed reproduces a shared variation; a missing seed rolls a fresh one.
+      seed: parseSeed(params.get("seed")) ?? newSeed(),
+      fxAssign: parseFxParam(params.get("fx")),
+      sandboxMode,
+      freeformElements: extras.freeformElements,
+      templateSockets: extras.templateSockets,
     },
   };
 }
@@ -864,14 +1003,25 @@ export function buildLabShareUrl(lab: LabState): string {
   if (lab.viewport !== "desktop") {
     url.searchParams.set("vp", lab.viewport);
   }
+  url.searchParams.set("seed", formatSeed(lab.seed));
+  const fx = formatFxParam(lab.fxAssign);
+  if (fx) url.searchParams.set("fx", fx);
+  if (lab.sandboxMode === "freeform") url.searchParams.set("mode", "freeform");
   return url.toString();
 }
 
-export function syncUrlState(tab: ActiveTab, lab: LabState): void {
+export function syncUrlState(
+  tab: ActiveTab,
+  lab: LabState
+): void {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
   if (tab === "labs") {
     url.searchParams.set("tab", "labs");
+    if (lab.sandboxMode === "freeform") url.searchParams.set("mode", "freeform");
+    else url.searchParams.delete("mode");
+    url.searchParams.delete("relmap");
+    url.searchParams.delete("focus");
     url.searchParams.set("style", lab.styleId);
     if (lab.layoutId) url.searchParams.set("lay", lab.layoutId);
     else url.searchParams.delete("lay");
@@ -915,7 +1065,14 @@ export function syncUrlState(tab: ActiveTab, lab: LabState): void {
     } else {
       url.searchParams.delete("vp");
     }
+    url.searchParams.set("seed", formatSeed(lab.seed));
+    const fx = formatFxParam(lab.fxAssign);
+    if (fx) url.searchParams.set("fx", fx);
+    else url.searchParams.delete("fx");
+    url.searchParams.delete("pins");
+    url.searchParams.delete("str");
   } else {
+    url.searchParams.delete("seed");
     url.searchParams.delete("style");
     url.searchParams.delete("lay");
     url.searchParams.delete("anims");
@@ -929,6 +1086,10 @@ export function syncUrlState(tab: ActiveTab, lab: LabState): void {
     url.searchParams.delete("pat");
     url.searchParams.delete("mot");
     url.searchParams.delete("aud");
+    url.searchParams.delete("links");
+    url.searchParams.delete("fx");
+    url.searchParams.delete("pins");
+    url.searchParams.delete("str");
     if (tab === "animations") {
       url.searchParams.delete("tab");
     } else {
@@ -936,4 +1097,27 @@ export function syncUrlState(tab: ActiveTab, lab: LabState): void {
     }
   }
   window.history.replaceState(null, "", url.toString());
+}
+
+/** Mix signature: changes here are "mix changes" that re-roll the variation seed. */
+function mixSignature(lab: LabState): string {
+  return [
+    lab.styleId,
+    lab.layoutId ?? "",
+    lab.template,
+    lab.animationIds.join(","),
+    lab.patternIds.join(","),
+    lab.motifIds.join(","),
+    fxAssignKey(lab.fxAssign),
+  ].join("|");
+}
+
+/**
+ * If `next` changed the mix but kept the previous seed, return `next` with a fresh seed.
+ * Explicit seed changes (Reroll button) and non-mix tweaks (viewport, opacity) pass through.
+ */
+export function reseedOnMixChange(prev: LabState, next: LabState): LabState {
+  if (next.seed !== prev.seed) return next;
+  if (mixSignature(prev) === mixSignature(next)) return next;
+  return { ...next, seed: newSeed() };
 }

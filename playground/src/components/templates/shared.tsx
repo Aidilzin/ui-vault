@@ -1,10 +1,11 @@
-import { useMemo, useState, type RefObject } from "react";
+import { useId, useMemo, useState, type RefObject } from "react";
 import { RefreshCw } from "lucide-react";
 import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
 import { vaultRelations } from "../../lib/vault-data";
 import { renderTelemetryWidget } from "../foundations/registry";
+import { ComponentFx } from "../lab-fx";
 import { BrailleSpinner } from "@vault/motifs/braille-spinner";
 import { OrbitalRingLoader } from "@vault/motifs/orbital-ring-loader";
 import { SteppedBlockLoader } from "@vault/motifs/stepped-block-loader";
@@ -251,6 +252,27 @@ export const LANDING_FEATURES: FeatureItem[] = [
     desc: "Continuous 60fps compositor profiling that flags main-thread layout thrash before code reaches production.",
     metric: "0ms JANK",
   },
+  {
+    id: "contrast-gate",
+    tag: "04 // DESIGN OPS",
+    title: "Contrast Guard Rails",
+    desc: "Every accent, surface and ink pairing is audited against WCAG AA before a token ever leaves the registry.",
+    metric: "AA+ GATED",
+  },
+  {
+    id: "region-failover",
+    tag: "05 // ROUTING",
+    title: "Atomic Region Failover",
+    desc: "Health-weighted traffic shifting drains an unhealthy PoP in a single deterministic step, with no dropped sessions.",
+    metric: "<2s DRAIN",
+  },
+  {
+    id: "budget-alerts",
+    tag: "06 // OBSERVABILITY",
+    title: "Budget Drift Alerts",
+    desc: "Compositor, memory and egress budgets are tracked per release so regressions surface as diffs, not incidents.",
+    metric: "3 SIGNALS",
+  },
 ];
 
 export const WORKBENCH_NAV = [
@@ -461,7 +483,7 @@ export function TelemetryBand({
             fontSize: 10,
             fontWeight: 600,
             letterSpacing: "0.08em",
-            color: theme.accentText,
+            color: theme.accentTextSurface,
           }}
         >
           LIVE TELEMETRY ({telemetryIds.length})
@@ -503,10 +525,12 @@ export function TelemetryBand({
               background: theme.elevated,
             }}
           >
-            {renderTelemetryWidget(telId, {
-              seed: telemetrySeed,
-              reducedMotion,
-            })}
+            <ComponentFx id={telId}>
+              {renderTelemetryWidget(telId, {
+                seed: telemetrySeed,
+                reducedMotion,
+              })}
+              </ComponentFx>
           </div>
         ))}
       </div>
@@ -654,7 +678,13 @@ export function CapabilitiesHardStateSection({
   theme,
   epoch,
   inspectSlots,
+  cardVariant,
+  cardCount,
 }: {
+  /** Layout-plan card arrangement (data-layout). Omit for the original grid. */
+  cardVariant?: string;
+  /** Layout-plan card count; slices `features` when set. */
+  cardCount?: number;
   sectionTitle?: string;
   features: FeatureItem[];
   cardIds: string[];
@@ -703,6 +733,8 @@ export function CapabilitiesHardStateSection({
       theme={theme}
       epoch={epoch}
       inspectSlots={inspectSlots}
+      variant={cardVariant}
+      count={cardCount}
     />
   );
 
@@ -857,6 +889,9 @@ export function StudioArtFrame({
   caption?: string;
   style?: import("react").CSSProperties;
 }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const gridId = `grid-${variant}-${uid}`;
+  const glowId = `glow-${variant}-${uid}`;
   return (
     <div
       className="dummy-art-frame"
@@ -876,7 +911,7 @@ export function StudioArtFrame({
         style={{ width: "100%", height: "100%", display: "block" }}
       >
         <defs>
-          <pattern id={`grid-${variant}`} width="32" height="32" patternUnits="userSpaceOnUse">
+          <pattern id={gridId} width="32" height="32" patternUnits="userSpaceOnUse">
             <path
               d="M 32 0 L 0 0 0 32"
               fill="none"
@@ -884,7 +919,7 @@ export function StudioArtFrame({
               strokeWidth="1"
             />
           </pattern>
-          <radialGradient id={`glow-${variant}`} cx="28%" cy="24%" r="72%">
+          <radialGradient id={glowId} cx="28%" cy="24%" r="72%">
             <stop offset="0%" stopColor="var(--fui-accent, #38bdf8)" stopOpacity="0.34" />
             <stop offset="60%" stopColor="var(--fui-accent, #38bdf8)" stopOpacity="0.06" />
             <stop offset="100%" stopColor="var(--fui-canvas, #0f1115)" stopOpacity="0" />
@@ -892,8 +927,8 @@ export function StudioArtFrame({
         </defs>
 
         <rect width="640" height="400" fill="var(--fui-surface, #15181e)" />
-        <rect width="640" height="400" fill={`url(#grid-${variant})`} />
-        <rect width="640" height="400" fill={`url(#glow-${variant})`} />
+        <rect width="640" height="400" fill={`url(#${gridId})`} />
+        <rect width="640" height="400" fill={`url(#${glowId})`} />
 
         {variant === "monolith-02" ? (
           <>

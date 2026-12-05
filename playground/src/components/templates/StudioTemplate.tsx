@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Menu } from "lucide-react";
 import { SharedElementMorph } from "@vault/animations/page-flow/shared-element-morph";
 import { CursorMediaList } from "@vault/animations/page-flow/cursor-media-list";
@@ -24,6 +24,7 @@ import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
 import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
 import { SerialBarcodeTag } from "@vault/motifs/serial-barcode-tag";
 import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
+import { FxTarget, useLayoutPlan } from "../lab-fx";
 import { LabBackdropLayer } from "../LabBackdropLayer";
 import {
   AmbientSectionWrap,
@@ -114,6 +115,39 @@ export function StudioTemplate({
   const hasStatusBeacon = motifIds.includes("status-beacon-pill");
   const hasKbdCap = motifIds.includes("tactile-kbd-cap");
   const activeLoaderMotifs = getActiveLoaderMotifIds(motifIds);
+
+  // Seeded layout plan for the home route (hero variant, work grid, middle block order).
+  const plan = useLayoutPlan("studio", {
+    active: {
+      telemetry: telemetryIds.length > 0 || slots.metrics.length > 0,
+      marquee: slots.marqueeBand.length > 0,
+      work: true,
+      morph: hasSharedMorph,
+      cursor: hasCursorList,
+      track: hasHorizontalTrack,
+      craft:
+        hasBeforeAfter ||
+        hasOpticalZoom ||
+        hasScratchReveal ||
+        hasClipReveal ||
+        hasConnectorBeam ||
+        hasTargetBracket,
+      curtain: hasCurtainStack,
+      chapter: hasChapterMorph,
+      ruler: hasRuler,
+      fleuron: hasFleuron,
+    },
+  });
+  const workVariant = plan.variants.work;
+  const MASONRY_ASPECTS = ["4 / 5", "16 / 10", "1 / 1", "5 / 4"];
+  const workAspect = (idx: number) =>
+    workVariant === "masonry"
+      ? MASONRY_ASPECTS[idx % MASONRY_ASPECTS.length]
+      : workVariant === "rows"
+        ? "4 / 3"
+        : workVariant === "big"
+          ? "21 / 9"
+          : "16 / 10";
 
   const activeProject =
     studioRoute.view === "work"
@@ -270,7 +304,7 @@ export function StudioTemplate({
                 fontFamily: theme.fontMono,
                 fontSize: 10,
                 letterSpacing: "0.1em",
-                color: theme.accentText,
+                color: theme.accentTextSurface,
                 fontWeight: 700,
                 textTransform: "uppercase",
               }}
@@ -360,7 +394,7 @@ export function StudioTemplate({
                     fontFamily: theme.fontMono,
                     fontSize: 10,
                     fontWeight: 700,
-                    color: theme.accentText,
+                    color: theme.accentTextSurface,
                     letterSpacing: "0.06em",
                   }}
                 >
@@ -394,6 +428,512 @@ export function StudioTemplate({
       </section>
     </AmbientSectionWrap>
   );
+
+  const sections: Record<string, () => ReactNode> = {
+    telemetry: () => (
+      <>
+                {telemetryIds.length > 0 ? (
+                  <TelemetryBand
+                    theme={theme}
+                    telemetryIds={telemetryIds}
+                    telemetrySeed={telemetrySeed}
+                    reducedMotion={reducedMotion}
+                    onSimulateTelemetry={onSimulateTraffic}
+                  />
+                ) : slots.metrics.length > 0 ? (
+                  <DummyMetricsBar
+                    metricIds={slots.metrics}
+                    items={STUDIO_METRICS}
+                    theme={theme}
+                    epoch={epoch}
+                    inspectSlots={inspectSlots}
+                    trafficPulse={trafficPulse}
+                    onSimulateTraffic={onSimulateTraffic}
+                  />
+                ) : null}
+      </>
+    ),
+    marquee: () => (
+      <>
+                <DummyMarqueeBand
+                  marqueeIds={slots.marqueeBand}
+                  items={MARQUEE_ITEMS_BY_TEMPLATE.studio}
+                  theme={theme}
+                  inspectSlots={inspectSlots}
+                />
+      </>
+    ),
+    ruler: () => (
+      <>
+                {hasRuler && (
+                  <div style={{ padding: "2px 0" }}>
+                    <MeasurementRuler />
+                  </div>
+                )}
+      </>
+    ),
+    work: () => (
+      <>
+                {/* Selected Work Showcase — Upgrades Seamlessly into Active Showcase Reel */}
+                <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "baseline",
+                      gap: 10,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div>
+                      <span
+                        style={{
+                          fontFamily: theme.fontMono,
+                          fontSize: 10,
+                          color: theme.accentTextSurface,
+                          fontWeight: 700,
+                          letterSpacing: "0.08em",
+                        }}
+                      >
+                        SELECTED WORK // 2025–2026
+                      </span>
+                      <h2
+                        style={{
+                          margin: "3px 0 0",
+                          fontFamily: theme.fontHeading,
+                          fontSize: 22,
+                          color: theme.ink,
+                        }}
+                      >
+                        Commissions &amp; Exhibitions
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateStudioRoute({ view: "archive" }, "INDEX ARCHIVE")}
+                      style={{
+                        appearance: "none",
+                        border: "none",
+                        background: "transparent",
+                        cursor: "pointer",
+                        fontFamily: theme.fontMono,
+                        fontSize: 10,
+                        color: theme.accentTextSurface,
+                        fontWeight: 600,
+                      }}
+                    >
+                      VIEW ALL (04) →
+                    </button>
+                  </div>
+
+                  {hasCoverflow ? (
+                    <SlotInspectorWrap
+                      slot="showcase-reel"
+                      activeIds={["coverflow-carousel"]}
+                      inspectSlots={inspectSlots}
+                    >
+                      <div
+                        data-cursor="view"
+                        style={{
+                          padding: "20px 12px",
+                          border: `${theme.borderWidth} solid ${theme.border}`,
+                          borderRadius: theme.radius,
+                          background: theme.surface,
+                        }}
+                      >
+                        <CoverflowCarousel
+                          items={STUDIO_PROJECTS.map((p) => ({
+                            id: p.slug,
+                            title: p.title,
+                            subtitle: `${p.index} · ${p.category}`,
+                            accent: theme.accent,
+                          }))}
+                          initialIndex={1}
+                          onSelect={(item) => openProject(item.id)}
+                        />
+                      </div>
+                    </SlotInspectorWrap>
+                  ) : hasAccordion ? (
+                    <SlotInspectorWrap
+                      slot="showcase-reel"
+                      activeIds={["accordion-gallery"]}
+                      inspectSlots={inspectSlots}
+                    >
+                      <AccordionGallery
+                        items={STUDIO_PROJECTS.map((p) => ({
+                          id: p.slug,
+                          title: p.title,
+                          subtitle: `${p.client} · ${p.year}`,
+                          accent: theme.accentTextSurface,
+                        }))}
+                        onSelect={(item) => openProject(item.id)}
+                      />
+                    </SlotInspectorWrap>
+                  ) : hasStackedDeck ? (
+                    <SlotInspectorWrap
+                      slot="showcase-reel"
+                      activeIds={["stacked-card-deck"]}
+                      inspectSlots={inspectSlots}
+                    >
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+                          gap: 18,
+                          alignItems: "center",
+                          padding: 18,
+                          border: `${theme.borderWidth} solid ${theme.border}`,
+                          borderRadius: theme.radius,
+                          background: theme.surface,
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "center" }}>
+                          <StackedCardDeck
+                            items={STUDIO_PROJECTS.map((p) => ({
+                              id: p.slug,
+                              tag: `${p.index} // ${p.category.toUpperCase()}`,
+                              title: p.title,
+                              body: p.summary,
+                            }))}
+                          />
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                          <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700 }}>
+                            FEATURED MONOGRAPHS
+                          </span>
+                          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: theme.surfaceMuted }}>
+                            Browse recent commissions from our Zürich and Tokyo studios, spanning
+                            instrumentation decks, type foundries, and spatial exhibitions.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => openProject(STUDIO_PROJECTS[0].slug)}
+                            style={{
+                              alignSelf: "flex-start",
+                              appearance: "none",
+                              cursor: "pointer",
+                              padding: "6px 12px",
+                              borderRadius: theme.radius,
+                              border: `1px solid ${theme.borderStrong}`,
+                              background: theme.accent,
+                              color: theme.accentInk,
+                              fontFamily: theme.fontMono,
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                            }}
+                          >
+                            Open Lead Case Study →
+                          </button>
+                        </div>
+                      </div>
+                    </SlotInspectorWrap>
+                  ) : (
+                    <div className="dummy-studio-project-grid" data-work={workVariant}>
+                      {STUDIO_PROJECTS.map((project, projectIdx) => (
+                        <FxTarget
+                          key={project.slug}
+                          id={`studio.work.${project.slug}`}
+                          kind="card"
+                          index={projectIdx}
+                        >
+                        <button
+                          type="button"
+                          data-cursor="view"
+                          data-studio-project={project.slug}
+                          className="dummy-studio-project-card"
+                          onClick={() => openProject(project.slug)}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            background: theme.surface,
+                            color: theme.surfaceInk,
+                            border: `${theme.borderWidth} solid ${theme.border}`,
+                            borderRadius: theme.radius,
+                            boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
+                          }}
+                        >
+                          {hasHudBrackets ? (
+                            <HudCornerBrackets size={10} label={`${project.index} // ${project.slug.toUpperCase()}`}>
+                              <StudioArtFrame
+                                variant={project.slug}
+                                aspect={workAspect(projectIdx)}
+                                caption={`${project.index} // ${project.category.toUpperCase()}`}
+                              />
+                            </HudCornerBrackets>
+                          ) : (
+                            <StudioArtFrame
+                              variant={project.slug}
+                              aspect={workAspect(projectIdx)}
+                              caption={`${project.index} // ${project.category.toUpperCase()}`}
+                            />
+                          )}
+                          <div className="dummy-studio-project-body">
+                            <div
+                              style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "baseline",
+                                gap: 8,
+                              }}
+                            >
+                              <h3
+                                style={{
+                                  margin: 0,
+                                  fontFamily: theme.fontHeading,
+                                  fontSize: 17,
+                                  color: theme.surfaceInk,
+                                }}
+                              >
+                                {project.title}
+                              </h3>
+                              <span
+                                style={{
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                  fontFamily: theme.fontMono,
+                                  fontSize: 10,
+                                  color: theme.surfaceMuted,
+                                }}
+                              >
+                                {project.year}
+                                <ArrowUpRight size={13} />
+                              </span>
+                            </div>
+                            <p
+                              style={{
+                                margin: "6px 0 0",
+                                fontSize: 12.5,
+                                lineHeight: 1.5,
+                                color: theme.surfaceMuted,
+                              }}
+                            >
+                              {project.summary}
+                            </p>
+                          </div>
+                        </button>
+                        </FxTarget>
+                      ))}
+                    </div>
+                  )}
+
+                  {hasFolderFan && (
+                    <SlotInspectorWrap
+                      slot="showcase-reel"
+                      activeIds={["folder-paper-fan"]}
+                      inspectSlots={inspectSlots}
+                    >
+                      <div
+                        style={{
+                          padding: 20,
+                          border: `1px solid ${theme.border}`,
+                          borderRadius: theme.radius,
+                          background: theme.surface,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 16,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div>
+                          <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700 }}>
+                            STUDIO DOSSIER
+                          </span>
+                          <h3 style={{ margin: "4px 0", fontFamily: theme.fontHeading, fontSize: 17 }}>
+                            2026 Capabilities &amp; Press Kit
+                          </h3>
+                          <p style={{ margin: 0, fontSize: 12.5, color: theme.surfaceMuted, maxWidth: "42ch" }}>
+                            Hover to inspect studio methodology, pricing tiers, and archival press sheets.
+                          </p>
+                        </div>
+                        <FolderPaperFan
+                          label="PRESS KIT"
+                          sheets={["CAPABILITIES", "CASE STUDIES", "COLOPHON"]}
+                          accentColor={theme.accent}
+                        />
+                      </div>
+                    </SlotInspectorWrap>
+                  )}
+
+                  {hasPerspectiveBook && (
+                    <SlotInspectorWrap
+                      slot="showcase-reel"
+                      activeIds={["perspective-book"]}
+                      inspectSlots={inspectSlots}
+                    >
+                      <div
+                        style={{
+                          padding: 20,
+                          border: `1px solid ${theme.border}`,
+                          borderRadius: theme.radius,
+                          background: theme.surface,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 16,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div>
+                          <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700 }}>
+                            PRINTED EDITION
+                          </span>
+                          <h3 style={{ margin: "4px 0", fontFamily: theme.fontHeading, fontSize: 17 }}>
+                            Kinetik Spatial Monograph Vol. 04
+                          </h3>
+                          <p style={{ margin: 0, fontSize: 12.5, color: theme.surfaceMuted, maxWidth: "42ch" }}>
+                            320-page Swiss-bound volume documenting our optical grids and motion grammar.
+                          </p>
+                        </div>
+                        <PerspectiveBook
+                          title="KINETIK VOL. 04"
+                          subtitle="Spatial Motion Monograph"
+                          coverColor={theme.accent}
+                        />
+                      </div>
+                    </SlotInspectorWrap>
+                  )}
+                </section>
+      </>
+    ),
+    morph: () => (
+      <>
+                {/* Shared Element Morph (if active) */}
+                {hasSharedMorph && (
+                  <SlotInspectorWrap
+                    slot="route-transition"
+                    activeIds={["shared-element-morph"]}
+                    inspectSlots={inspectSlots}
+                  >
+                    <SharedElementMorph
+                      contained
+                      reducedMotion={reducedMotion}
+                      items={STUDIO_PROJECTS.slice(0, 3).map((p) => ({
+                        id: p.slug,
+                        tag: `${p.index} // ${p.category.toUpperCase()}`,
+                        title: p.title,
+                        subtitle: p.client,
+                        summary: p.narrative,
+                        accent: p.palette,
+                      }))}
+                    />
+                  </SlotInspectorWrap>
+                )}
+      </>
+    ),
+    cursor: () => (
+      <>
+                {/* Cursor Media List Index (if active) */}
+                {hasCursorList && (
+                  <SlotInspectorWrap
+                    slot="showcase-reel"
+                    activeIds={["cursor-media-list"]}
+                    inspectSlots={inspectSlots}
+                  >
+                    <div data-cursor="view">
+                      <CursorMediaList
+                        reducedMotion={reducedMotion}
+                        items={STUDIO_PROJECTS.map((p) => ({
+                          id: p.slug,
+                          index: p.index,
+                          title: p.title,
+                          category: p.category,
+                          year: p.year,
+                          palette: p.palette,
+                        }))}
+                        onSelect={(item) => openProject(item.id)}
+                      />
+                    </div>
+                  </SlotInspectorWrap>
+                )}
+      </>
+    ),
+    track: () => (
+      <>
+                {/* Horizontal Scroll Track (if active) */}
+                {hasHorizontalTrack && (
+                  <SlotInspectorWrap
+                    slot="scroll-fx"
+                    activeIds={["horizontal-scroll-track"]}
+                    inspectSlots={inspectSlots}
+                  >
+                    <div data-cursor="drag">
+                      <HorizontalScrollTrack
+                        scrollContainerRef={browserScrollRef}
+                        reducedMotion={reducedMotion}
+                        items={STUDIO_PROJECTS.map((p) => ({
+                          id: p.slug,
+                          label: `${p.index} // ${p.category.toUpperCase()}`,
+                          title: p.title,
+                          meta: p.aspect,
+                        }))}
+                      />
+                    </div>
+                  </SlotInspectorWrap>
+                )}
+      </>
+    ),
+    craft: () => (
+      <>
+                {/* Visual Engineering / Craft Inspection Plate (if active on home) */}
+                {(hasBeforeAfter || hasOpticalZoom || hasScratchReveal || hasClipReveal || hasConnectorBeam || hasTargetBracket) && (
+                  <section className="dummy-studio-craft-split">
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8, justifyContent: "center" }}>
+                      <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700, letterSpacing: "0.08em" }}>
+                        CRAFT &amp; PROCESS // DETAIL STUDY
+                      </span>
+                      <h3 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 20, color: theme.ink }}>
+                        From structural grid to shipped motion
+                      </h3>
+                      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: theme.inkMuted }}>
+                        Every commission starts from strict 1px architectural wireframes and
+                        advances through compositor-native typography, optical pacing, and
+                        contrast verification before launch.
+                      </p>
+                    </div>
+                    <div>
+                      {renderInspectionPlate("aether-01", "Aether Instrument")}
+                    </div>
+                  </section>
+                )}
+      </>
+    ),
+    curtain: () => (
+      <>
+                {/* Curtain Stack Sections (if active) */}
+                {hasCurtainStack && (
+                  <SlotInspectorWrap
+                    slot="scroll-fx"
+                    activeIds={["curtain-stack-sections"]}
+                    inspectSlots={inspectSlots}
+                  >
+                    <CurtainStackSections
+                      scrollContainerRef={browserScrollRef}
+                      reducedMotion={reducedMotion}
+                    />
+                  </SlotInspectorWrap>
+                )}
+      </>
+    ),
+    chapter: () => (
+      <>
+                {/* Chapter Theme Morph (if pattern active) */}
+                {hasChapterMorph && (
+                  <ChapterThemeMorph scrollContainerRef={browserScrollRef} />
+                )}
+      </>
+    ),
+    fleuron: () => (
+      <>
+                {hasFleuron && (
+                  <div style={{ display: "flex", justifyContent: "center", padding: "6px 0" }}>
+                    <EditorialFleuron />
+                  </div>
+                )}
+      </>
+    ),
+  };
 
   const mainCanvas = (
     <div
@@ -468,7 +1008,7 @@ export function StudioTemplate({
               fontSize: 10.5,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
-              color: studioRoute.view === "home" ? theme.accentText : theme.surfaceMuted,
+              color: studioRoute.view === "home" ? theme.accentTextSurface : theme.surfaceMuted,
               fontWeight: studioRoute.view === "home" ? 700 : 500,
               padding: "4px 6px",
               textDecoration: studioRoute.view === "home" ? "underline" : "none",
@@ -490,7 +1030,7 @@ export function StudioTemplate({
               fontSize: 10.5,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
-              color: studioRoute.view === "archive" ? theme.accentText : theme.surfaceMuted,
+              color: studioRoute.view === "archive" ? theme.accentTextSurface : theme.surfaceMuted,
               fontWeight: studioRoute.view === "archive" ? 700 : 500,
               padding: "4px 6px",
               textDecoration: studioRoute.view === "archive" ? "underline" : "none",
@@ -542,6 +1082,7 @@ export function StudioTemplate({
           {/* Media-First Monumental Studio Hero */}
           <section
             className="dummy-hero dummy-studio-hero"
+            data-hero={plan.variants.hero}
             data-profile={theme.profile}
             style={{ borderBottom: `${theme.borderWidth} solid ${theme.border}` }}
           >
@@ -594,13 +1135,15 @@ export function StudioTemplate({
               </div>
 
               <div data-cursor="invert">
-                <ComposedHeroTitle
-                  titleIds={slots.heroTitle}
-                  text="Choreographed digital spaces built to endure."
-                  theme={theme}
-                  epoch={epoch}
-                  inspectSlots={inspectSlots}
-                />
+                <FxTarget id="studio.heading.hero" kind="heading">
+                  <ComposedHeroTitle
+                    titleIds={slots.heroTitle}
+                    text="Choreographed digital spaces built to endure."
+                    theme={theme}
+                    epoch={epoch}
+                    inspectSlots={inspectSlots}
+                  />
+                </FxTarget>
               </div>
 
               <div className="dummy-studio-hero-meta-row">
@@ -637,8 +1180,8 @@ export function StudioTemplate({
                 }
               />
 
-              {/* Full-Bleed Hero Showreel Artwork Stage */}
-              {(() => {
+              {/* Hero Showreel Artwork Stage (omitted by the type-only giant variant) */}
+              {plan.variants.hero !== "giant" && (() => {
                 const heroFrame = (
                   <div
                     className="dummy-studio-hero-stage"
@@ -663,19 +1206,19 @@ export function StudioTemplate({
                   >
                     <StudioArtFrame
                       variant="aether-01"
-                      aspect="21 / 9"
+                      aspect={plan.variants.hero === "split" ? "5 / 4" : "21 / 9"}
                       caption="SHOWREEL 2026 // AETHER INSTRUMENT — 01:42"
                     />
                   </div>
                 );
                 return hasHudBrackets ? (
-                  <div style={{ width: "100%", marginTop: 10 }}>
+                  <div className="dummy-studio-hero-media" style={{ width: "100%", marginTop: 10 }}>
                     <HudCornerBrackets size={14} label="SHOWREEL // 2026">
                       {heroFrame}
                     </HudCornerBrackets>
                   </div>
                 ) : (
-                  heroFrame
+                  <div className="dummy-studio-hero-media">{heroFrame}</div>
                 );
               })()}
             </div>
@@ -689,468 +1232,16 @@ export function StudioTemplate({
               reducedMotion={reducedMotion}
               inspectSlots={inspectSlots}
             >
-              <div className="dummy-sections-gap">
-                {telemetryIds.length > 0 ? (
-                  <TelemetryBand
-                    theme={theme}
-                    telemetryIds={telemetryIds}
-                    telemetrySeed={telemetrySeed}
-                    reducedMotion={reducedMotion}
-                    onSimulateTelemetry={onSimulateTraffic}
-                  />
-                ) : slots.metrics.length > 0 ? (
-                  <DummyMetricsBar
-                    metricIds={slots.metrics}
-                    items={STUDIO_METRICS}
-                    theme={theme}
-                    epoch={epoch}
-                    inspectSlots={inspectSlots}
-                    trafficPulse={trafficPulse}
-                    onSimulateTraffic={onSimulateTraffic}
-                  />
-                ) : null}
-
-                <DummyMarqueeBand
-                  marqueeIds={slots.marqueeBand}
-                  items={MARQUEE_ITEMS_BY_TEMPLATE.studio}
-                  theme={theme}
-                  inspectSlots={inspectSlots}
-                />
-
-                {hasRuler && (
-                  <div style={{ padding: "2px 0" }}>
-                    <MeasurementRuler />
-                  </div>
-                )}
-
-                {/* Selected Work Showcase — Upgrades Seamlessly into Active Showcase Reel */}
-                <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "baseline",
-                      gap: 10,
-                      flexWrap: "wrap",
-                    }}
-                  >
-                    <div>
-                      <span
-                        style={{
-                          fontFamily: theme.fontMono,
-                          fontSize: 10,
-                          color: theme.accentText,
-                          fontWeight: 700,
-                          letterSpacing: "0.08em",
-                        }}
-                      >
-                        SELECTED WORK // 2025–2026
-                      </span>
-                      <h2
-                        style={{
-                          margin: "3px 0 0",
-                          fontFamily: theme.fontHeading,
-                          fontSize: 22,
-                          color: theme.ink,
-                        }}
-                      >
-                        Commissions &amp; Exhibitions
-                      </h2>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onNavigateStudioRoute({ view: "archive" }, "INDEX ARCHIVE")}
-                      style={{
-                        appearance: "none",
-                        border: "none",
-                        background: "transparent",
-                        cursor: "pointer",
-                        fontFamily: theme.fontMono,
-                        fontSize: 10,
-                        color: theme.accentText,
-                        fontWeight: 600,
-                      }}
-                    >
-                      VIEW ALL (04) →
-                    </button>
-                  </div>
-
-                  {hasCoverflow ? (
-                    <SlotInspectorWrap
-                      slot="showcase-reel"
-                      activeIds={["coverflow-carousel"]}
-                      inspectSlots={inspectSlots}
-                    >
-                      <div
-                        data-cursor="view"
-                        style={{
-                          padding: "20px 12px",
-                          border: `${theme.borderWidth} solid ${theme.border}`,
-                          borderRadius: theme.radius,
-                          background: theme.surface,
-                        }}
-                      >
-                        <CoverflowCarousel
-                          items={STUDIO_PROJECTS.map((p) => ({
-                            id: p.slug,
-                            title: p.title,
-                            subtitle: `${p.index} · ${p.category}`,
-                            accent: theme.accent,
-                          }))}
-                          initialIndex={1}
-                          onSelect={(item) => openProject(item.id)}
-                        />
-                      </div>
-                    </SlotInspectorWrap>
-                  ) : hasAccordion ? (
-                    <SlotInspectorWrap
-                      slot="showcase-reel"
-                      activeIds={["accordion-gallery"]}
-                      inspectSlots={inspectSlots}
-                    >
-                      <AccordionGallery
-                        items={STUDIO_PROJECTS.map((p) => ({
-                          id: p.slug,
-                          title: p.title,
-                          subtitle: `${p.client} · ${p.year}`,
-                          accent: theme.accentText,
-                        }))}
-                        onSelect={(item) => openProject(item.id)}
-                      />
-                    </SlotInspectorWrap>
-                  ) : hasStackedDeck ? (
-                    <SlotInspectorWrap
-                      slot="showcase-reel"
-                      activeIds={["stacked-card-deck"]}
-                      inspectSlots={inspectSlots}
-                    >
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
-                          gap: 18,
-                          alignItems: "center",
-                          padding: 18,
-                          border: `${theme.borderWidth} solid ${theme.border}`,
-                          borderRadius: theme.radius,
-                          background: theme.surface,
-                        }}
-                      >
-                        <div style={{ display: "flex", justifyContent: "center" }}>
-                          <StackedCardDeck
-                            items={STUDIO_PROJECTS.map((p) => ({
-                              id: p.slug,
-                              tag: `${p.index} // ${p.category.toUpperCase()}`,
-                              title: p.title,
-                              body: p.summary,
-                            }))}
-                          />
-                        </div>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                          <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700 }}>
-                            FEATURED MONOGRAPHS
-                          </span>
-                          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: theme.surfaceMuted }}>
-                            Browse recent commissions from our Zürich and Tokyo studios, spanning
-                            instrumentation decks, type foundries, and spatial exhibitions.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => openProject(STUDIO_PROJECTS[0].slug)}
-                            style={{
-                              alignSelf: "flex-start",
-                              appearance: "none",
-                              cursor: "pointer",
-                              padding: "6px 12px",
-                              borderRadius: theme.radius,
-                              border: `1px solid ${theme.borderStrong}`,
-                              background: theme.accent,
-                              color: theme.accentInk,
-                              fontFamily: theme.fontMono,
-                              fontSize: 10.5,
-                              fontWeight: 700,
-                            }}
-                          >
-                            Open Lead Case Study →
-                          </button>
-                        </div>
-                      </div>
-                    </SlotInspectorWrap>
-                  ) : (
-                    <div className="dummy-studio-project-grid">
-                      {STUDIO_PROJECTS.map((project) => (
-                        <button
-                          key={project.slug}
-                          type="button"
-                          data-cursor="view"
-                          data-studio-project={project.slug}
-                          className="dummy-studio-project-card"
-                          onClick={() => openProject(project.slug)}
-                          style={{
-                            background: theme.surface,
-                            color: theme.surfaceInk,
-                            border: `${theme.borderWidth} solid ${theme.border}`,
-                            borderRadius: theme.radius,
-                            boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-                          }}
-                        >
-                          {hasHudBrackets ? (
-                            <HudCornerBrackets size={10} label={`${project.index} // ${project.slug.toUpperCase()}`}>
-                              <StudioArtFrame
-                                variant={project.slug}
-                                aspect="16 / 10"
-                                caption={`${project.index} // ${project.category.toUpperCase()}`}
-                              />
-                            </HudCornerBrackets>
-                          ) : (
-                            <StudioArtFrame
-                              variant={project.slug}
-                              aspect="16 / 10"
-                              caption={`${project.index} // ${project.category.toUpperCase()}`}
-                            />
-                          )}
-                          <div className="dummy-studio-project-body">
-                            <div
-                              style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "baseline",
-                                gap: 8,
-                              }}
-                            >
-                              <h3
-                                style={{
-                                  margin: 0,
-                                  fontFamily: theme.fontHeading,
-                                  fontSize: 17,
-                                  color: theme.surfaceInk,
-                                }}
-                              >
-                                {project.title}
-                              </h3>
-                              <span
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 4,
-                                  fontFamily: theme.fontMono,
-                                  fontSize: 10,
-                                  color: theme.surfaceMuted,
-                                }}
-                              >
-                                {project.year}
-                                <ArrowUpRight size={13} />
-                              </span>
-                            </div>
-                            <p
-                              style={{
-                                margin: "6px 0 0",
-                                fontSize: 12.5,
-                                lineHeight: 1.5,
-                                color: theme.surfaceMuted,
-                              }}
-                            >
-                              {project.summary}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {hasFolderFan && (
-                    <SlotInspectorWrap
-                      slot="showcase-reel"
-                      activeIds={["folder-paper-fan"]}
-                      inspectSlots={inspectSlots}
-                    >
-                      <div
-                        style={{
-                          padding: 20,
-                          border: `1px solid ${theme.border}`,
-                          borderRadius: theme.radius,
-                          background: theme.surface,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 16,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <div>
-                          <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700 }}>
-                            STUDIO DOSSIER
-                          </span>
-                          <h3 style={{ margin: "4px 0", fontFamily: theme.fontHeading, fontSize: 17 }}>
-                            2026 Capabilities &amp; Press Kit
-                          </h3>
-                          <p style={{ margin: 0, fontSize: 12.5, color: theme.surfaceMuted, maxWidth: "42ch" }}>
-                            Hover to inspect studio methodology, pricing tiers, and archival press sheets.
-                          </p>
-                        </div>
-                        <FolderPaperFan
-                          label="PRESS KIT"
-                          sheets={["CAPABILITIES", "CASE STUDIES", "COLOPHON"]}
-                          accentColor={theme.accent}
-                        />
-                      </div>
-                    </SlotInspectorWrap>
-                  )}
-
-                  {hasPerspectiveBook && (
-                    <SlotInspectorWrap
-                      slot="showcase-reel"
-                      activeIds={["perspective-book"]}
-                      inspectSlots={inspectSlots}
-                    >
-                      <div
-                        style={{
-                          padding: 20,
-                          border: `1px solid ${theme.border}`,
-                          borderRadius: theme.radius,
-                          background: theme.surface,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 16,
-                          flexWrap: "wrap",
-                        }}
-                      >
-                        <div>
-                          <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700 }}>
-                            PRINTED EDITION
-                          </span>
-                          <h3 style={{ margin: "4px 0", fontFamily: theme.fontHeading, fontSize: 17 }}>
-                            Kinetik Spatial Monograph Vol. 04
-                          </h3>
-                          <p style={{ margin: 0, fontSize: 12.5, color: theme.surfaceMuted, maxWidth: "42ch" }}>
-                            320-page Swiss-bound volume documenting our optical grids and motion grammar.
-                          </p>
-                        </div>
-                        <PerspectiveBook
-                          title="KINETIK VOL. 04"
-                          subtitle="Spatial Motion Monograph"
-                          coverColor={theme.accent}
-                        />
-                      </div>
-                    </SlotInspectorWrap>
-                  )}
-                </section>
-
-                {/* Shared Element Morph (if active) */}
-                {hasSharedMorph && (
-                  <SlotInspectorWrap
-                    slot="route-transition"
-                    activeIds={["shared-element-morph"]}
-                    inspectSlots={inspectSlots}
-                  >
-                    <SharedElementMorph
-                      contained
-                      reducedMotion={reducedMotion}
-                      items={STUDIO_PROJECTS.slice(0, 3).map((p) => ({
-                        id: p.slug,
-                        tag: `${p.index} // ${p.category.toUpperCase()}`,
-                        title: p.title,
-                        subtitle: p.client,
-                        summary: p.narrative,
-                        accent: p.palette,
-                      }))}
-                    />
-                  </SlotInspectorWrap>
-                )}
-
-                {/* Cursor Media List Index (if active) */}
-                {hasCursorList && (
-                  <SlotInspectorWrap
-                    slot="showcase-reel"
-                    activeIds={["cursor-media-list"]}
-                    inspectSlots={inspectSlots}
-                  >
-                    <div data-cursor="view">
-                      <CursorMediaList
-                        reducedMotion={reducedMotion}
-                        items={STUDIO_PROJECTS.map((p) => ({
-                          id: p.slug,
-                          index: p.index,
-                          title: p.title,
-                          category: p.category,
-                          year: p.year,
-                          palette: p.palette,
-                        }))}
-                        onSelect={(item) => openProject(item.id)}
-                      />
-                    </div>
-                  </SlotInspectorWrap>
-                )}
-
-                {/* Horizontal Scroll Track (if active) */}
-                {hasHorizontalTrack && (
-                  <SlotInspectorWrap
-                    slot="scroll-fx"
-                    activeIds={["horizontal-scroll-track"]}
-                    inspectSlots={inspectSlots}
-                  >
-                    <div data-cursor="drag">
-                      <HorizontalScrollTrack
-                        scrollContainerRef={browserScrollRef}
-                        reducedMotion={reducedMotion}
-                        items={STUDIO_PROJECTS.map((p) => ({
-                          id: p.slug,
-                          label: `${p.index} // ${p.category.toUpperCase()}`,
-                          title: p.title,
-                          meta: p.aspect,
-                        }))}
-                      />
-                    </div>
-                  </SlotInspectorWrap>
-                )}
-
-                {/* Visual Engineering / Craft Inspection Plate (if active on home) */}
-                {(hasBeforeAfter || hasOpticalZoom || hasScratchReveal || hasClipReveal || hasConnectorBeam || hasTargetBracket) && (
-                  <section className="dummy-studio-craft-split">
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8, justifyContent: "center" }}>
-                      <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
-                        CRAFT &amp; PROCESS // DETAIL STUDY
-                      </span>
-                      <h3 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 20, color: theme.ink }}>
-                        From structural grid to shipped motion
-                      </h3>
-                      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: theme.inkMuted }}>
-                        Every commission starts from strict 1px architectural wireframes and
-                        advances through compositor-native typography, optical pacing, and
-                        contrast verification before launch.
-                      </p>
-                    </div>
-                    <div>
-                      {renderInspectionPlate("aether-01", "Aether Instrument")}
-                    </div>
-                  </section>
-                )}
-
-                {/* Curtain Stack Sections (if active) */}
-                {hasCurtainStack && (
-                  <SlotInspectorWrap
-                    slot="scroll-fx"
-                    activeIds={["curtain-stack-sections"]}
-                    inspectSlots={inspectSlots}
-                  >
-                    <CurtainStackSections
-                      scrollContainerRef={browserScrollRef}
-                      reducedMotion={reducedMotion}
-                    />
-                  </SlotInspectorWrap>
-                )}
-
-                {/* Chapter Theme Morph (if pattern active) */}
-                {hasChapterMorph && (
-                  <ChapterThemeMorph scrollContainerRef={browserScrollRef} />
-                )}
-
-                {hasFleuron && (
-                  <div style={{ display: "flex", justifyContent: "center", padding: "6px 0" }}>
-                    <EditorialFleuron />
-                  </div>
-                )}
+              <div
+                className="dummy-sections-gap"
+                data-plan="true"
+                data-bands={plan.rhythm.bands}
+                data-align={plan.rhythm.align}
+                style={plan.cssVars as CSSProperties}
+              >
+                {plan.order.map((key) => (
+                  <Fragment key={key}>{sections[key]?.()}</Fragment>
+                ))}
               </div>
             </DummyScrollFxSection>
           </div>
@@ -1183,7 +1274,7 @@ export function StudioTemplate({
               <span>Back to Work</span>
             </button>
 
-            <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
+            <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700, letterSpacing: "0.08em" }}>
               CASE STUDY {activeProject.index} // {activeProject.year}
             </span>
           </div>
@@ -1216,7 +1307,7 @@ export function StudioTemplate({
             </div>
             <div>
               <span style={{ color: theme.inkMuted }}>CATEGORY</span>
-              <strong style={{ color: theme.accentText }}>{activeProject.category}</strong>
+              <strong style={{ color: theme.accentTextSurface }}>{activeProject.category}</strong>
             </div>
           </div>
 
@@ -1267,7 +1358,7 @@ export function StudioTemplate({
                 <div style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.surfaceMuted }}>
                   {m.label.toUpperCase()}
                 </div>
-                <div style={{ fontFamily: theme.fontHeading, fontSize: 20, fontWeight: 700, color: theme.accentText, marginTop: 4 }}>
+                <div style={{ fontFamily: theme.fontHeading, fontSize: 20, fontWeight: 700, color: theme.accentTextSurface, marginTop: 4 }}>
                   {m.value}
                 </div>
               </div>
@@ -1322,7 +1413,7 @@ export function StudioTemplate({
         <section className="dummy-studio-case-study" data-testid="studio-archive-view">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <div>
-              <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
+              <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700, letterSpacing: "0.08em" }}>
                 CHRONOLOGICAL INDEX // 2025–2026
               </span>
               <h1 style={{ margin: "4px 0 0", fontFamily: theme.fontHeading, fontSize: 24, color: theme.ink }}>

@@ -4,7 +4,6 @@ import {
   BookOpen,
   Blocks,
   FlaskConical,
-  GitFork,
   Grid2x2,
   Layers,
   PauseCircle,
@@ -32,7 +31,6 @@ export type ActiveTab =
   | "styles"
   | "patterns"
   | "foundations"
-  | "relations"
   | "labs"
   | "references";
 
@@ -82,7 +80,7 @@ export function TopCommandBar({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [searchQuery, onSearchChange]);
 
-  const isLocalFilterTab = activeTab === "labs" || activeTab === "relations";
+  const isLocalFilterTab = activeTab === "labs";
   const foundationsCount =
     textureNodes.length +
     typographyNodes.length +
@@ -147,17 +145,6 @@ export function TopCommandBar({
             <span className="cmd-tab-label-full">Foundations</span>
             <span className="cmd-tab-label-short">Found.</span>
             <span className="cmd-tab-count">{foundationsCount}</span>
-          </button>
-
-          <button
-            type="button"
-            className="cmd-tab"
-            data-active={activeTab === "relations"}
-            onClick={() => onTabChange("relations")}
-          >
-            <GitFork size={13} />
-            <span className="cmd-tab-label-full">Relations</span>
-            <span className="cmd-tab-label-short">Rels</span>
           </button>
 
           <button

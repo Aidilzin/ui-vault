@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { ScrollspyRail } from "@vault/patterns/scrollspy-rail/scrollspy-rail";
 import { ChapterThemeMorph } from "@vault/patterns/chapter-theme-morph/chapter-theme-morph";
 import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
@@ -21,6 +21,7 @@ import {
   DummyScrollProgress,
   SlotInspectorWrap,
 } from "../DummySiteSlots";
+import { ComponentFx, FxTarget, useLayoutPlan } from "../lab-fx";
 import {
   ActiveLoaderMotifs,
   BlueprintComparisonArt,
@@ -30,12 +31,13 @@ import {
   type DummyTemplateProps,
 } from "./shared";
 
-const ESSAY_SECTIONS = [
-  { id: "abstract", label: "01. Abstract", body: "On structural honesty and reading calm." },
-  { id: "typography-measure", label: "02. Measure & Rhythm", body: "Why 62 characters remains the ergonomic ceiling." },
-  { id: "motion-grammar", label: "03. Motion Grammar", body: "Treating spring damping as typographic punctuation." },
-  { id: "colophon", label: "04. Colophon", body: "Typesetting metadata and archival notes." },
-];
+/** Chapter metadata keyed by layout-plan section key; numbering follows the seeded order. */
+const ESSAY_CHAPTERS: Record<string, { id: string; title: string; body: string }> = {
+  abstract: { id: "abstract", title: "Abstract", body: "On structural honesty and reading calm." },
+  measure: { id: "typography-measure", title: "Measure & Rhythm", body: "Why 62 characters remains the ergonomic ceiling." },
+  motion: { id: "motion-grammar", title: "Motion Grammar", body: "Treating spring damping as typographic punctuation." },
+  colophon: { id: "colophon", title: "Colophon", body: "Typesetting metadata and archival notes." },
+};
 
 export function EditorialTemplate({
   theme,
@@ -74,9 +76,318 @@ export function EditorialTemplate({
   const activeLoaderMotifs = getActiveLoaderMotifIds(motifIds);
 
   const bodyFontSize = fontScale === "large" ? 16.5 : fontScale === "compact" ? 13.5 : 15;
-  const activeTocId = ESSAY_SECTIONS.some((s) => s.id === activeSection)
+  const plan = useLayoutPlan("editorial", {
+    active: { ruler: hasRuler },
+  });
+  const chapterKeys = plan.order.filter((k) => k in ESSAY_CHAPTERS);
+  const chapterNo = (key: string) => `0${chapterKeys.indexOf(key) + 1}`;
+  const essaySections = chapterKeys.map((k) => ({
+    id: ESSAY_CHAPTERS[k].id,
+    label: `${chapterNo(k)}. ${ESSAY_CHAPTERS[k].title}`,
+    body: ESSAY_CHAPTERS[k].body,
+  }));
+  // Figure numbers follow reading order (the measure plate and the telemetry figures can swap).
+  const motionFirst = chapterKeys.indexOf("motion") < chapterKeys.indexOf("measure");
+  const figMeasure = motionFirst ? telemetryIds.length + 1 : 1;
+  const figTelBase = motionFirst ? 1 : 2;
+  const activeTocId = essaySections.some((s) => s.id === activeSection)
     ? activeSection
     : "abstract";
+
+  const sections: Record<string, () => ReactNode> = {
+    abstract: () => (
+      <>
+          <section
+            id="abstract"
+            data-section-anchor="abstract"
+            className="dummy-section-anchor dummy-ed-chapter"
+          >
+            <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700, letterSpacing: "0.08em" }}>
+              ESSAY NO. 14 // BY ELENA VOGEL
+            </div>
+
+            <FxTarget id="editorial.heading.title" kind="heading">
+              <ComposedHeroTitle
+                titleIds={slots.heroTitle}
+                text="Typography, Friction & Honest Surfaces"
+                theme={theme}
+                epoch={epoch}
+                inspectSlots={inspectSlots}
+                className="dummy-editorial-h1"
+              />
+            </FxTarget>
+
+            <p className="dummy-ed-deck" style={{ color: theme.inkMuted }}>
+              An inquiry into how exposed 1px hairlines, disciplined 62-character
+              measure, and restrained kinetic choreography restore reading calm to
+              contemporary software.
+            </p>
+
+            <p className={`dummy-ed-prose${plan.flags.dropcap ? " dummy-ed-dropcap" : ""}`} style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              Good interfaces rarely announce their cleverness. Like Swiss print monographs
+              from the late 1960s, the most durable digital reading environments derive
+              their authority from proportion, contrast, and deliberate negative space
+              rather than ornamental chrome. When every typographic rule aligns to a
+              predictable baseline, the reader’s eye settles immediately into the argument.
+            </p>
+
+            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              Yet modern web applications frequently mistake density for utility. Card
+              shadows compete with headings, bright accents fail legibility on pale paper
+              grounds, and unchoreographed layout shifts break attention mid-sentence.
+            </p>
+          </section>
+      </>
+    ),
+    divider: () => (
+      <>
+          {hasFleuron ? (
+            <div style={{ display: "flex", justifyContent: "center", padding: "8px 0" }}>
+              <EditorialFleuron />
+            </div>
+          ) : (
+            <hr style={{ border: 0, borderTop: `1px solid ${theme.border}`, margin: "8px 0" }} />
+          )}
+      </>
+    ),
+    measure: () => (
+      <>
+          <section
+            id="typography-measure"
+            data-section-anchor="typography-measure"
+            className="dummy-section-anchor dummy-ed-chapter"
+          >
+            <FxTarget id="editorial.heading.measure" kind="heading">
+              <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 21, color: theme.ink }}>
+                {chapterNo("measure")}. Measure, Rhythm &amp; Surface Honesty
+              </h2>
+            </FxTarget>
+
+            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              Constraining prose to a sixty-two character column is not nostalgia for
+              lead type; it is a biomechanical accommodation. Combined with tabular numerals
+              for marginalia and crisp semantic borders, the reading surface stays legible
+              whether rendered on warm archival paper or deep nocturnal ink.
+            </p>
+
+            {/* Full-Width Editorial Pull Quote */}
+            {plan.flags.pullquote && (
+            <FxTarget id="editorial.panel.pullquote" kind="panel">
+              <blockquote
+                className="dummy-ed-pullquote"
+                style={{
+                  borderLeft: `3px solid ${theme.accentTextSurface}`,
+                  background: theme.surface,
+                  color: theme.surfaceInk,
+                  borderRadius: theme.radius,
+                }}
+              >
+                “Restraint is not the absence of motion or texture; it is the decision to
+                reserve kinetic emphasis for moments that genuinely clarify structure.”
+              </blockquote>
+            </FxTarget>
+            )}
+
+            {/* Captioned Inline Figure 01 — Visual Inspection Plate */}
+            <FxTarget id="editorial.figure.1" kind="media">
+            <figure className="dummy-ed-figure" data-testid="editorial-figure-1">
+              {hasBeforeAfter ? (
+                <SlotInspectorWrap
+                  slot="visual-plate"
+                  activeIds={["before-after-curtain"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <BeforeAfterCurtain
+                    beforeLabel="STRUCTURAL GRID"
+                    afterLabel="TYPESET PROOF"
+                    accentColor={theme.accent}
+                    beforeContent={<BlueprintComparisonArt mode="wireframe" title="62ch Baseline Grid" />}
+                    afterContent={<BlueprintComparisonArt mode="rendered" title="Optical Kerning Proof" />}
+                    style={{ minHeight: 200, borderRadius: theme.radius }}
+                  />
+                </SlotInspectorWrap>
+              ) : hasOpticalZoom ? (
+                <SlotInspectorWrap
+                  slot="visual-plate"
+                  activeIds={["optical-zoom-lens"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <OpticalZoomLens accentColor={theme.accent} zoomFactor={2.1}>
+                    <EditorialPlateArt
+                      plateNumber={`FIG. 0${figMeasure}`}
+                      title="Optical Serif Counter & Baseline Alignment"
+                    />
+                  </OpticalZoomLens>
+                </SlotInspectorWrap>
+              ) : hasScratchReveal ? (
+                <SlotInspectorWrap
+                  slot="visual-plate"
+                  activeIds={["scratch-reveal-card"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <ScratchRevealCard
+                    secretText="EDITION XIV · ARCHIVAL PROOF"
+                    subtitle="Metallic Foil Proof"
+                  />
+                </SlotInspectorWrap>
+              ) : hasClipReveal ? (
+                <SlotInspectorWrap
+                  slot="scroll-fx"
+                  activeIds={["clip-reveal-media"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <ClipRevealMedia
+                    scrollContainerRef={browserScrollRef}
+                    reducedMotion={reducedMotion}
+                    caption={`FIG. 0${figMeasure} // SCROLL-REVEALED SPECIMEN PLATE`}
+                  >
+                    <EditorialPlateArt
+                      plateNumber={`FIG. 0${figMeasure}`}
+                      title="Optical Serif Counter & Baseline Alignment"
+                    />
+                  </ClipRevealMedia>
+                </SlotInspectorWrap>
+              ) : hasHudBrackets ? (
+                <HudCornerBrackets size={11} label={`FIG. 0${figMeasure}`}>
+                  <EditorialPlateArt
+                    plateNumber={`FIG. 0${figMeasure}`}
+                    title="Optical Serif Counter & Baseline Alignment"
+                  />
+                </HudCornerBrackets>
+              ) : (
+                <EditorialPlateArt
+                  plateNumber={`FIG. 0${figMeasure}`}
+                  title="Optical Serif Counter & Baseline Alignment"
+                />
+              )}
+              <figcaption style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.inkMuted }}>
+                Fig. 0{figMeasure} — Baseline grid geometry and optical character proportion across light and dark grounds.
+              </figcaption>
+            </figure>
+            </FxTarget>
+          </section>
+      </>
+    ),
+    ruler: () => (
+      <>
+          {hasRuler && (
+            <div style={{ padding: "4px 0" }}>
+              <MeasurementRuler />
+            </div>
+          )}
+      </>
+    ),
+    motion: () => (
+      <>
+          <section
+            id="motion-grammar"
+            data-section-anchor="motion-grammar"
+            className="dummy-section-anchor dummy-ed-chapter"
+          >
+            <FxTarget id="editorial.heading.physics" kind="heading">
+              <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 21, color: theme.ink }}>
+                {chapterNo("motion")}. Physics as Editorial Punctuation
+              </h2>
+            </FxTarget>
+
+            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              When motion respects reduced-motion preferences and stays bound strictly to
+              compositor properties, transitions stop feeling theatrical and begin working
+              like punctuation marks. A gentle clip-path reveal acts as a paragraph break;
+              a sticky table of contents anchors spatial memory across long essays.
+            </p>
+
+            {/* Captioned Telemetry Figures (when telemetry widgets are active) */}
+            {telemetryIds.length > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {telemetryIds.map((telId, idx) => (
+                  <FxTarget key={telId} id={`editorial.figure.tel.${telId}`} kind="media">
+                  <figure
+                    className="dummy-ed-figure"
+                    data-testid={`editorial-telemetry-fig-${idx + 2}`}
+                  >
+                    <div
+                      style={{
+                        padding: 14,
+                        border: `1px solid ${theme.border}`,
+                        borderRadius: theme.radius,
+                        background: theme.surface,
+                      }}
+                    >
+                      <ComponentFx id={telId}>
+                        {renderTelemetryWidget(telId, {
+                          seed: telemetrySeed,
+                          reducedMotion,
+                        })}
+                      </ComponentFx>
+                    </div>
+                    <figcaption style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.inkMuted }}>
+                      Fig. 0{idx + figTelBase} — Empirical compositor telemetry measured across responsive reading viewports.
+                    </figcaption>
+                  </figure>
+                  </FxTarget>
+                ))}
+              </div>
+            )}
+
+            {hasChapterMorph && (
+              <ChapterThemeMorph scrollContainerRef={browserScrollRef} />
+            )}
+          </section>
+      </>
+    ),
+    colophon: () => (
+      <>
+          <AmbientSectionWrap
+            ambientIds={slots.ambientSection}
+            theme={theme}
+            inspectSlots={inspectSlots}
+            swatches={[
+              { label: "ISSUE 14", bg: theme.surface, ink: theme.surfaceInk },
+              { label: "62CH GRID", bg: theme.accent, ink: theme.accentInk },
+              { label: "FORMA PRESS", bg: theme.elevated, ink: theme.surfaceInk },
+            ]}
+          >
+            <section
+              id="colophon"
+              data-section-anchor="colophon"
+              className="dummy-section-anchor dummy-ed-colophon"
+              style={{
+                borderTop: `${theme.borderWidth} solid ${theme.borderStrong}`,
+                background: theme.surface,
+                color: theme.surfaceInk,
+                borderRadius: theme.radius,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+                <div style={{ flex: 1, minWidth: 220 }}>
+                  <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentTextSurface, fontWeight: 700, letterSpacing: "0.08em" }}>
+                    {chapterNo("colophon")}. COLOPHON
+                  </div>
+                  <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.55, color: theme.surfaceMuted }}>
+                    Typeset in scoped CSS custom properties with automatic WCAG AA contrast
+                    verification. Published quarterly by Forma Journal in Zürich.
+                  </p>
+                  {hasBarcode && (
+                    <div style={{ marginTop: 12 }}>
+                      <SerialBarcodeTag code="ISSN-2049-14" />
+                    </div>
+                  )}
+                </div>
+
+                {hasPerspectiveBook && (
+                  <PerspectiveBook
+                    title="FORMA NO. 14"
+                    subtitle="Winter 2026 Print Edition"
+                    coverColor={theme.accent}
+                  />
+                )}
+              </div>
+            </section>
+          </AmbientSectionWrap>
+      </>
+    ),
+  };
 
   return (
     <div
@@ -108,7 +419,7 @@ export function EditorialTemplate({
               <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={14} />
             )}
           </span>
-          <span style={{ color: theme.accentText, fontWeight: 700 }}>8 MIN READ</span>
+          <span style={{ color: theme.accentTextSurface, fontWeight: 700 }}>8 MIN READ</span>
         </div>
 
         <div className="dummy-ed-masthead-main">
@@ -130,9 +441,9 @@ export function EditorialTemplate({
           </div>
 
           <nav className="dummy-ed-masthead-nav" aria-label="Essay sections">
-            {ESSAY_SECTIONS.map((sec) => (
+            {essaySections.map((sec) => (
+              <FxTarget key={sec.id} id={`editorial.nav.${sec.id}`} kind="nav-item">
               <button
-                key={sec.id}
                 type="button"
                 data-ed-nav={sec.id}
                 onClick={() => onNavigateSection(sec.id)}
@@ -144,7 +455,7 @@ export function EditorialTemplate({
                   fontFamily: theme.fontMono,
                   fontSize: 10,
                   letterSpacing: "0.04em",
-                  color: activeTocId === sec.id ? theme.accentText : theme.surfaceMuted,
+                  color: activeTocId === sec.id ? theme.accentTextSurface : theme.surfaceMuted,
                   fontWeight: activeTocId === sec.id ? 700 : 500,
                   textDecoration: activeTocId === sec.id ? "underline" : "none",
                   textUnderlineOffset: 4,
@@ -153,6 +464,7 @@ export function EditorialTemplate({
               >
                 {sec.label.replace(/^\d+\.\s*/, "")}
               </button>
+              </FxTarget>
             ))}
 
             {hasKbdCap && (
@@ -192,7 +504,11 @@ export function EditorialTemplate({
       />
 
       {/* Two-Column Editorial Reading Spread (Sticky TOC + 62ch Essay Column) */}
-      <div className="dummy-ed-spread">
+      <div
+        className="dummy-ed-spread"
+        data-toc={plan.variants.toc}
+        data-figure={plan.variants.figure}
+      >
         {/* Sticky Left Margin Rail */}
         <aside className="dummy-ed-margin" data-testid="editorial-toc-rail">
           <div className="dummy-ed-sticky-box">
@@ -202,7 +518,7 @@ export function EditorialTemplate({
                 fontSize: 9.5,
                 fontWeight: 700,
                 letterSpacing: "0.08em",
-                color: theme.accentText,
+                color: theme.accentTextSurface,
                 marginBottom: 8,
               }}
             >
@@ -210,7 +526,7 @@ export function EditorialTemplate({
             </div>
 
             <ScrollspyRail
-              sections={ESSAY_SECTIONS}
+              sections={essaySections}
               activeId={activeTocId}
               onJump={onNavigateSection}
             />
@@ -230,7 +546,7 @@ export function EditorialTemplate({
                   display: "block",
                   fontFamily: theme.fontMono,
                   fontSize: 9.5,
-                  color: theme.accentText,
+                  color: theme.accentTextSurface,
                   marginBottom: 4,
                 }}
               >
@@ -255,268 +571,15 @@ export function EditorialTemplate({
         </aside>
 
         {/* Main 62ch Long-Form Essay Column */}
-        <article className="dummy-ed-article" data-testid="editorial-essay-column">
-          <section
-            id="abstract"
-            data-section-anchor="abstract"
-            className="dummy-section-anchor dummy-ed-chapter"
-          >
-            <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
-              ESSAY NO. 14 // BY ELENA VOGEL
-            </div>
-
-            <ComposedHeroTitle
-              titleIds={slots.heroTitle}
-              text="Typography, Friction & Honest Surfaces"
-              theme={theme}
-              epoch={epoch}
-              inspectSlots={inspectSlots}
-              className="dummy-editorial-h1"
-            />
-
-            <p className="dummy-ed-deck" style={{ color: theme.inkMuted }}>
-              An inquiry into how exposed 1px hairlines, disciplined 62-character
-              measure, and restrained kinetic choreography restore reading calm to
-              contemporary software.
-            </p>
-
-            <p className="dummy-ed-prose dummy-ed-dropcap" style={{ fontSize: bodyFontSize, color: theme.ink }}>
-              Good interfaces rarely announce their cleverness. Like Swiss print monographs
-              from the late 1960s, the most durable digital reading environments derive
-              their authority from proportion, contrast, and deliberate negative space
-              rather than ornamental chrome. When every typographic rule aligns to a
-              predictable baseline, the reader’s eye settles immediately into the argument.
-            </p>
-
-            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
-              Yet modern web applications frequently mistake density for utility. Card
-              shadows compete with headings, bright accents fail legibility on pale paper
-              grounds, and unchoreographed layout shifts break attention mid-sentence.
-            </p>
-          </section>
-
-          {hasFleuron ? (
-            <div style={{ display: "flex", justifyContent: "center", padding: "8px 0" }}>
-              <EditorialFleuron />
-            </div>
-          ) : (
-            <hr style={{ border: 0, borderTop: `1px solid ${theme.border}`, margin: "8px 0" }} />
-          )}
-
-          {/* Chapter 02: Measure & Rhythm + Interactive Editorial Plate */}
-          <section
-            id="typography-measure"
-            data-section-anchor="typography-measure"
-            className="dummy-section-anchor dummy-ed-chapter"
-          >
-            <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 21, color: theme.ink }}>
-              02. Measure, Rhythm &amp; Surface Honesty
-            </h2>
-
-            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
-              Constraining prose to a sixty-two character column is not nostalgia for
-              lead type; it is a biomechanical accommodation. Combined with tabular numerals
-              for marginalia and crisp semantic borders, the reading surface stays legible
-              whether rendered on warm archival paper or deep nocturnal ink.
-            </p>
-
-            {/* Full-Width Editorial Pull Quote */}
-            <blockquote
-              className="dummy-ed-pullquote"
-              style={{
-                borderLeft: `3px solid ${theme.accentText}`,
-                background: theme.surface,
-                color: theme.surfaceInk,
-                borderRadius: theme.radius,
-              }}
-            >
-              “Restraint is not the absence of motion or texture; it is the decision to
-              reserve kinetic emphasis for moments that genuinely clarify structure.”
-            </blockquote>
-
-            {/* Captioned Inline Figure 01 — Visual Inspection Plate */}
-            <figure className="dummy-ed-figure" data-testid="editorial-figure-1">
-              {hasBeforeAfter ? (
-                <SlotInspectorWrap
-                  slot="visual-plate"
-                  activeIds={["before-after-curtain"]}
-                  inspectSlots={inspectSlots}
-                >
-                  <BeforeAfterCurtain
-                    beforeLabel="STRUCTURAL GRID"
-                    afterLabel="TYPESET PROOF"
-                    accentColor={theme.accent}
-                    beforeContent={<BlueprintComparisonArt mode="wireframe" title="62ch Baseline Grid" />}
-                    afterContent={<BlueprintComparisonArt mode="rendered" title="Optical Kerning Proof" />}
-                    style={{ minHeight: 200, borderRadius: theme.radius }}
-                  />
-                </SlotInspectorWrap>
-              ) : hasOpticalZoom ? (
-                <SlotInspectorWrap
-                  slot="visual-plate"
-                  activeIds={["optical-zoom-lens"]}
-                  inspectSlots={inspectSlots}
-                >
-                  <OpticalZoomLens accentColor={theme.accent} zoomFactor={2.1}>
-                    <EditorialPlateArt
-                      plateNumber="FIG. 01"
-                      title="Optical Serif Counter & Baseline Alignment"
-                    />
-                  </OpticalZoomLens>
-                </SlotInspectorWrap>
-              ) : hasScratchReveal ? (
-                <SlotInspectorWrap
-                  slot="visual-plate"
-                  activeIds={["scratch-reveal-card"]}
-                  inspectSlots={inspectSlots}
-                >
-                  <ScratchRevealCard
-                    secretText="EDITION XIV · ARCHIVAL PROOF"
-                    subtitle="Metallic Foil Proof"
-                  />
-                </SlotInspectorWrap>
-              ) : hasClipReveal ? (
-                <SlotInspectorWrap
-                  slot="scroll-fx"
-                  activeIds={["clip-reveal-media"]}
-                  inspectSlots={inspectSlots}
-                >
-                  <ClipRevealMedia
-                    scrollContainerRef={browserScrollRef}
-                    reducedMotion={reducedMotion}
-                    caption="FIG. 01 // SCROLL-REVEALED SPECIMEN PLATE"
-                  >
-                    <EditorialPlateArt
-                      plateNumber="FIG. 01"
-                      title="Optical Serif Counter & Baseline Alignment"
-                    />
-                  </ClipRevealMedia>
-                </SlotInspectorWrap>
-              ) : hasHudBrackets ? (
-                <HudCornerBrackets size={11} label="FIG. 01">
-                  <EditorialPlateArt
-                    plateNumber="FIG. 01"
-                    title="Optical Serif Counter & Baseline Alignment"
-                  />
-                </HudCornerBrackets>
-              ) : (
-                <EditorialPlateArt
-                  plateNumber="FIG. 01"
-                  title="Optical Serif Counter & Baseline Alignment"
-                />
-              )}
-              <figcaption style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.inkMuted }}>
-                Fig. 01 — Baseline grid geometry and optical character proportion across light and dark grounds.
-              </figcaption>
-            </figure>
-          </section>
-
-          {hasRuler && (
-            <div style={{ padding: "4px 0" }}>
-              <MeasurementRuler />
-            </div>
-          )}
-
-          {/* Chapter 03: Motion Grammar + Captioned Data Figures */}
-          <section
-            id="motion-grammar"
-            data-section-anchor="motion-grammar"
-            className="dummy-section-anchor dummy-ed-chapter"
-          >
-            <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 21, color: theme.ink }}>
-              03. Physics as Editorial Punctuation
-            </h2>
-
-            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
-              When motion respects reduced-motion preferences and stays bound strictly to
-              compositor properties, transitions stop feeling theatrical and begin working
-              like punctuation marks. A gentle clip-path reveal acts as a paragraph break;
-              a sticky table of contents anchors spatial memory across long essays.
-            </p>
-
-            {/* Captioned Telemetry Figures (when telemetry widgets are active) */}
-            {telemetryIds.length > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {telemetryIds.map((telId, idx) => (
-                  <figure
-                    key={telId}
-                    className="dummy-ed-figure"
-                    data-testid={`editorial-telemetry-fig-${idx + 2}`}
-                  >
-                    <div
-                      style={{
-                        padding: 14,
-                        border: `1px solid ${theme.border}`,
-                        borderRadius: theme.radius,
-                        background: theme.surface,
-                      }}
-                    >
-                      {renderTelemetryWidget(telId, {
-                        seed: telemetrySeed,
-                        reducedMotion,
-                      })}
-                    </div>
-                    <figcaption style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.inkMuted }}>
-                      Fig. 0{idx + 2} — Empirical compositor telemetry measured across responsive reading viewports.
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
-
-            {hasChapterMorph && (
-              <ChapterThemeMorph scrollContainerRef={browserScrollRef} />
-            )}
-          </section>
-
-          {/* Chapter 04: Colophon (AmbientSectionWrap when kinetic-card-trail active) */}
-          <AmbientSectionWrap
-            ambientIds={slots.ambientSection}
-            theme={theme}
-            inspectSlots={inspectSlots}
-            swatches={[
-              { label: "ISSUE 14", bg: theme.surface, ink: theme.surfaceInk },
-              { label: "62CH GRID", bg: theme.accent, ink: theme.accentInk },
-              { label: "FORMA PRESS", bg: theme.elevated, ink: theme.surfaceInk },
-            ]}
-          >
-            <section
-              id="colophon"
-              data-section-anchor="colophon"
-              className="dummy-section-anchor dummy-ed-colophon"
-              style={{
-                borderTop: `${theme.borderWidth} solid ${theme.borderStrong}`,
-                background: theme.surface,
-                color: theme.surfaceInk,
-                borderRadius: theme.radius,
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
-                <div style={{ flex: 1, minWidth: 220 }}>
-                  <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
-                    04. COLOPHON
-                  </div>
-                  <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.55, color: theme.surfaceMuted }}>
-                    Typeset in scoped CSS custom properties with automatic WCAG AA contrast
-                    verification. Published quarterly by Forma Journal in Zürich.
-                  </p>
-                  {hasBarcode && (
-                    <div style={{ marginTop: 12 }}>
-                      <SerialBarcodeTag code="ISSN-2049-14" />
-                    </div>
-                  )}
-                </div>
-
-                {hasPerspectiveBook && (
-                  <PerspectiveBook
-                    title="FORMA NO. 14"
-                    subtitle="Winter 2026 Print Edition"
-                    coverColor={theme.accent}
-                  />
-                )}
-              </div>
-            </section>
-          </AmbientSectionWrap>
+        <article
+          className="dummy-ed-article"
+          data-testid="editorial-essay-column"
+          data-figure={plan.variants.figure}
+          style={plan.cssVars as CSSProperties}
+        >
+          {plan.order.map((key) => (
+            <Fragment key={key}>{sections[key]?.()}</Fragment>
+          ))}
         </article>
       </div>
 

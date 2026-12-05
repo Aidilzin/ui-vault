@@ -118,7 +118,7 @@ export function LayoutShellOverride({
         ? WORKBENCH_CARDS
         : template === "editorial"
           ? EDITORIAL_ARTICLES
-          : LANDING_FEATURES;
+          : LANDING_FEATURES.slice(0, 3);
     const metrics =
       template === "workbench"
         ? WORKBENCH_METRICS

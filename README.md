@@ -17,7 +17,7 @@ A curated, zero-bloat registry of **253 design primitives** across 9 composable 
   <img src="docs/assets/playground-labs.png" alt="UI Vault Mix & Match Labs — 9-Layer Live Website Studio (AI Workbench Archetype)" width="100%" />
 </a>
 
-*Mix &amp; Match Labs renders live, container-responsive websites across 4 art-directed archetypes (**SaaS Landing**, **AI Workbench**, **Editorial**, and **Studio**) with native motif integration and real-time compatibility telemetry.*
+*Mix &amp; Match Labs is a live drag-and-drop Sandbox across 4 art-directed archetypes (**SaaS Landing**, **AI Workbench**, **Editorial**, and **Studio**) plus a clean **Freeform Stage**, nested element sockets, real-time compatibility auditing, and an embedded **Relation Map**.*
 
 ---
 
@@ -112,9 +112,9 @@ View all 23 hybrid recipes & copyable one-line `shadcn` install commands → [do
       <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=foundations">Foundations ↗</a></strong> — Textures, fluid typography, container-query layouts, telemetry charts, motifs, and Web Audio recipes.</sub>
     </td>
     <td width="50%">
-      <a href="https://aidilzin.github.io/ui-vault/?tab=relations"><img src="docs/assets/playground-relations.png" alt="UI Vault Astral 9-Layer Knowledge Graph and Mix Blueprint Composer" width="100%" /></a>
+      <a href="https://aidilzin.github.io/ui-vault/?tab=relations"><img src="docs/assets/playground-relations.png" alt="UI Vault Embedded Relation Map inside Labs Sandbox showing equipped nodes, synergies, clashes, and Proven Hybrids" width="100%" /></a>
       <br />
-      <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=relations">Astral Knowledge Graph &amp; Mix Composer ↗</a></strong> — Interactive 9-layer constellation with curved signal pulses, guided Blueprint Dock, Auto-Complete Mix, and 1-click launch into Labs.</sub>
+      <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=relations">Labs Relation Map ↗</a></strong> — Recipe-scoped interactive compatibility graph embedded directly inside Labs: inspect synergies and clashes around your active Sandbox stack, click any node to equip/swap it live, or load a Proven Hybrid preset.</sub>
     </td>
   </tr>
   <tr>

@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useDroppable } from "@dnd-kit/core";
 import {
   applyTypographyOverride,
   getScopedStageStyle,
   type ResolvedStyleTheme,
 } from "../lib/style-theme";
 import type { LabTemplateId, LabViewportMode } from "../lib/lab-helpers";
-import type { ResolvedLabSlots } from "../lib/lab-slots";
+import {
+  GLOBAL_SOCKETS,
+  type PlacedElement,
+  type ResolvedLabSlots,
+} from "../lib/lab-slots";
 import { nodeById, type TextureNode } from "../lib/vault-data";
 import type { ToastItem } from "@vault/animations/micro-feedback/stacked-toast-deck";
 import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
@@ -20,11 +25,14 @@ import {
   triggerVaultAudioById,
 } from "./foundations/registry";
 import { DummyFloatingDock, DummyOverlayPortal } from "./DummySiteSlots";
+import { ComponentFx, ScatterProvider } from "./lab-fx";
 import { LandingTemplate } from "./templates/LandingTemplate";
 import { WorkbenchTemplate } from "./templates/WorkbenchTemplate";
 import { EditorialTemplate } from "./templates/EditorialTemplate";
 import { StudioTemplate } from "./templates/StudioTemplate";
 import { LayoutShellOverride } from "./templates/LayoutShellOverride";
+import { FreeformStage, type FreeformPreset } from "./FreeformStage";
+import { useSandboxContext } from "./SocketComposer";
 import {
   STUDIO_MENU_LINKS,
   TOTAL_VAULT_ITEMS,
@@ -50,6 +58,14 @@ export interface DummySitePreviewProps {
   template: LabTemplateId;
   viewport: LabViewportMode;
   slots: ResolvedLabSlots;
+  /** Selected animation ids (feeds the seeded effect scatter). */
+  animationIds?: string[];
+  /** Variation seed from LabState (drives effect scatter; Part C layouts reuse it via rngFor(seed, "layout")). */
+  seed?: number;
+  /** Explicit effect links: effects forced onto every target of a kind / a component slot. */
+  fxAssign?: Record<string, string[]>;
+  /** Receives the combined variation summary (layout summary + scatter summary). */
+  onVariationSummary?: (summary: string) => void;
   backdropOpacity: number;
   inspectSlots: boolean;
   epoch: number;
@@ -68,7 +84,16 @@ export interface DummySitePreviewProps {
   triggerUndoEpoch?: number;
   onActiveSectionChange?: (section: string) => void;
   onStudioPathChange?: (path: string | null) => void;
+  sandboxMode?: "template" | "freeform";
+  freeformElements?: PlacedElement[];
+  onAddBlankHost?: (hostKind: "headline" | "card" | "cta") => void;
+  onLoadFreeformPreset?: (preset: FreeformPreset) => void;
+  onMoveFreeformElement?: (instanceId: string, dir: -1 | 1) => void;
+  onRemoveFreeformElement?: (instanceId: string) => void;
+  onClearFreeformStage?: () => void;
 }
+
+const EMPTY_IDS: string[] = [];
 
 const INTEGRATED_PATTERNS = new Set([
   "faceted-filter-bar",
@@ -104,6 +129,10 @@ export function DummySitePreview({
   template,
   viewport,
   slots,
+  animationIds = EMPTY_IDS,
+  seed = 0,
+  fxAssign,
+  onVariationSummary,
   backdropOpacity,
   inspectSlots,
   epoch,
@@ -122,9 +151,25 @@ export function DummySitePreview({
   triggerUndoEpoch = 0,
   onActiveSectionChange,
   onStudioPathChange,
+  sandboxMode = "template",
+  freeformElements = [],
+  onAddBlankHost,
+  onLoadFreeformPreset,
+  onMoveFreeformElement,
+  onRemoveFreeformElement,
+  onClearFreeformStage,
 }: DummySitePreviewProps) {
   const browserShellRef = useRef<HTMLDivElement>(null);
   const browserScrollRef = useRef<HTMLDivElement>(null);
+  const sandbox = useSandboxContext();
+  const { setNodeRef: setStageDropRef, isOver: isStageOver } = useDroppable({
+    id: "stage:global",
+    disabled: !(sandbox?.editMode ?? false),
+    data: {
+      scope: "global",
+      accepts: GLOBAL_SOCKETS,
+    },
+  });
 
   const [activeSection, setActiveSection] = useState("platform");
   const [deployStage, setDeployStage] = useState<DeployStage>("idle");
@@ -409,6 +454,16 @@ export function DummySitePreview({
     : patternIds.filter((id) => !INTEGRATED_PATTERNS.has(id));
 
   return (
+    <ScatterProvider
+      seed={seed}
+      animationIds={animationIds}
+      fxAssign={fxAssign}
+      theme={theme}
+      reducedMotion={reducedMotion}
+      epoch={epoch}
+      scrollRef={browserScrollRef}
+      onSummaryChange={onVariationSummary}
+    >
     <div
       ref={browserShellRef}
       className="dummy-browser-shell"
@@ -417,9 +472,13 @@ export function DummySitePreview({
       style={scopedStyle}
     >
       <div
-        ref={browserScrollRef}
+        ref={(node) => {
+          browserScrollRef.current = node;
+          setStageDropRef(node);
+        }}
         className="dummy-browser-viewport"
         data-testid="dummy-browser-viewport"
+        data-stage-over={isStageOver}
       >
         <div
           className={
@@ -512,7 +571,23 @@ export function DummySitePreview({
               </div>
             )}
 
-          {layoutId ? (
+          {sandboxMode === "freeform" ? (
+            <FreeformStage
+              theme={theme}
+              elements={freeformElements}
+              backdropId={slots.heroBgPrimary}
+              backdropOpacity={backdropOpacity}
+              telemetrySeed={telemetrySeed}
+              epoch={epoch}
+              reducedMotion={reducedMotion}
+              onAddBlankHost={onAddBlankHost ?? (() => {})}
+              onLoadPreset={onLoadFreeformPreset ?? (() => {})}
+              onMoveElement={onMoveFreeformElement ?? (() => {})}
+              onRemoveElement={onRemoveFreeformElement ?? (() => {})}
+              onClearStage={onClearFreeformStage ?? (() => {})}
+            />
+          ) : layoutId ? (
+            <ComponentFx id={layoutId}>
             <LayoutShellOverride
               layoutId={layoutId}
               template={template}
@@ -533,6 +608,7 @@ export function DummySitePreview({
               onNavigateStudioRoute={handleNavigateStudioRoute}
               onOpenStudioMenu={() => onStudioMenuOpenChange?.(true)}
             />
+            </ComponentFx>
           ) : (
             <>
               {osTitlebar}
@@ -566,7 +642,9 @@ export function DummySitePreview({
               }}
             >
               {extraBandPatterns.map((pId) => (
-                <div key={pId}>{renderPatternSandbox(pId)}</div>
+                <ComponentFx key={pId} id={pId}>
+                  <div>{renderPatternSandbox(pId)}</div>
+                </ComponentFx>
               ))}
             </section>
           )}
@@ -662,5 +740,6 @@ export function DummySitePreview({
         inspectSlots={inspectSlots}
       />
     </div>
+    </ScatterProvider>
   );
 }
