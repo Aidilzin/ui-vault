@@ -337,6 +337,26 @@ export function MixLabsStudio({
             </div>
 
             <div className="dummy-browser-controls">
+              {labState.layoutId && (
+                <button
+                  type="button"
+                  data-testid="layout-override-pill"
+                  className="pill-btn rel-mini-pill"
+                  data-active="true"
+                  title="A Layout shell is overriding the template grid. Click to clear back to the native template."
+                  onClick={() => handleSelectLayout(null)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    borderColor: "var(--fui-signal-active, #38bdf8)",
+                  }}
+                >
+                  <span>Layout Override: {labState.layoutId}</span>
+                  <X size={11} />
+                </button>
+              )}
+
               <div className="lab-vp-group" role="tablist" aria-label="Website content theme">
                 {TEMPLATE_OPTIONS.map((tpl) => (
                   <button

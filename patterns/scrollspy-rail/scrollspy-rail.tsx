@@ -8,6 +8,10 @@ export interface ScrollspySection {
 
 export interface ScrollspyRailProps {
   sections?: ScrollspySection[];
+  /** Controlled active section ID when syncing against an external scroll container. */
+  activeId?: string;
+  /** External jump handler — when provided, renders only the sticky TOC rail without an internal demo scroller. */
+  onJump?: (id: string) => void;
   className?: string;
 }
 
@@ -20,9 +24,12 @@ const DEFAULT_SECTIONS: ScrollspySection[] = [
 
 export function ScrollspyRail({
   sections = DEFAULT_SECTIONS,
+  activeId: controlledActiveId,
+  onJump,
   className = "",
 }: ScrollspyRailProps) {
-  const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
+  const [internalActiveId, setInternalActiveId] = useState(sections[0]?.id ?? "");
+  const activeId = controlledActiveId ?? internalActiveId;
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const handleScroll = () => {
@@ -32,13 +39,18 @@ export function ScrollspyRail({
     for (let i = sections.length - 1; i >= 0; i--) {
       const el = container.querySelector<HTMLElement>(`[data-spy-id="${sections[i].id}"]`);
       if (el && el.offsetTop <= top) {
-        setActiveId(sections[i].id);
+        setInternalActiveId(sections[i].id);
         break;
       }
     }
   };
 
   const jumpTo = (id: string) => {
+    if (onJump) {
+      setInternalActiveId(id);
+      onJump(id);
+      return;
+    }
     const container = scrollerRef.current;
     const el = container?.querySelector<HTMLElement>(`[data-spy-id="${id}"]`);
     if (container && el) {
@@ -49,9 +61,31 @@ export function ScrollspyRail({
         top: el.offsetTop - 8,
         behavior: reduce ? "auto" : "smooth",
       });
-      setActiveId(id);
+      setInternalActiveId(id);
     }
   };
+
+  if (onJump) {
+    return (
+      <nav className={`pat-spy-rail ${className}`.trim()} aria-label="On this page">
+        {sections.map((sec) => {
+          const active = sec.id === activeId;
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              className="pat-spy-link"
+              data-active={active}
+              aria-current={active ? "location" : undefined}
+              onClick={() => jumpTo(sec.id)}
+            >
+              {sec.label}
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <div className={`pat-spy-root ${className}`.trim()}>

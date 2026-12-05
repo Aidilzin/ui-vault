@@ -7,7 +7,10 @@ export type SlotId =
   | "feature-cards"
   | "scroll-fx"
   | "marquee-band"
-  | "interactive-stage"
+  | "ambient-section"
+  | "showcase-reel"
+  | "visual-plate"
+  | "state-control"
   | "ai-console"
   | "overlay"
   | "route-transition"
@@ -43,7 +46,10 @@ export const SLOT_SHORT_LABEL: Record<SlotId, string> = {
   "feature-cards": "→ CARDS",
   "scroll-fx": "→ SCROLL",
   "marquee-band": "→ MARQUEE",
-  "interactive-stage": "→ BENCH",
+  "ambient-section": "→ AMBIENT",
+  "showcase-reel": "→ SHOWCASE",
+  "visual-plate": "→ PLATE",
+  "state-control": "→ CONTROL",
   "ai-console": "→ AI CONSOLE",
   overlay: "→ OVERLAY",
   "route-transition": "→ ROUTE",
@@ -61,7 +67,10 @@ export const SLOT_INSPECTOR_NAME: Record<SlotId, string> = {
   "feature-cards": "CARDS",
   "scroll-fx": "SCROLL_FX",
   "marquee-band": "MARQUEE_BAND",
-  "interactive-stage": "RUNTIME_BENCH",
+  "ambient-section": "AMBIENT_SECTION",
+  "showcase-reel": "SHOWCASE_REEL",
+  "visual-plate": "VISUAL_PLATE",
+  "state-control": "STATE_CONTROL",
   "ai-console": "AI_CONSOLE",
   overlay: "OVERLAY",
   "route-transition": "ROUTE_TRANSITION",
@@ -125,7 +134,7 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "odometer-ticker": "metrics",
   "spring-number-flow": "metrics",
 
-  // feature-cards (17)
+  // feature-cards (15)
   "border-spotlight": "feature-cards",
   "border-beam": "feature-cards",
   "star-border": "feature-cards",
@@ -140,8 +149,6 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "crosshair-reticle": "feature-cards",
   "svg-turbulence-hover": "feature-cards",
   "make-way-grid": "feature-cards",
-  "folder-paper-fan": "feature-cards",
-  "scratch-reveal-card": "feature-cards",
   "fluted-glass-panel": "feature-cards",
 
   // scroll-fx (9 = 6 Wave-1–4 + 3 Wave-5)
@@ -169,20 +176,28 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "chain-of-thought-rail": "ai-console",
   "voice-waveform-bars": "ai-console",
 
-  // interactive-stage / runtime bench (13 = 12 Wave-1–4 + 1 Wave-5)
-  "animated-connector-beam": "interactive-stage",
-  "stacked-card-deck": "interactive-stage",
-  "accordion-gallery": "interactive-stage",
-  "perspective-book": "interactive-stage",
-  "rotary-type-dial": "interactive-stage",
-  "elastic-slider": "interactive-stage",
-  "kinetic-card-trail": "interactive-stage",
-  "target-bracket-cursor": "interactive-stage",
-  "before-after-curtain": "interactive-stage",
-  "optical-zoom-lens": "interactive-stage",
-  "coverflow-carousel": "interactive-stage",
-  "detent-rotary-knob": "interactive-stage",
-  "cursor-media-list": "interactive-stage",
+  // ambient-section (1)
+  "kinetic-card-trail": "ambient-section",
+
+  // showcase-reel (6)
+  "coverflow-carousel": "showcase-reel",
+  "stacked-card-deck": "showcase-reel",
+  "accordion-gallery": "showcase-reel",
+  "folder-paper-fan": "showcase-reel",
+  "perspective-book": "showcase-reel",
+  "cursor-media-list": "showcase-reel",
+
+  // visual-plate (5)
+  "before-after-curtain": "visual-plate",
+  "optical-zoom-lens": "visual-plate",
+  "scratch-reveal-card": "visual-plate",
+  "animated-connector-beam": "visual-plate",
+  "target-bracket-cursor": "visual-plate",
+
+  // state-control (3)
+  "detent-rotary-knob": "state-control",
+  "elastic-slider": "state-control",
+  "rotary-type-dial": "state-control",
 
   // overlay (2)
   "velocity-dismiss-drawer": "overlay",
@@ -289,7 +304,7 @@ export const ANIMATION_COMPOSE_ROLE: Record<string, ComposeRole> = {
 };
 
 export function getAnimationSlot(animationId: string): SlotId {
-  return ANIMATION_SLOT_MAP[animationId] ?? "interactive-stage";
+  return ANIMATION_SLOT_MAP[animationId] ?? "visual-plate";
 }
 
 export function getComposeRole(animationId: string): ComposeRole {
@@ -320,7 +335,10 @@ export interface ResolvedLabSlots {
   featureCards: string[];
   scrollFx: string[];
   marqueeBand: string[];
-  interactiveStage: string[];
+  ambientSection: string[];
+  showcaseReel: string[];
+  visualPlate: string[];
+  stateControl: string[];
   aiConsole: string[];
   overlay: string[];
   routeTransition: string[];
@@ -342,7 +360,10 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
     featureCards: [],
     scrollFx: [],
     marqueeBand: [],
-    interactiveStage: [],
+    ambientSection: [],
+    showcaseReel: [],
+    visualPlate: [],
+    stateControl: [],
     aiConsole: [],
     overlay: [],
     routeTransition: [],
@@ -353,7 +374,6 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
 
   for (const id of animationIds) {
     const slot = getAnimationSlot(id);
-    const role = getComposeRole(id);
     switch (slot) {
       case "nav":
         result.nav.push(id);
@@ -364,7 +384,7 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
         } else if (!result.heroBgSecondary) {
           result.heroBgSecondary = id;
         } else {
-          result.interactiveStage.push(id);
+          result.ambientSection.push(id);
         }
         break;
       case "hero-title":
@@ -379,20 +399,30 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
         break;
       case "hero-cta":
         result.heroCta.push(id);
-        if (role === "standalone") result.interactiveStage.push(id);
         break;
       case "metrics":
         result.metrics.push(id);
         break;
       case "feature-cards":
         result.featureCards.push(id);
-        if (role === "standalone") result.interactiveStage.push(id);
         break;
       case "scroll-fx":
         result.scrollFx.push(id);
         break;
       case "marquee-band":
         result.marqueeBand.push(id);
+        break;
+      case "ambient-section":
+        result.ambientSection.push(id);
+        break;
+      case "showcase-reel":
+        result.showcaseReel.push(id);
+        break;
+      case "visual-plate":
+        result.visualPlate.push(id);
+        break;
+      case "state-control":
+        result.stateControl.push(id);
         break;
       case "ai-console":
         result.aiConsole.push(id);
@@ -411,10 +441,6 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
         break;
       case "curtain-footer":
         result.curtainFooter.push(id);
-        break;
-      case "interactive-stage":
-      default:
-        result.interactiveStage.push(id);
         break;
     }
   }

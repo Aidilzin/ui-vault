@@ -10,6 +10,7 @@ export interface CoverflowItem {
 export interface CoverflowCarouselProps {
   items?: CoverflowItem[];
   initialIndex?: number;
+  onSelect?: (item: CoverflowItem) => void;
   className?: string;
 }
 
@@ -24,6 +25,7 @@ const DEFAULT_ITEMS: CoverflowItem[] = [
 export function CoverflowCarousel({
   items = DEFAULT_ITEMS,
   initialIndex = 2,
+  onSelect,
   className = "",
 }: CoverflowCarouselProps) {
   const [active, setActive] = useState(Math.min(initialIndex, items.length - 1));
@@ -74,15 +76,18 @@ export function CoverflowCarousel({
             key={item.id}
             type="button"
             className="uv-cf-card"
-            onClick={() => setActive(idx)}
+            onClick={() => {
+              if (offset === 0) onSelect?.(item);
+              else setActive(idx);
+            }}
             aria-current={offset === 0 ? "true" : undefined}
             style={{
               position: "absolute",
-              width: 124,
-              height: 124,
-              borderRadius: 12,
-              border: `1px solid ${offset === 0 ? (item.accent ?? "#38bdf8") : "rgba(148,163,184,0.28)"}`,
-              background: `linear-gradient(145deg, ${item.accent ?? "#38bdf8"}26, rgba(15,19,28,0.92))`,
+              width: 148,
+              height: 132,
+              borderRadius: "var(--fui-radius, 12px)",
+              border: `1px solid ${offset === 0 ? (item.accent ?? "var(--fui-accent, #38bdf8)") : "var(--fui-border-strong, rgba(148,163,184,0.28))"}`,
+              background: `linear-gradient(145deg, color-mix(in srgb, ${item.accent ?? "var(--fui-accent, #38bdf8)"} 18%, var(--fui-surface, #15181e)), var(--fui-elevated, #0f131c))`,
               color: "var(--fui-ink, #e5eaf3)",
               padding: 12,
               display: "flex",
@@ -93,7 +98,7 @@ export function CoverflowCarousel({
               zIndex: 10 - abs,
               opacity: Math.max(0.35, 1 - abs * 0.28),
               transform: `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`,
-              boxShadow: offset === 0 ? "0 16px 32px -12px rgba(0,0,0,0.65)" : "none",
+              boxShadow: offset === 0 ? "0 16px 32px -12px rgba(0,0,0,0.42)" : "none",
             }}
           >
             <span style={{ fontSize: 10, opacity: 0.72, fontFamily: "ui-monospace, monospace" }}>

@@ -412,7 +412,7 @@ export function TelemetryBand({
             fontSize: 10,
             fontWeight: 600,
             letterSpacing: "0.08em",
-            color: theme.accent,
+            color: theme.accentText,
           }}
         >
           LIVE TELEMETRY ({telemetryIds.length})
@@ -568,8 +568,8 @@ export function HeroEyebrow({
         padding: "3px 9px",
         borderRadius: theme.radius,
         border: `1px solid ${theme.borderStrong}`,
-        background: theme.surface,
-        color: theme.accent,
+        background: theme.accentBadgeBg,
+        color: theme.accentBadgeInk,
         fontFamily: theme.fontMono,
         fontSize: 10,
         fontWeight: 600,
@@ -872,7 +872,7 @@ export function RuntimeLabBenchSection({
       </div>
 
       <SlotInspectorWrap
-        slot="interactive-stage"
+        slot="visual-plate"
         activeIds={workspaceIds}
         inspectSlots={inspectSlots}
       >
@@ -949,6 +949,313 @@ export function RuntimeLabBenchSection({
         )}
       </SlotInspectorWrap>
     </section>
+  );
+}
+
+/* ============================================================================
+   Theme-Reactive Generative Artwork Fixtures (Zero External URLs)
+   Driven strictly by --fui-canvas, --fui-surface, --fui-ink, --fui-accent, --fui-border
+   ============================================================================ */
+export function StudioArtFrame({
+  variant = "aether-01",
+  aspect = "16 / 10",
+  caption,
+  style,
+}: {
+  variant?: "aether-01" | "monolith-02" | "solaris-03" | "forma-04" | string;
+  aspect?: string;
+  caption?: string;
+  style?: import("react").CSSProperties;
+}) {
+  return (
+    <div
+      className="dummy-art-frame"
+      style={{
+        position: "relative",
+        width: "100%",
+        aspectRatio: aspect,
+        overflow: "hidden",
+        background: "var(--fui-elevated, var(--fui-surface))",
+        ...style,
+      }}
+    >
+      <svg
+        viewBox="0 0 640 400"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+        style={{ width: "100%", height: "100%", display: "block" }}
+      >
+        <defs>
+          <pattern id={`grid-${variant}`} width="32" height="32" patternUnits="userSpaceOnUse">
+            <path
+              d="M 32 0 L 0 0 0 32"
+              fill="none"
+              stroke="var(--fui-border, rgba(128,128,128,0.18))"
+              strokeWidth="1"
+            />
+          </pattern>
+          <radialGradient id={`glow-${variant}`} cx="28%" cy="24%" r="72%">
+            <stop offset="0%" stopColor="var(--fui-accent, #38bdf8)" stopOpacity="0.34" />
+            <stop offset="60%" stopColor="var(--fui-accent, #38bdf8)" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="var(--fui-canvas, #0f1115)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <rect width="640" height="400" fill="var(--fui-surface, #15181e)" />
+        <rect width="640" height="400" fill={`url(#grid-${variant})`} />
+        <rect width="640" height="400" fill={`url(#glow-${variant})`} />
+
+        {variant === "monolith-02" ? (
+          <>
+            <rect x="64" y="48" width="160" height="304" fill="var(--fui-canvas)" stroke="var(--fui-border-strong)" strokeWidth="1.5" />
+            <rect x="248" y="88" width="140" height="264" fill="var(--fui-accent)" fillOpacity="0.22" stroke="var(--fui-accent)" strokeWidth="1.5" />
+            <rect x="412" y="136" width="164" height="216" fill="var(--fui-canvas)" stroke="var(--fui-border-strong)" strokeWidth="1.5" />
+            <line x1="64" y1="200" x2="576" y2="200" stroke="var(--fui-ink)" strokeOpacity="0.32" strokeDasharray="4 4" />
+            <circle cx="318" cy="200" r="46" fill="none" stroke="var(--fui-ink)" strokeWidth="1.5" />
+            <circle cx="318" cy="200" r="8" fill="var(--fui-accent)" />
+          </>
+        ) : variant === "solaris-03" ? (
+          <>
+            {[155, 118, 82, 46].map((r, i) => (
+              <circle
+                key={r}
+                cx="320"
+                cy="210"
+                r={r}
+                fill={i === 3 ? "var(--fui-accent)" : "none"}
+                fillOpacity={i === 3 ? 0.85 : 0}
+                stroke={i === 1 ? "var(--fui-accent)" : "var(--fui-ink)"}
+                strokeOpacity={i === 1 ? 0.75 : 0.28}
+                strokeWidth={i === 1 ? 2 : 1.2}
+              />
+            ))}
+            <line x1="40" y1="210" x2="600" y2="210" stroke="var(--fui-ink)" strokeOpacity="0.24" />
+            <line x1="320" y1="20" x2="320" y2="380" stroke="var(--fui-ink)" strokeOpacity="0.24" />
+            <path d="M 80 320 Q 320 90 560 320" fill="none" stroke="var(--fui-accent)" strokeWidth="2" />
+          </>
+        ) : variant === "forma-04" ? (
+          <>
+            <polygon points="88,330 248,70 408,330" fill="none" stroke="var(--fui-ink)" strokeOpacity="0.4" strokeWidth="1.5" />
+            <polygon points="232,330 392,70 552,330" fill="var(--fui-accent)" fillOpacity="0.16" stroke="var(--fui-accent)" strokeWidth="1.5" />
+            <rect x="140" y="160" width="360" height="84" fill="var(--fui-canvas)" fillOpacity="0.72" stroke="var(--fui-border-strong)" strokeWidth="1.5" />
+            <line x1="168" y1="202" x2="472" y2="202" stroke="var(--fui-accent)" strokeWidth="2" />
+          </>
+        ) : (
+          <>
+            {/* Default aether-01: Orbital instrumentation wave & datum crosshairs */}
+            <circle cx="445" cy="185" r="118" fill="none" stroke="var(--fui-accent)" strokeWidth="1.6" strokeOpacity="0.7" />
+            <circle cx="445" cy="185" r="72" fill="var(--fui-accent)" fillOpacity="0.14" stroke="var(--fui-ink)" strokeOpacity="0.35" strokeDasharray="3 5" />
+            <path
+              d="M 48 275 C 145 275, 172 128, 286 156 C 392 182, 434 294, 592 118"
+              fill="none"
+              stroke="var(--fui-accent)"
+              strokeWidth="2.4"
+            />
+            <path
+              d="M 48 308 C 165 308, 210 190, 318 212 C 428 234, 466 320, 592 168"
+              fill="none"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.32"
+              strokeWidth="1.2"
+            />
+            <rect x="64" y="64" width="170" height="72" fill="var(--fui-canvas)" fillOpacity="0.82" stroke="var(--fui-border-strong)" strokeWidth="1.2" />
+            <line x1="80" y1="92" x2="196" y2="92" stroke="var(--fui-ink)" strokeOpacity="0.55" strokeWidth="2" />
+            <line x1="80" y1="112" x2="152" y2="112" stroke="var(--fui-accent)" strokeWidth="2" />
+          </>
+        )}
+      </svg>
+      {caption && (
+        <span
+          style={{
+            position: "absolute",
+            left: 12,
+            bottom: 10,
+            padding: "3px 8px",
+            background: "var(--fui-surface)",
+            color: "var(--fui-ink)",
+            border: "1px solid var(--fui-border-strong)",
+            borderRadius: "var(--fui-radius, 3px)",
+            fontFamily: "var(--font-mono, monospace)",
+            fontSize: 9.5,
+            letterSpacing: "0.06em",
+          }}
+        >
+          {caption}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function BlueprintComparisonArt({
+  mode,
+  title = "Compositor Layer Graph",
+}: {
+  mode: "wireframe" | "rendered";
+  title?: string;
+}) {
+  const isRendered = mode === "rendered";
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        minHeight: 190,
+        padding: 16,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        background: isRendered
+          ? "linear-gradient(135deg, color-mix(in srgb, var(--fui-accent) 16%, var(--fui-surface)), var(--fui-elevated))"
+          : "var(--fui-canvas)",
+        color: "var(--fui-ink)",
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          fontFamily: "var(--font-mono, monospace)",
+          fontSize: 9.5,
+          color: isRendered ? "var(--fui-accent-text, var(--fui-ink))" : "var(--fui-muted)",
+        }}
+      >
+        <span>{isRendered ? "PRODUCTION COMPOSITOR" : "STRUCTURAL WIREFRAME"}</span>
+        <span>{isRendered ? "60FPS · WCAG AAA" : "1PX GRID"}</span>
+      </div>
+      <svg viewBox="0 0 420 120" style={{ width: "100%", height: 112, display: "block" }} aria-hidden="true">
+        <rect
+          x="8"
+          y="14"
+          width="124"
+          height="92"
+          rx="4"
+          fill={isRendered ? "var(--fui-surface)" : "none"}
+          stroke={isRendered ? "var(--fui-accent)" : "var(--fui-border-strong)"}
+          strokeDasharray={isRendered ? undefined : "4 3"}
+          strokeWidth="1.5"
+        />
+        <rect
+          x="150"
+          y="14"
+          width="262"
+          height="40"
+          rx="4"
+          fill={isRendered ? "var(--fui-accent)" : "none"}
+          fillOpacity={isRendered ? 0.2 : 0}
+          stroke={isRendered ? "var(--fui-accent)" : "var(--fui-border-strong)"}
+          strokeDasharray={isRendered ? undefined : "4 3"}
+          strokeWidth="1.5"
+        />
+        <rect
+          x="150"
+          y="64"
+          width="124"
+          height="42"
+          rx="4"
+          fill={isRendered ? "var(--fui-surface)" : "none"}
+          stroke="var(--fui-border-strong)"
+          strokeDasharray={isRendered ? undefined : "4 3"}
+          strokeWidth="1.5"
+        />
+        <rect
+          x="288"
+          y="64"
+          width="124"
+          height="42"
+          rx="4"
+          fill={isRendered ? "var(--fui-surface)" : "none"}
+          stroke="var(--fui-border-strong)"
+          strokeDasharray={isRendered ? undefined : "4 3"}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M 24 84 L 54 56 L 84 68 L 116 34"
+          fill="none"
+          stroke={isRendered ? "var(--fui-accent)" : "var(--fui-muted)"}
+          strokeWidth="2"
+        />
+      </svg>
+      <div style={{ fontSize: 12, fontWeight: 600 }}>{title}</div>
+    </div>
+  );
+}
+
+export function EditorialPlateArt({
+  plateNumber = "FIG. 01",
+  title = "Optical Baseline & Kerning Grid",
+}: {
+  plateNumber?: string;
+  title?: string;
+}) {
+  return (
+    <div
+      style={{
+        width: "100%",
+        padding: 18,
+        background: "var(--fui-surface)",
+        color: "var(--fui-ink)",
+        border: "1px solid var(--fui-border)",
+        borderRadius: "var(--fui-radius, 4px)",
+        boxSizing: "border-box",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          fontFamily: "var(--font-mono, monospace)",
+          fontSize: 9.5,
+          color: "var(--fui-muted)",
+          marginBottom: 10,
+        }}
+      >
+        <span>{plateNumber}</span>
+        <span>62CH MEASURE · 1.65 LEADING</span>
+      </div>
+      <svg viewBox="0 0 520 140" style={{ width: "100%", height: 128, display: "block" }} aria-hidden="true">
+        {[24, 52, 80, 108, 128].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            y1={y}
+            x2="520"
+            y2={y}
+            stroke="var(--fui-border)"
+            strokeDasharray={y === 108 ? undefined : "3 4"}
+          />
+        ))}
+        <text
+          x="14"
+          y="104"
+          fill="var(--fui-ink)"
+          fontSize="74"
+          fontWeight="700"
+          fontFamily="Georgia, serif"
+          letterSpacing="-3"
+        >
+          Aa Bb
+        </text>
+        <circle cx="344" cy="70" r="38" fill="none" stroke="var(--fui-accent)" strokeWidth="1.8" />
+        <line x1="344" y1="20" x2="344" y2="120" stroke="var(--fui-accent)" strokeOpacity="0.6" />
+        <line x1="296" y1="70" x2="496" y2="70" stroke="var(--fui-ink)" strokeOpacity="0.35" />
+        <rect x="404" y="42" width="96" height="56" fill="var(--fui-accent)" fillOpacity="0.16" stroke="var(--fui-accent)" />
+      </svg>
+      <div
+        style={{
+          marginTop: 8,
+          fontSize: 11.5,
+          color: "var(--fui-muted)",
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 8,
+        }}
+      >
+        <span>{title}</span>
+        <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 10 }}>1:1.618</span>
+      </div>
+    </div>
   );
 }
 

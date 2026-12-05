@@ -254,7 +254,7 @@ export function DummyNavSlot({
           data-active={activeLink === link.id}
           onClick={() => handleSelect(link.id)}
           style={{
-            color: activeLink === link.id ? theme.accent : theme.surfaceMuted,
+            color: activeLink === link.id ? theme.accentText : theme.surfaceMuted,
             fontFamily: theme.fontMono,
           }}
         >
@@ -736,7 +736,7 @@ export function DummyMetricsBar({
                     fontSize: 22,
                     fontWeight: 700,
                     fontVariantNumeric: "tabular-nums",
-                    color: idx === 0 ? theme.accent : theme.surfaceInk,
+                    color: idx === 0 ? theme.accentText : theme.surfaceInk,
                     marginTop: 2,
                   }}
                 >
@@ -1090,7 +1090,7 @@ export function DummyFeatureGrid({
                     fontSize: 10,
                     letterSpacing: "0.06em",
                     textTransform: "uppercase",
-                    color: theme.accent,
+                    color: theme.accentText,
                     fontWeight: 600,
                   }}
                 >
@@ -1363,7 +1363,44 @@ export function DummyMarqueeBand({
 }
 
 /* ============================================================================
-   8. Interactive Workspace / Product Preview (`interactive-stage`)
+   7b. Ambient Section Wrapper (`ambient-section`) — Zero-Sandbox Wrapper
+   ============================================================================ */
+export function AmbientSectionWrap({
+  ambientIds,
+  theme,
+  inspectSlots,
+  swatches,
+  children,
+}: {
+  ambientIds: string[];
+  theme: ResolvedStyleTheme;
+  inspectSlots: boolean;
+  swatches?: Array<{ label: string; bg?: string; ink?: string }>;
+  children: ReactNode;
+}) {
+  const hasCardTrail = ambientIds.includes("kinetic-card-trail");
+  if (!hasCardTrail) return <>{children}</>;
+
+  const themedSwatches = swatches ?? [
+    { label: "01 // AETHER", bg: theme.surface, ink: theme.surfaceInk },
+    { label: "02 // MONOLITH", bg: theme.accent, ink: theme.accentInk },
+    { label: "03 // SOLARIS", bg: theme.elevated, ink: theme.surfaceInk },
+    { label: "04 // FORMA", bg: theme.surface, ink: theme.accentText },
+  ];
+
+  return (
+    <SlotInspectorWrap
+      slot="ambient-section"
+      activeIds={["kinetic-card-trail"]}
+      inspectSlots={inspectSlots}
+    >
+      <KineticCardTrail swatches={themedSwatches}>{children}</KineticCardTrail>
+    </SlotInspectorWrap>
+  );
+}
+
+/* ============================================================================
+   8. Interactive Workspace / Product Preview (`showcase-reel` / `visual-plate` / `state-control`)
    ============================================================================ */
 export function renderWorkspaceWidget(
   animId: string,

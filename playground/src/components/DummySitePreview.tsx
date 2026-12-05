@@ -167,7 +167,11 @@ export function DummySitePreview({
   const hasElasticCols = slots.scrollFx.includes("elastic-column-scroll");
 
   const workspaceIds = useMemo(() => {
-    const ids = [...slots.interactiveStage];
+    const ids = [
+      ...slots.showcaseReel,
+      ...slots.visualPlate,
+      ...slots.stateControl,
+    ];
     if (hasElasticCols) ids.push("elastic-column-scroll");
     if (!isStudioExperience) {
       for (const sId of slots.scrollFx) {
@@ -181,7 +185,14 @@ export function DummySitePreview({
       }
     }
     return ids;
-  }, [slots.interactiveStage, slots.scrollFx, hasElasticCols, isStudioExperience]);
+  }, [
+    slots.showcaseReel,
+    slots.visualPlate,
+    slots.stateControl,
+    slots.scrollFx,
+    hasElasticCols,
+    isStudioExperience,
+  ]);
 
   const primaryRouteTransition = slots.routeTransition[0] ?? null;
 

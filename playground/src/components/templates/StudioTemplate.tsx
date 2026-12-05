@@ -578,7 +578,7 @@ export function StudioTemplate({
                 {/* Shared Element Morph (if active) */}
                 {hasSharedMorph && (
                   <SlotInspectorWrap
-                    slot="interactive-stage"
+                    slot="showcase-reel"
                     activeIds={["shared-element-morph"]}
                     inspectSlots={inspectSlots}
                   >
@@ -600,7 +600,7 @@ export function StudioTemplate({
                 {/* Cursor Media List Index (if active) */}
                 {hasCursorList && (
                   <SlotInspectorWrap
-                    slot="interactive-stage"
+                    slot="showcase-reel"
                     activeIds={["cursor-media-list"]}
                     inspectSlots={inspectSlots}
                   >

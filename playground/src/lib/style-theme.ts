@@ -29,6 +29,11 @@ export interface ResolvedStyleTheme {
   accent: string;
   accentAlt: string;
   accentInk: string;
+  /** WCAG AA (>= 4.5:1) readable accent for inline text, nav links, and eyebrows on canvas/surface. */
+  accentText: string;
+  /** High-contrast badge/eyebrow fill & ink pair. */
+  accentBadgeBg: string;
+  accentBadgeInk: string;
   radius: string;
   shadow: string;
   blur: string | null;
@@ -75,31 +80,111 @@ function pickToken(
   return fallback;
 }
 
-export function getRelativeLuminance(color: string): number | null {
+function parseRgbChannels(color: string): [number, number, number] | null {
   const trimmed = color.trim();
   const hex = trimmed.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if (hex) {
     let h = hex[1];
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-    const r = parseInt(h.slice(0, 2), 16) / 255;
-    const g = parseInt(h.slice(2, 4), 16) / 255;
-    const b = parseInt(h.slice(4, 6), 16) / 255;
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return [
+      parseInt(h.slice(0, 2), 16),
+      parseInt(h.slice(2, 4), 16),
+      parseInt(h.slice(4, 6), 16),
+    ];
   }
-
   const rgb = trimmed.match(
     /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+))?\s*\)$/i
   );
   if (rgb) {
     const alpha = rgb[4] !== undefined ? parseFloat(rgb[4]) : 1;
     if (alpha < 0.35) return null;
-    const r = Math.min(255, parseInt(rgb[1], 10)) / 255;
-    const g = Math.min(255, parseInt(rgb[2], 10)) / 255;
-    const b = Math.min(255, parseInt(rgb[3], 10)) / 255;
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return [
+      Math.min(255, parseInt(rgb[1], 10)),
+      Math.min(255, parseInt(rgb[2], 10)),
+      Math.min(255, parseInt(rgb[3], 10)),
+    ];
+  }
+  return null;
+}
+
+function srgbLinearize(channel255: number): number {
+  const c = channel255 / 255;
+  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+export function getRelativeLuminance(color: string): number | null {
+  const ch = parseRgbChannels(color);
+  if (!ch) return null;
+  return (
+    0.2126 * srgbLinearize(ch[0]) +
+    0.7152 * srgbLinearize(ch[1]) +
+    0.0722 * srgbLinearize(ch[2])
+  );
+}
+
+export function getContrastRatio(fg: string, bg: string): number | null {
+  const l1 = getRelativeLuminance(fg);
+  const l2 = getRelativeLuminance(bg);
+  if (l1 === null || l2 === null) return null;
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const toHex = (v: number) =>
+    Math.max(0, Math.min(255, Math.round(v)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+/**
+ * Guarantees >= 4.5:1 WCAG AA contrast for accent text against both canvas and surface.
+ * Darkens bright accents on light themes (or falls back to crisp ink for brutalist/yellow accents)
+ * and lightens dim accents on dark themes.
+ */
+export function resolveReadableAccentText(
+  accent: string,
+  canvas: string,
+  surface: string,
+  ink: string,
+  isLight: boolean,
+  profile: SurfaceProfile
+): string {
+  const cCanvas = getContrastRatio(accent, canvas);
+  const cSurface = getContrastRatio(accent, surface);
+  if (cCanvas !== null && cSurface !== null && cCanvas >= 4.5 && cSurface >= 4.5) {
+    return accent;
   }
 
-  return null;
+  const ch = parseRgbChannels(accent);
+  if (!ch) return ink;
+
+  // On brutalist light themes with luminous yellow/lime accents, crisp black ink reads cleanly
+  const accentLum = getRelativeLuminance(accent) ?? 0;
+  if (isLight && profile === "brutalist" && accentLum > 0.55) {
+    return ink;
+  }
+
+  // Iteratively adjust brightness toward dark (light theme) or light (dark theme)
+  for (let step = 1; step <= 14; step++) {
+    const t = step / 15;
+    const next = isLight
+      ? rgbToHex(ch[0] * (1 - t), ch[1] * (1 - t), ch[2] * (1 - t))
+      : rgbToHex(
+          ch[0] + (255 - ch[0]) * t,
+          ch[1] + (255 - ch[1]) * t,
+          ch[2] + (255 - ch[2]) * t
+        );
+    const rC = getContrastRatio(next, canvas) ?? 0;
+    const rS = getContrastRatio(next, surface) ?? 0;
+    if (rC >= 4.6 && rS >= 4.6) {
+      return next;
+    }
+  }
+
+  return ink;
 }
 
 export function getContrastInk(bg: string, fallback = "#ffffff"): string {
@@ -311,6 +396,22 @@ export function resolveStyleTheme(styleId: string): ResolvedStyleTheme {
   const surfaceMuted =
     surfaceLum !== null ? getMutedInk(surface, inkMuted) : inkMuted;
   const accentInk = getContrastInk(accent, isLight ? "#ffffff" : "#111318");
+  const accentText = resolveReadableAccentText(
+    accent,
+    canvas,
+    surface,
+    ink,
+    isLight,
+    profile
+  );
+  const accentBadgeBg =
+    profile === "brutalist" || (isLight && (getContrastRatio(accent, surface) ?? 9) < 3.0)
+      ? accent
+      : hexToRgba(accentText, isLight ? 0.1 : 0.14, surface);
+  const accentBadgeInk =
+    profile === "brutalist" || (isLight && (getContrastRatio(accent, surface) ?? 9) < 3.0)
+      ? accentInk
+      : accentText;
 
   const borderWidth = THICK_BORDER_STYLES.has(styleId)
     ? "2px"
@@ -398,6 +499,9 @@ export function resolveStyleTheme(styleId: string): ResolvedStyleTheme {
     accent,
     accentAlt,
     accentInk,
+    accentText,
+    accentBadgeBg,
+    accentBadgeInk,
     radius,
     shadow,
     blur,
@@ -462,6 +566,9 @@ export function getScopedStageStyle(theme: ResolvedStyleTheme): CSSProperties {
     "--lab-accent": theme.accent,
     "--lab-accent-alt": theme.accentAlt,
     "--lab-accent-ink": theme.accentInk,
+    "--lab-accent-text": theme.accentText,
+    "--lab-accent-badge-bg": theme.accentBadgeBg,
+    "--lab-accent-badge-ink": theme.accentBadgeInk,
     "--lab-radius": theme.radius,
     "--lab-shadow": theme.shadow,
     "--lab-font-heading": theme.fontHeading,
@@ -488,8 +595,11 @@ export function getScopedStageStyle(theme: ResolvedStyleTheme): CSSProperties {
     "--fui-ink-faint": theme.surfaceMuted,
     "--fui-accent": theme.accent,
     "--fui-accent-ink": theme.accentInk,
+    "--fui-accent-text": theme.accentText,
+    "--fui-accent-badge-bg": theme.accentBadgeBg,
+    "--fui-accent-badge-ink": theme.accentBadgeInk,
     "--fui-radius": theme.radius,
-    "--fui-signal-active": theme.accent,
+    "--fui-signal-active": theme.accentText,
     "--fui-signal-ok": theme.pairInk,
     "--pat-canvas": theme.canvas,
     "--pat-surface": theme.surface,
@@ -497,16 +607,17 @@ export function getScopedStageStyle(theme: ResolvedStyleTheme): CSSProperties {
     "--pat-border": theme.border,
     "--pat-ink": theme.surfaceInk,
     "--pat-muted": theme.surfaceMuted,
-    "--pat-accent": theme.accent,
+    "--pat-accent": theme.accentText,
     "--pat-radius": theme.radius,
     "--mot-ink": theme.ink,
-    "--mot-accent": theme.accent,
+    "--mot-accent": theme.accentText,
     "--flow-bg": theme.canvas,
     "--flow-surface": theme.surface,
     "--flow-ink": theme.ink,
     "--flow-muted": theme.inkMuted,
     "--flow-accent": theme.accent,
     "--flow-accent-ink": theme.accentInk,
+    "--flow-accent-text": theme.accentText,
     "--flow-border": theme.border,
     "--flow-curtain": theme.isLight ? theme.ink : theme.elevated,
     "--flow-curtain-ink": theme.isLight ? theme.canvas : theme.ink,

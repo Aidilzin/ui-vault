@@ -790,7 +790,7 @@ export function LayoutShellOverride({
                   background: "transparent",
                   fontFamily: theme.fontMono,
                   fontSize: 10,
-                  color: studioRoute.view === "home" ? theme.accent : theme.inkMuted,
+                  color: studioRoute.view === "home" ? theme.accentText : theme.inkMuted,
                   fontWeight: 600,
                   letterSpacing: "0.06em",
                 }}
@@ -807,7 +807,7 @@ export function LayoutShellOverride({
                   background: "transparent",
                   fontFamily: theme.fontMono,
                   fontSize: 10,
-                  color: studioRoute.view === "archive" ? theme.accent : theme.inkMuted,
+                  color: studioRoute.view === "archive" ? theme.accentText : theme.inkMuted,
                   fontWeight: 600,
                   letterSpacing: "0.06em",
                 }}

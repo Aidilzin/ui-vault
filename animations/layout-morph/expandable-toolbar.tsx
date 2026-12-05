@@ -9,6 +9,7 @@ export interface ExpandableToolbarItem {
 export interface ExpandableToolbarProps {
   items?: ExpandableToolbarItem[];
   accentColor?: string;
+  onSelect?: (id: string) => void;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -22,6 +23,7 @@ const DEFAULT_ITEMS: ExpandableToolbarItem[] = [
 export function ExpandableToolbar({
   items = DEFAULT_ITEMS,
   accentColor = "#38bdf8",
+  onSelect,
   className = "",
   style,
 }: ExpandableToolbarProps) {
@@ -84,7 +86,10 @@ export function ExpandableToolbar({
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveId((prev) => (prev === item.id ? null : item.id))}
+              onClick={() => {
+                setActiveId((prev) => (prev === item.id ? null : item.id));
+                onSelect?.(item.id);
+              }}
               aria-expanded={isOpen}
               style={{
                 appearance: "none",
@@ -96,7 +101,7 @@ export function ExpandableToolbar({
                 fontWeight: 600,
                 cursor: "pointer",
                 background: isOpen ? accentColor : "transparent",
-                color: isOpen ? "#090a0c" : "var(--fui-ink, #e8ecf2)",
+                color: isOpen ? "var(--fui-accent-ink, #090a0c)" : "var(--fui-ink, #e8ecf2)",
                 transition: "background 160ms ease, color 160ms ease",
               }}
             >
