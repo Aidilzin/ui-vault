@@ -9,7 +9,11 @@ export type SlotId =
   | "marquee-band"
   | "interactive-stage"
   | "ai-console"
-  | "overlay";
+  | "overlay"
+  | "route-transition"
+  | "intro-preloader"
+  | "cursor"
+  | "curtain-footer";
 
 export type ComposeRole =
   | "group"
@@ -24,7 +28,11 @@ export type ComposeRole =
   | "metric"
   | "scroll"
   | "marquee"
-  | "overlay";
+  | "overlay"
+  | "route-transition"
+  | "intro-preloader"
+  | "cursor"
+  | "curtain-footer";
 
 export const SLOT_SHORT_LABEL: Record<SlotId, string> = {
   nav: "→ NAV",
@@ -38,6 +46,10 @@ export const SLOT_SHORT_LABEL: Record<SlotId, string> = {
   "interactive-stage": "→ BENCH",
   "ai-console": "→ AI CONSOLE",
   overlay: "→ OVERLAY",
+  "route-transition": "→ ROUTE",
+  "intro-preloader": "→ INTRO",
+  cursor: "→ CURSOR",
+  "curtain-footer": "→ FOOTER",
 };
 
 export const SLOT_INSPECTOR_NAME: Record<SlotId, string> = {
@@ -52,11 +64,15 @@ export const SLOT_INSPECTOR_NAME: Record<SlotId, string> = {
   "interactive-stage": "RUNTIME_BENCH",
   "ai-console": "AI_CONSOLE",
   overlay: "OVERLAY",
+  "route-transition": "ROUTE_TRANSITION",
+  "intro-preloader": "INTRO_PRELOADER",
+  cursor: "CONTEXT_CURSOR",
+  "curtain-footer": "CURTAIN_FOOTER",
 };
 
 /**
- * Deterministic mapping of Wave 1–4 vault animation IDs to their semantic slot
- * on the live dummy website preview (Wave-5 page-flow slots added in Commit 5).
+ * Deterministic 100% mapping of all 98 vault animation IDs to their semantic slot
+ * on the live dummy website preview. Enforced automatically by scripts/check-vault.mjs.
  */
 export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   // nav (5)
@@ -128,13 +144,16 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "scratch-reveal-card": "feature-cards",
   "fluted-glass-panel": "feature-cards",
 
-  // scroll-fx (6)
+  // scroll-fx (9 = 6 Wave-1–4 + 3 Wave-5)
   "scroll-progress-bar": "scroll-fx",
   "velocity-skew": "scroll-fx",
   "tracing-scroll-beam": "scroll-fx",
   "scroll-sticky-scale": "scroll-fx",
   "progressive-blur-edge": "scroll-fx",
   "elastic-column-scroll": "scroll-fx",
+  "horizontal-scroll-track": "scroll-fx",
+  "curtain-stack-sections": "scroll-fx",
+  "clip-reveal-media": "scroll-fx",
 
   // marquee-band (2)
   "infinite-marquee": "marquee-band",
@@ -150,7 +169,7 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "chain-of-thought-rail": "ai-console",
   "voice-waveform-bars": "ai-console",
 
-  // interactive-stage / runtime bench (12)
+  // interactive-stage / runtime bench (13 = 12 Wave-1–4 + 1 Wave-5)
   "animated-connector-beam": "interactive-stage",
   "stacked-card-deck": "interactive-stage",
   "accordion-gallery": "interactive-stage",
@@ -163,10 +182,20 @@ export const ANIMATION_SLOT_MAP: Record<string, SlotId> = {
   "optical-zoom-lens": "interactive-stage",
   "coverflow-carousel": "interactive-stage",
   "detent-rotary-knob": "interactive-stage",
+  "cursor-media-list": "interactive-stage",
 
   // overlay (2)
   "velocity-dismiss-drawer": "overlay",
   "stacked-toast-deck": "overlay",
+
+  // Wave-5 page-flow dedicated slots (7)
+  "curtain-wipe-transition": "route-transition",
+  "stair-shutter-transition": "route-transition",
+  "shared-element-morph": "route-transition",
+  "counter-curtain-intro": "intro-preloader",
+  "expanding-frame-intro": "intro-preloader",
+  "context-morph-cursor": "cursor",
+  "sticky-curtain-footer": "curtain-footer",
 };
 
 /**
@@ -182,6 +211,7 @@ export const ANIMATION_COMPOSE_ROLE: Record<string, ComposeRole> = {
   "blur-fade": "entrance",
   "split-reveal": "entrance",
   "blur-text": "entrance",
+  "clip-reveal-media": "entrance",
 
   // transform wrappers
   "spring-tilt-card": "transform",
@@ -218,7 +248,19 @@ export const ANIMATION_COMPOSE_ROLE: Record<string, ComposeRole> = {
   // click-fx
   "click-spark": "click-fx",
 
-  // standalone interactive widgets (coexist side-by-side in #runtime / #docs)
+  // page-flow roles
+  "curtain-wipe-transition": "route-transition",
+  "stair-shutter-transition": "route-transition",
+  "shared-element-morph": "route-transition",
+  "counter-curtain-intro": "intro-preloader",
+  "expanding-frame-intro": "intro-preloader",
+  "context-morph-cursor": "cursor",
+  "sticky-curtain-footer": "curtain-footer",
+  "horizontal-scroll-track": "scroll",
+  "curtain-stack-sections": "scroll",
+  "cursor-media-list": "standalone",
+
+  // standalone interactive widgets
   "stacked-card-deck": "standalone",
   "coverflow-carousel": "standalone",
   "before-after-curtain": "standalone",
@@ -281,6 +323,10 @@ export interface ResolvedLabSlots {
   interactiveStage: string[];
   aiConsole: string[];
   overlay: string[];
+  routeTransition: string[];
+  introPreloader: string[];
+  cursor: string[];
+  curtainFooter: string[];
 }
 
 export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
@@ -299,6 +345,10 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
     interactiveStage: [],
     aiConsole: [],
     overlay: [],
+    routeTransition: [],
+    introPreloader: [],
+    cursor: [],
+    curtainFooter: [],
   };
 
   for (const id of animationIds) {
@@ -320,9 +370,7 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
       case "hero-title":
         result.heroTitle.push(id);
         if (id === "split-flap-clock") {
-          if (!result.heroTitleSecondary) {
-            result.heroTitleSecondary = id;
-          }
+          if (!result.heroTitleSecondary) result.heroTitleSecondary = id;
         } else if (!result.heroTitlePrimary) {
           result.heroTitlePrimary = id;
         } else if (!result.heroTitleSecondary) {
@@ -331,20 +379,14 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
         break;
       case "hero-cta":
         result.heroCta.push(id);
-        // Standalone tactile controls (hold-to-confirm, slide-to-commit, pull-cord-switch) also mount in Runtime Bench
-        if (role === "standalone") {
-          result.interactiveStage.push(id);
-        }
+        if (role === "standalone") result.interactiveStage.push(id);
         break;
       case "metrics":
         result.metrics.push(id);
         break;
       case "feature-cards":
         result.featureCards.push(id);
-        // Standalone tactile cards (folder-paper-fan, scratch-reveal-card) also get a clean bench showcase
-        if (role === "standalone") {
-          result.interactiveStage.push(id);
-        }
+        if (role === "standalone") result.interactiveStage.push(id);
         break;
       case "scroll-fx":
         result.scrollFx.push(id);
@@ -357,6 +399,18 @@ export function resolveLabSlots(animationIds: string[]): ResolvedLabSlots {
         break;
       case "overlay":
         result.overlay.push(id);
+        break;
+      case "route-transition":
+        result.routeTransition.push(id);
+        break;
+      case "intro-preloader":
+        result.introPreloader.push(id);
+        break;
+      case "cursor":
+        result.cursor.push(id);
+        break;
+      case "curtain-footer":
+        result.curtainFooter.push(id);
         break;
       case "interactive-stage":
       default:

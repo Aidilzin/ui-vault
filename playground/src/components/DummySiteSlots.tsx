@@ -94,6 +94,13 @@ import { LiquidFillButton } from "@vault/animations/micro-feedback/liquid-fill-b
 import { PullCordSwitch } from "@vault/animations/micro-feedback/pull-cord-switch";
 import { DetentRotaryKnob } from "@vault/animations/micro-feedback/detent-rotary-knob";
 
+// Page-flow
+import { SharedElementMorph } from "@vault/animations/page-flow/shared-element-morph";
+import { CursorMediaList } from "@vault/animations/page-flow/cursor-media-list";
+import { HorizontalScrollTrack } from "@vault/animations/page-flow/horizontal-scroll-track";
+import { CurtainStackSections } from "@vault/animations/page-flow/curtain-stack-sections";
+import { ClipRevealMedia } from "@vault/animations/page-flow/clip-reveal-media";
+
 // AI-agentic
 import { StreamingTokenText } from "@vault/animations/ai-agentic/streaming-token-text";
 import { ReasoningTrace } from "@vault/animations/ai-agentic/reasoning-trace";
@@ -1439,6 +1446,16 @@ export function renderWorkspaceWidget(
       return <BeforeAfterCurtain key={`bac-${epoch}`} accentColor={theme.accent} />;
     case "optical-zoom-lens":
       return <OpticalZoomLens key={`ozl-${epoch}`} accentColor={theme.accent} />;
+    case "shared-element-morph":
+      return <SharedElementMorph key={`sem-${epoch}`} contained />;
+    case "cursor-media-list":
+      return <CursorMediaList key={`cml-${epoch}`} style={{ width: "100%" }} />;
+    case "horizontal-scroll-track":
+      return <HorizontalScrollTrack key={`hst-${epoch}`} style={{ width: "100%" }} />;
+    case "curtain-stack-sections":
+      return <CurtainStackSections key={`css-${epoch}`} style={{ width: "100%" }} />;
+    case "clip-reveal-media":
+      return <ClipRevealMedia key={`crm-${epoch}`} style={{ width: "100%" }} />;
     default: {
       const FallbackDemo = animationDemoRegistry[animId];
       return FallbackDemo ? <FallbackDemo key={`fb-${epoch}`} motionEpoch={epoch} /> : null;

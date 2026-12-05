@@ -52,6 +52,7 @@ const TEMPLATE_OPTIONS: Array<{ id: LabTemplateId; label: string }> = [
   { id: "landing", label: "SaaS Landing" },
   { id: "workbench", label: "AI Workbench" },
   { id: "editorial", label: "Editorial" },
+  { id: "studio", label: "Studio" },
 ];
 
 export function MixLabsStudio({
@@ -63,6 +64,7 @@ export function MixLabsStudio({
 }: MixLabsStudioProps) {
   const [telemetrySeed, setTelemetrySeed] = useState(0);
   const [labReplayEpoch, setLabReplayEpoch] = useState(0);
+  const [introReplayEpoch, setIntroReplayEpoch] = useState(0);
   const [selectedPresetId, setSelectedPresetId] = useState("");
   const [inspectSlots, setInspectSlots] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -71,9 +73,11 @@ export function MixLabsStudio({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [studioMenuOpen, setStudioMenuOpen] = useState(false);
   const [fireToastEpoch, setFireToastEpoch] = useState(0);
   const [triggerUndoEpoch, setTriggerUndoEpoch] = useState(0);
   const [activeSection, setActiveSection] = useState("platform");
+  const [studioPath, setStudioPath] = useState<string | null>(null);
 
   useEffect(() => {
     if (!labState.typographyId) return;
@@ -326,8 +330,9 @@ export function MixLabsStudio({
               </div>
               <div className="dummy-browser-url" data-testid="dummy-browser-url" title="Live preview address">
                 https://preview.ui-vault.dev/{labState.styleId}/
-                {labState.layoutId ?? labState.template}
-                {!labState.layoutId && activeSection ? `#${activeSection}` : ""}
+                {studioPath
+                  ? studioPath
+                  : `${labState.layoutId ?? labState.template}${!labState.layoutId && activeSection ? `#${activeSection}` : ""}`}
               </div>
             </div>
 
@@ -582,6 +587,29 @@ export function MixLabsStudio({
                 </button>
               )}
 
+              {labState.patternIds.includes("fullscreen-editorial-menu") && (
+                <button
+                  type="button"
+                  className="pill-btn rel-mini-pill"
+                  data-active={studioMenuOpen}
+                  onClick={() => setStudioMenuOpen((v) => !v)}
+                >
+                  {studioMenuOpen ? "Close Menu" : "Open Menu"}
+                </button>
+              )}
+
+              {slots.introPreloader.length > 0 && (
+                <button
+                  type="button"
+                  data-testid="replay-intro-btn"
+                  className="pill-btn rel-mini-pill"
+                  onClick={() => setIntroReplayEpoch((n) => n + 1)}
+                >
+                  <RotateCcw size={10} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                  Replay Intro
+                </button>
+              )}
+
               {slots.heroBgPrimary && (
                 <label className="lab-opacity-control">
                   <span className="fui-mono-label">HERO BG</span>
@@ -635,9 +663,13 @@ export function MixLabsStudio({
                 onCommandOpenChange={setCommandOpen}
                 shortcutsOpen={shortcutsOpen}
                 onShortcutsOpenChange={setShortcutsOpen}
+                studioMenuOpen={studioMenuOpen}
+                onStudioMenuOpenChange={setStudioMenuOpen}
+                introReplayEpoch={introReplayEpoch}
                 fireToastEpoch={fireToastEpoch}
                 triggerUndoEpoch={triggerUndoEpoch}
                 onActiveSectionChange={setActiveSection}
+                onStudioPathChange={setStudioPath}
               />
             </div>
           </div>

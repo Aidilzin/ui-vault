@@ -9,6 +9,12 @@ import type { ResolvedLabSlots } from "../lib/lab-slots";
 import { nodeById, type TextureNode } from "../lib/vault-data";
 import type { ToastItem } from "@vault/animations/micro-feedback/stacked-toast-deck";
 import { StatusBeaconPill } from "@vault/motifs/status-beacon-pill";
+import { CurtainWipeTransition } from "@vault/animations/page-flow/curtain-wipe-transition";
+import { StairShutterTransition } from "@vault/animations/page-flow/stair-shutter-transition";
+import { CounterCurtainIntro } from "@vault/animations/page-flow/counter-curtain-intro";
+import { ExpandingFrameIntro } from "@vault/animations/page-flow/expanding-frame-intro";
+import { ContextMorphCursor } from "@vault/animations/page-flow/context-morph-cursor";
+import { FullscreenEditorialMenu } from "@vault/patterns/fullscreen-editorial-menu/fullscreen-editorial-menu";
 import {
   renderMotifWidget,
   renderPatternSandbox,
@@ -18,8 +24,16 @@ import { DummyFloatingDock, DummyOverlayPortal } from "./DummySiteSlots";
 import { LandingTemplate } from "./templates/LandingTemplate";
 import { WorkbenchTemplate } from "./templates/WorkbenchTemplate";
 import { EditorialTemplate } from "./templates/EditorialTemplate";
+import { StudioTemplate } from "./templates/StudioTemplate";
 import { LayoutShellOverride } from "./templates/LayoutShellOverride";
-import { TOTAL_VAULT_ITEMS, type DeployStage } from "./templates/shared";
+import {
+  STUDIO_MENU_LINKS,
+  TOTAL_VAULT_ITEMS,
+  formatStudioPath,
+  resolveStudioMenuRoute,
+  type DeployStage,
+  type StudioRoute,
+} from "./templates/shared";
 
 export interface DummySitePreviewProps {
   theme: ResolvedStyleTheme;
@@ -48,9 +62,13 @@ export interface DummySitePreviewProps {
   onCommandOpenChange?: (open: boolean) => void;
   shortcutsOpen?: boolean;
   onShortcutsOpenChange?: (open: boolean) => void;
+  studioMenuOpen?: boolean;
+  onStudioMenuOpenChange?: (open: boolean) => void;
+  introReplayEpoch?: number;
   fireToastEpoch?: number;
   triggerUndoEpoch?: number;
   onActiveSectionChange?: (section: string) => void;
+  onStudioPathChange?: (path: string | null) => void;
 }
 
 const INTEGRATED_PATTERNS = new Set([
@@ -98,9 +116,13 @@ export function DummySitePreview({
   onCommandOpenChange,
   shortcutsOpen = false,
   onShortcutsOpenChange,
+  studioMenuOpen = false,
+  onStudioMenuOpenChange,
+  introReplayEpoch = 0,
   fireToastEpoch = 0,
   triggerUndoEpoch = 0,
   onActiveSectionChange,
+  onStudioPathChange,
 }: DummySitePreviewProps) {
   const browserShellRef = useRef<HTMLDivElement>(null);
   const browserScrollRef = useRef<HTMLDivElement>(null);
@@ -112,6 +134,22 @@ export function DummySitePreview({
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
   const [undoMessage, setUndoMessage] = useState<string | null>(null);
   const deployTimersRef = useRef<number[]>([]);
+  const scrollLockUntilRef = useRef<number>(0);
+
+  // Simulated multi-route state for Studio template & Studio layouts
+  const [studioRoute, setStudioRoute] = useState<StudioRoute>({ view: "home" });
+  const [transitionActive, setTransitionActive] = useState(false);
+  const [transitionLabel, setTransitionLabel] = useState("KINETIK // TRANSITION");
+  const pendingRouteRef = useRef<StudioRoute | null>(null);
+
+  const isStudioExperience =
+    template === "studio" ||
+    layoutId === "studio-showcase-curtain" ||
+    layoutId === "horizontal-exhibition-rail";
+
+  useEffect(() => {
+    onStudioPathChange?.(isStudioExperience ? formatStudioPath(studioRoute) : null);
+  }, [isStudioExperience, studioRoute, onStudioPathChange]);
 
   const theme = useMemo(
     () => applyTypographyOverride(baseTheme, typographyId),
@@ -131,8 +169,52 @@ export function DummySitePreview({
   const workspaceIds = useMemo(() => {
     const ids = [...slots.interactiveStage];
     if (hasElasticCols) ids.push("elastic-column-scroll");
+    if (!isStudioExperience) {
+      for (const sId of slots.scrollFx) {
+        if (
+          sId === "horizontal-scroll-track" ||
+          sId === "curtain-stack-sections" ||
+          sId === "clip-reveal-media"
+        ) {
+          ids.push(sId);
+        }
+      }
+    }
     return ids;
-  }, [slots.interactiveStage, hasElasticCols]);
+  }, [slots.interactiveStage, slots.scrollFx, hasElasticCols, isStudioExperience]);
+
+  const primaryRouteTransition = slots.routeTransition[0] ?? null;
+
+  const handleNavigateStudioRoute = useCallback(
+    (nextRoute: StudioRoute, label = "KINETIK // TRANSITION") => {
+      onStudioMenuOpenChange?.(false);
+      if (!audioMuted && audioId) triggerVaultAudioById(audioId);
+
+      if (primaryRouteTransition) {
+        pendingRouteRef.current = nextRoute;
+        setTransitionLabel(label);
+        setTransitionActive(true);
+      } else {
+        setStudioRoute(nextRoute);
+        browserScrollRef.current?.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    },
+    [audioId, audioMuted, onStudioMenuOpenChange, primaryRouteTransition, reducedMotion]
+  );
+
+  const handleTransitionMidpoint = useCallback(() => {
+    if (pendingRouteRef.current) {
+      setStudioRoute(pendingRouteRef.current);
+      pendingRouteRef.current = null;
+    }
+    if (browserScrollRef.current) {
+      browserScrollRef.current.scrollTop = 0;
+    }
+  }, []);
+
+  const handleTransitionComplete = useCallback(() => {
+    setTransitionActive(false);
+  }, []);
 
   const pushToast = useCallback((title: string, tag = "OK", color = "var(--fui-accent, #38bdf8)") => {
     setToasts((prev) => [
@@ -173,6 +255,7 @@ export function DummySitePreview({
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < scrollLockUntilRef.current) return;
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -193,6 +276,7 @@ export function DummySitePreview({
 
   const handleNavigateSection = useCallback(
     (sectionId: string) => {
+      scrollLockUntilRef.current = Date.now() + 750;
       setActiveSection(sectionId);
       onActiveSectionChange?.(sectionId);
       const scroller = browserScrollRef.current;
@@ -475,6 +559,9 @@ export function DummySitePreview({
               reducedMotion={reducedMotion}
               browserScrollRef={browserScrollRef}
               onReplay={onReplay}
+              studioRoute={studioRoute}
+              onNavigateStudioRoute={handleNavigateStudioRoute}
+              onOpenStudioMenu={() => onStudioMenuOpenChange?.(true)}
             />
           ) : (
             <>
@@ -482,6 +569,14 @@ export function DummySitePreview({
               {template === "landing" && <LandingTemplate {...templateProps} />}
               {template === "workbench" && <WorkbenchTemplate {...templateProps} />}
               {template === "editorial" && <EditorialTemplate {...templateProps} />}
+              {template === "studio" && (
+                <StudioTemplate
+                  {...templateProps}
+                  studioRoute={studioRoute}
+                  onNavigateStudioRoute={handleNavigateStudioRoute}
+                  onOpenStudioMenu={() => onStudioMenuOpenChange?.(true)}
+                />
+              )}
             </>
           )}
 
@@ -510,6 +605,69 @@ export function DummySitePreview({
 
       {/* Trapped inside .dummy-browser-shell (scoped tokens hoisted!) */}
       <DummyFloatingDock active={hasDock} inspectSlots={inspectSlots} />
+
+      {/* Page-Flow Shell-Contained Overlays (Route Wipes, Intro Preloaders, Fullscreen Menu, Contextual Cursor) */}
+      {primaryRouteTransition === "curtain-wipe-transition" && (
+        <CurtainWipeTransition
+          active={transitionActive}
+          label={transitionLabel}
+          contained
+          reducedMotion={reducedMotion}
+          onMidpoint={handleTransitionMidpoint}
+          onComplete={handleTransitionComplete}
+        />
+      )}
+
+      {primaryRouteTransition === "stair-shutter-transition" && (
+        <StairShutterTransition
+          active={transitionActive}
+          contained
+          reducedMotion={reducedMotion}
+          onMidpoint={handleTransitionMidpoint}
+          onComplete={handleTransitionComplete}
+        />
+      )}
+
+      {slots.introPreloader.includes("counter-curtain-intro") && (
+        <CounterCurtainIntro
+          contained
+          brandLabel="KINETIK // PRACTICE"
+          replayKey={epoch + introReplayEpoch}
+          reducedMotion={reducedMotion}
+        />
+      )}
+
+      {slots.introPreloader.includes("expanding-frame-intro") && (
+        <ExpandingFrameIntro
+          contained
+          caption="KINETIK 2026 // EXPANDING REEL"
+          replayKey={epoch + introReplayEpoch}
+          reducedMotion={reducedMotion}
+        />
+      )}
+
+      {(patternIds.includes("fullscreen-editorial-menu") || isStudioExperience) && (
+        <FullscreenEditorialMenu
+          contained
+          hideTrigger
+          open={studioMenuOpen}
+          onOpenChange={onStudioMenuOpenChange}
+          links={STUDIO_MENU_LINKS}
+          brandLabel="KINETIK // DIRECTORY"
+          onSelect={(link) => {
+            const target = resolveStudioMenuRoute(link.id);
+            handleNavigateStudioRoute(target.route, target.label);
+          }}
+        />
+      )}
+
+      {slots.cursor.includes("context-morph-cursor") && (
+        <ContextMorphCursor
+          containerRef={browserShellRef}
+          reducedMotion={reducedMotion}
+        />
+      )}
+
       <DummyOverlayPortal
         overlayIds={slots.overlay}
         drawerOpen={drawerOpen}

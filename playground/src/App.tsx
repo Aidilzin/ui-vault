@@ -158,7 +158,11 @@ export function App() {
         styleId: pairedStyle ? pairedStyle.id : prev.styleId,
         animationIds: [node.id],
         template:
-          node.mechanic === "ai-agentic" ? "workbench" : prev.template,
+          node.mechanic === "page-flow"
+            ? "studio"
+            : node.mechanic === "ai-agentic"
+              ? "workbench"
+              : prev.template,
       }));
     } else if (node.kind === "texture") {
       const firstPairedStyle = node.pairsWith.find(
@@ -208,11 +212,14 @@ export function App() {
         styleId: pairedStyleNode ? pairedStyleNode.id : prev.styleId,
         layoutId: node.id,
         template:
-          node.id === "split-ai-ide"
-            ? "workbench"
-            : pairedStyleNode?.cluster === "06-editorial-warm"
-              ? "editorial"
-              : prev.template,
+          node.id === "studio-showcase-curtain" ||
+          node.id === "horizontal-exhibition-rail"
+            ? "studio"
+            : node.id === "split-ai-ide"
+              ? "workbench"
+              : pairedStyleNode?.cluster === "06-editorial-warm"
+                ? "editorial"
+                : prev.template,
       }));
     } else if (node.kind === "telemetry") {
       const firstPairedStyle = node.pairsWith.find(
@@ -243,6 +250,8 @@ export function App() {
         patternIds: prev.patternIds.includes(node.id)
           ? prev.patternIds
           : [...prev.patternIds, node.id].slice(-2),
+        template:
+          node.id === "fullscreen-editorial-menu" ? "studio" : prev.template,
       }));
     } else if (node.kind === "motif") {
       const firstPairedStyle = node.pairsWith.find(

@@ -70,12 +70,19 @@ function buildLaunchInLabsUrl(hybrid) {
     .filter((id) => nodeById.get(id)?.kind === "animation")
     .slice(0, MAX_LAB_ANIMATIONS);
 
+  const hasPageFlow =
+    animIds.some((id) => nodeById.get(id)?.mechanic === "page-flow") ||
+    (hybrid.patterns ?? []).includes("fullscreen-editorial-menu") ||
+    hybrid.layout === "studio-showcase-curtain" ||
+    hybrid.layout === "horizontal-exhibition-rail";
   const hasAgentic = animIds.some((id) => nodeById.get(id)?.mechanic === "ai-agentic");
-  const tpl = hasAgentic
-    ? "workbench"
-    : styleNode?.cluster === "06-editorial-warm"
-      ? "editorial"
-      : "landing";
+  const tpl = hasPageFlow
+    ? "studio"
+    : hasAgentic
+      ? "workbench"
+      : styleNode?.cluster === "06-editorial-warm"
+        ? "editorial"
+        : "landing";
 
   const parts = [`tab=labs`, `style=${encodeURIComponent(styleId)}`];
 

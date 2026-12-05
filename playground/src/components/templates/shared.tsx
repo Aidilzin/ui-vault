@@ -13,6 +13,7 @@ import { FacetedFilterBar, type ActiveFacet } from "@vault/patterns/faceted-filt
 import { HardStateSurface, type HardStateMode } from "@vault/patterns/hard-state-surface/hard-state-surface";
 import { ContextualActionDock } from "@vault/patterns/contextual-action-dock/contextual-action-dock";
 import { InlineUndoBar } from "@vault/patterns/inline-undo-bar/inline-undo-bar";
+import type { EditorialMenuLink } from "@vault/patterns/fullscreen-editorial-menu/fullscreen-editorial-menu";
 import {
   DummyFeatureGrid,
   SlotInspectorWrap,
@@ -23,6 +24,164 @@ import {
 } from "../DummySiteSlots";
 
 export type DeployStage = "idle" | "building" | "validating" | "live";
+
+export type StudioRoute =
+  | { view: "home" }
+  | { view: "work"; slug: string }
+  | { view: "archive" };
+
+export interface StudioProject {
+  slug: string;
+  index: string;
+  title: string;
+  client: string;
+  category: string;
+  year: string;
+  role: string;
+  aspect: string;
+  summary: string;
+  narrative: string;
+  metrics: Array<{ label: string; value: string }>;
+  palette: string;
+}
+
+export const STUDIO_PROJECTS: StudioProject[] = [
+  {
+    slug: "aether-01",
+    index: "01",
+    title: "Aether Instrument",
+    client: "Aether Dynamics",
+    category: "Spatial Telemetry",
+    year: "2026",
+    role: "Direction · Motion System",
+    aspect: "16 / 10",
+    summary: "Zero-latency instrumentation deck built on hairline grids and damped spatial choreography.",
+    narrative:
+      "We paired monochrome optical surfaces with container-scoped transition choreography so operators glide between fleet telemetry and fault inspection without losing spatial orientation.",
+    metrics: [
+      { label: "Frame Budget", value: "120Hz" },
+      { label: "Bundle Weight", value: "0 deps" },
+      { label: "WCAG Score", value: "AAA" },
+    ],
+    palette: "linear-gradient(135deg, rgba(56,189,248,0.34), rgba(15,23,42,0.72))",
+  },
+  {
+    slug: "monolith-02",
+    index: "02",
+    title: "Monolith Foundry",
+    client: "Monolith Type Press",
+    category: "Editorial System",
+    year: "2026",
+    role: "Typography · Choreography",
+    aspect: "4 / 3",
+    summary: "Fluid optical serif specimen & gallery index with cursor-tracked archival plates.",
+    narrative:
+      "Designed as a living type monograph: variable optical sizing responds to viewport rhythm while staggered curtain wipes turn every case study into a tactile folio page.",
+    metrics: [
+      { label: "Optical Axes", value: "4 axes" },
+      { label: "Specimens", value: "36 cuts" },
+      { label: "Layout Shift", value: "0.00 CLS" },
+    ],
+    palette: "linear-gradient(135deg, rgba(167,139,250,0.34), rgba(15,23,42,0.72))",
+  },
+  {
+    slug: "solaris-03",
+    index: "03",
+    title: "Solaris Exhibition",
+    client: "Kunsthalle Zürich",
+    category: "Kinetic Archive",
+    year: "2025",
+    role: "Exhibition · Interactive",
+    aspect: "21 / 9",
+    summary: "Horizontal scroll-scrubbed exhibition runway translating museum acoustics into web pacing.",
+    narrative:
+      "Each exhibition room shifts ambient chapter luminance while preserving strict legibility across dark cinema rooms and light print colophons.",
+    metrics: [
+      { label: "Exhibition Rooms", value: "08 rooms" },
+      { label: "Scroll Tracking", value: "60fps" },
+      { label: "Touch Fallback", value: "Snap" },
+    ],
+    palette: "linear-gradient(135deg, rgba(52,211,153,0.34), rgba(15,23,42,0.72))",
+  },
+  {
+    slug: "forma-04",
+    index: "04",
+    title: "Forma Systems",
+    client: "Forma Industrial",
+    category: "Design Language",
+    year: "2025",
+    role: "Architecture · UI Kit",
+    aspect: "16 / 9",
+    summary: "Modular architectural showcase with unveiled curtain footers and tactile index overlays.",
+    narrative:
+      "A disciplined showcase combining exposed 1px structural rules, responsive container queries, and clean-room WAAPI choreography across desktop and mobile viewports.",
+    metrics: [
+      { label: "Primitives", value: "9 layers" },
+      { label: "Contrast", value: "7.4:1" },
+      { label: "Motion Safety", value: "100%" },
+    ],
+    palette: "linear-gradient(135deg, rgba(251,191,36,0.34), rgba(15,23,42,0.72))",
+  },
+];
+
+export const STUDIO_MENU_LINKS: EditorialMenuLink[] = [
+  {
+    id: "home",
+    index: "01",
+    label: "Selected Work",
+    caption: "Featured spatial & editorial commissions (2025–2026)",
+    accent: STUDIO_PROJECTS[0].palette,
+  },
+  {
+    id: "work:aether-01",
+    index: "02",
+    label: "Aether Instrument",
+    caption: STUDIO_PROJECTS[0].summary,
+    accent: STUDIO_PROJECTS[0].palette,
+  },
+  {
+    id: "work:monolith-02",
+    index: "03",
+    label: "Monolith Foundry",
+    caption: STUDIO_PROJECTS[1].summary,
+    accent: STUDIO_PROJECTS[1].palette,
+  },
+  {
+    id: "work:solaris-03",
+    index: "04",
+    label: "Solaris Exhibition",
+    caption: STUDIO_PROJECTS[2].summary,
+    accent: STUDIO_PROJECTS[2].palette,
+  },
+  {
+    id: "archive",
+    index: "05",
+    label: "Index Archive",
+    caption: "Complete chronological catalog of systems, films & prototypes",
+    accent: STUDIO_PROJECTS[3].palette,
+  },
+];
+
+export function formatStudioPath(route: StudioRoute): string {
+  if (route.view === "work") return `studio/work/${route.slug}`;
+  if (route.view === "archive") return "studio/archive";
+  return "studio";
+}
+
+export function resolveStudioMenuRoute(linkId: string): { route: StudioRoute; label: string } {
+  if (linkId === "archive") {
+    return { route: { view: "archive" }, label: "INDEX ARCHIVE" };
+  }
+  if (linkId.startsWith("work:")) {
+    const slug = linkId.slice(5);
+    const project = STUDIO_PROJECTS.find((p) => p.slug === slug) ?? STUDIO_PROJECTS[0];
+    return {
+      route: { view: "work", slug: project.slug },
+      label: `${project.index} // ${project.title.toUpperCase()}`,
+    };
+  }
+  return { route: { view: "home" }, label: "KINETIK // SELECTED WORK" };
+}
 
 export const TOTAL_VAULT_ITEMS = vaultRelations.nodes.length;
 
@@ -194,6 +353,14 @@ export const MARQUEE_ITEMS_BY_TEMPLATE: Record<LabTemplateId, string[]> = {
     "KINETIC SPECIMENS",
     "ARCHIVAL PRINT",
     "SYSTEMS CRAFT",
+  ],
+  studio: [
+    "KINETIK PRACTICE",
+    "SPATIAL DIRECTION",
+    "CURTAIN CHOREOGRAPHY",
+    "ZERO DEPENDENCIES",
+    "EXHIBITION 2026",
+    "CONTRAST VERIFIED",
   ],
 };
 

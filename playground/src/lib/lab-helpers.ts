@@ -24,7 +24,7 @@ export const MAX_LAB_TELEMETRY = 3;
 export const MAX_LAB_PATTERNS = 2;
 export const MAX_LAB_MOTIFS = 2;
 
-export type LabTemplateId = "landing" | "workbench" | "editorial";
+export type LabTemplateId = "landing" | "workbench" | "editorial" | "studio";
 
 export type LabViewportMode = "desktop" | "tablet" | "mobile";
 
@@ -315,15 +315,25 @@ export function resolveHybridToLabMix(hybrid: HybridRecipe): {
       ? hybrid.audio
       : null;
 
+  const hasPageFlow = animationIds.some(
+    (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "page-flow"
+  );
+  const isStudioLayout =
+    layoutId === "studio-showcase-curtain" ||
+    layoutId === "horizontal-exhibition-rail";
+  const hasFullscreenMenu = patternIds.includes("fullscreen-editorial-menu");
   const hasAgentic = animationIds.some(
     (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "ai-agentic"
   );
   const styleNode = nodeById.get(styleId) as StyleNode | undefined;
-  const suggestedTemplate: LabTemplateId | undefined = hasAgentic
-    ? "workbench"
-    : styleNode?.cluster === "06-editorial-warm"
-      ? "editorial"
-      : undefined;
+  const suggestedTemplate: LabTemplateId | undefined =
+    hasPageFlow || isStudioLayout || hasFullscreenMenu
+      ? "studio"
+      : hasAgentic
+        ? "workbench"
+        : styleNode?.cluster === "06-editorial-warm"
+          ? "editorial"
+          : undefined;
 
   return {
     styleId,
@@ -460,11 +470,13 @@ export function buildLabAgentPrompt(
       : "";
 
   const templateLabel =
-    template === "workbench"
-      ? "AI Workbench / Agent Control Surface"
-      : template === "editorial"
-        ? "Editorial Design & Systems Journal"
-        : "SaaS Developer Platform Landing Page";
+    template === "studio"
+      ? "Multi-Route Creative Studio & Case-Study Portfolio"
+      : template === "workbench"
+        ? "AI Workbench / Agent Control Surface"
+        : template === "editorial"
+          ? "Editorial Design & Systems Journal"
+          : "SaaS Developer Platform Landing Page";
 
   const lines: string[] = [
     `Build a cohesive React + TypeScript ${templateLabel} using the UI Vault 9-layer stack below.`,
@@ -672,7 +684,10 @@ export function readUrlState(): ParsedUrlState {
 
   const rawTpl = params.get("tpl");
   const template: LabTemplateId =
-    rawTpl === "landing" || rawTpl === "workbench" || rawTpl === "editorial"
+    rawTpl === "landing" ||
+    rawTpl === "workbench" ||
+    rawTpl === "editorial" ||
+    rawTpl === "studio"
       ? rawTpl
       : DEFAULT_LAB_STATE.template;
 

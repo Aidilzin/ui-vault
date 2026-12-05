@@ -773,3 +773,174 @@
   min-width: 0;
   overflow: hidden;
 }
+
+/* ==========================================================================
+   Wave-5 Studio Multi-Route Template (Kinetik Spatial Design Practice)
+   ========================================================================== */
+.dummy-studio-header {
+  justify-content: space-between;
+}
+
+.dummy-studio-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dummy-studio-reel-card {
+  margin-top: 8px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.dummy-studio-reel-card:hover {
+  transform: translateY(-2px);
+}
+
+.dummy-studio-reel-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dummy-studio-reel-title {
+  font-size: clamp(18px, 2.4cqi, 24px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dummy-studio-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dummy-studio-project-card {
+  appearance: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 180ms ease;
+}
+
+.dummy-studio-project-card:hover {
+  transform: translateY(-2px);
+}
+
+.dummy-studio-project-thumb {
+  height: 112px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.dummy-studio-project-body {
+  padding: 14px;
+}
+
+.dummy-studio-case-study {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dummy-studio-spec-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 10.5px;
+}
+
+.dummy-studio-spec-strip > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dummy-studio-case-hero-plate {
+  min-height: 190px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.dummy-studio-case-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dummy-studio-footer {
+  padding: 26px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dummy-studio-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dummy-studio-footer-display {
+  font-size: clamp(24px, 3.8cqi, 38px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-top: 6px;
+}
+
+.dummy-studio-link-btn {
+  appearance: none;
+  cursor: pointer;
+  padding: 6px 11px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.dummy-studio-footer-meta {
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+
+.dummy-site-root[data-viewport="mobile"] .dummy-studio-project-grid,
+.dummy-site-root[data-viewport="mobile"] .dummy-studio-spec-strip,
+.dummy-site-root[data-viewport="mobile"] .dummy-studio-case-metrics {
+  grid-template-columns: 1fr;
+}
+
+.dummy-site-root[data-viewport="mobile"] .dummy-studio-case-study,
+.dummy-site-root[data-viewport="mobile"] .dummy-studio-footer {
+  padding: 16px 14px;
+}
+
+@container (max-width: 560px) {
+  .dummy-studio-project-grid,
+  .dummy-studio-spec-strip,
+  .dummy-studio-case-metrics {
+    grid-template-columns: 1fr;
+  }
+}

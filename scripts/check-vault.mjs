@@ -547,6 +547,34 @@ checkSpecDepth("TYPOGRAPHY.md", typographyNodes);
 checkSpecDepth("LAYOUT.md", layoutNodes);
 checkSpecDepth("PATTERN.md", patternNodes);
 
+// 9. Automated Labs animation slot parity check (100% of animations mapped in lab-slots.ts)
+const labSlotsPath = path.join(rootDir, "playground", "src", "lib", "lab-slots.ts");
+if (!fs.existsSync(labSlotsPath)) {
+  errors.push("Missing playground/src/lib/lab-slots.ts for animation slot parity check");
+} else {
+  const labSlotsSrc = fs.readFileSync(labSlotsPath, "utf8");
+  const mapMatch = labSlotsSrc.match(
+    /export const ANIMATION_SLOT_MAP:\s*Record<string,\s*SlotId>\s*=\s*\{([\s\S]*?)\};/
+  );
+  if (!mapMatch) {
+    errors.push("Could not parse ANIMATION_SLOT_MAP in playground/src/lib/lab-slots.ts");
+  } else {
+    const mappedAnimIds = new Set();
+    const keyRegex = /["']([a-z0-9-]+)["']\s*:/g;
+    let m;
+    while ((m = keyRegex.exec(mapMatch[1])) !== null) {
+      mappedAnimIds.add(m[1]);
+    }
+    for (const anim of animNodes) {
+      if (!mappedAnimIds.has(anim.id)) {
+        errors.push(
+          `Animation "${anim.id}" is missing from ANIMATION_SLOT_MAP in playground/src/lib/lab-slots.ts`
+        );
+      }
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(`\n✖ Vault parity check failed (${errors.length} error${errors.length === 1 ? "" : "s"}):`);
   for (const err of errors) {

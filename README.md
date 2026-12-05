@@ -9,9 +9,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-8b94a3?style=flat-square&labelColor=0f1115)](./LICENSE)
 <!-- VAULT:BADGES:END -->
 
-A curated, zero-bloat registry of **237 design primitives** across 9 composable layers—styles, animations, functional UX patterns, adaptive surface textures, fluid typography, container-query layouts, zero-library telemetry micro-charts, structural chrome motifs, and procedural Web Audio micro-sounds—governed by a machine-readable compatibility graph ([`relations.json`](./relations.json)) and installable directly from GitHub via `shadcn`.
+A curated, zero-bloat registry of **253 design primitives** across 9 composable layers—styles, animations, functional UX patterns, adaptive surface textures, fluid typography, container-query layouts, zero-library telemetry micro-charts, structural chrome motifs, and procedural Web Audio micro-sounds—governed by a machine-readable compatibility graph ([`relations.json`](./relations.json)) and installable directly from GitHub via `shadcn`.
 
-**[Open Live Playground ↗](https://aidilzin.github.io/ui-vault/)** · **[Launch Mix & Match Labs ↗](https://aidilzin.github.io/ui-vault/?tab=labs)** · **[Browse Full Catalog (237)](docs/catalog/styles.md)** · **[Agent Skill Spec](SKILL.md)**
+**[Open Live Playground ↗](https://aidilzin.github.io/ui-vault/)** · **[Launch Mix & Match Labs ↗](https://aidilzin.github.io/ui-vault/?tab=labs)** · **[Browse Full Catalog (253)](docs/catalog/styles.md)** · **[Agent Skill Spec](SKILL.md)**
 
 <a href="https://aidilzin.github.io/ui-vault/?tab=labs">
   <img src="docs/assets/playground-labs.png" alt="UI Vault Mix & Match Labs — 9-Layer Live Dummy Website Studio" width="100%" />
@@ -44,7 +44,7 @@ A curated, zero-bloat registry of **237 design primitives** across 9 composable 
 # Compose a multi-layer stack directly from GitHub
 npx shadcn@latest add Aidilzin/ui-vault/style-fui-tactical Aidilzin/ui-vault/layout-command-hud-dashboard Aidilzin/ui-vault/texture-architect-grid Aidilzin/ui-vault/type-precision-mono Aidilzin/ui-vault/telemetry-live-oscilloscope Aidilzin/ui-vault/scramble-text
 
-# Discover or search all 237 registry items
+# Discover or search all 253 registry items
 npx shadcn@latest list Aidilzin/ui-vault && npx shadcn@latest search Aidilzin/ui-vault -q "telemetry"
 ```
 
@@ -95,7 +95,7 @@ View all 23 hybrid recipes & copyable one-line `shadcn` install commands → [do
     <td width="50%">
       <a href="https://aidilzin.github.io/ui-vault/"><img src="docs/assets/playground-animations.png" alt="UI Vault Animations Lab" width="100%" /></a>
       <br />
-      <sub><strong><a href="https://aidilzin.github.io/ui-vault/">Animations Lab ↗</a></strong> — 87 live primitives across 8 motion mechanics with reduced-motion simulation.</sub>
+      <sub><strong><a href="https://aidilzin.github.io/ui-vault/">Animations Lab ↗</a></strong> — 98 live primitives across 9 motion mechanics with reduced-motion simulation.</sub>
     </td>
     <td width="50%">
       <a href="https://aidilzin.github.io/ui-vault/?tab=styles"><img src="docs/assets/playground-styles.png" alt="UI Vault Styles Gallery" width="100%" /></a>
@@ -125,19 +125,19 @@ View all 23 hybrid recipes & copyable one-line `shadcn` install commands → [do
 ```text
 ui-vault/
 ├── styles/                     # 43 STYLE.md specs & tokens.css across 6 clusters + registry.json
-├── animations/                 # 87 strict-TypeScript React/CSS/Canvas primitives + registry.json
-├── patterns/                   # 12 keyboard-first UX workflow primitives + registry.json
+├── animations/                 # 98 strict-TypeScript React/CSS/Canvas primitives + registry.json
+├── patterns/                   # 15 keyboard-first UX workflow primitives + registry.json
 ├── textures/                   # 23 zero-JS adaptive CSS surface layers + registry.json
 ├── typography/                 # 16 scoped fluid typography systems + registry.json
-├── layouts/                    # 16 container-query (@container) page shells + registry.json
+├── layouts/                    # 18 container-query (@container) page shells + registry.json
 ├── telemetry/                  # 23 zero-library SVG/React micro-charts + registry.json
 ├── motifs/                     # 10 pure SVG/CSS chrome ornaments & loaders + registry.json
 ├── audio/                      # 7 zero-asset procedural Web Audio recipes + registry.json
-├── docs/catalog/               # Auto-generated 237-item catalog (styles, animations, patterns, foundations, hybrids)
+├── docs/catalog/               # Auto-generated 253-item catalog (styles, animations, patterns, foundations, hybrids)
 ├── playground/                 # Live Vite + React + TypeScript app (auto-deployed to GitHub Pages)
 ├── scripts/                    # check-vault.mjs (parity & hygiene) & sync-readme.mjs (README + docs/catalog)
 ├── relations.json              # Machine-readable compatibility graph across all 9 layers
-├── registry.json               # Root shadcn registry manifest (10 manifests, 237 items)
+├── registry.json               # Root shadcn registry manifest (10 manifests, 253 items)
 └── SKILL.md                    # 9-layer agent workflow & repeatable ingestion guidelines
 ```
 
@@ -146,8 +146,8 @@ Run all local verification gates before pushing to `main`:
 ```bash
 npm run sync:readme        # Regenerates README.md blocks & docs/catalog/*.md
 npm run typecheck          # Strict TypeScript check across all TypeScript primitives
-npm run validate:registry  # Validates all 10 shadcn registry manifests (237 items)
-npm run check:vault        # Enforces 1:1 parity, $schema & hygiene across relations.json, registries & disk
+npm run validate:registry  # Validates all 10 shadcn registry manifests (253 items)
+npm run check:vault        # Enforces 1:1 parity, $schema, slot parity & hygiene across relations.json, registries & disk
 npm run build:playground   # Production Vite + TypeScript bundle
 ```
 

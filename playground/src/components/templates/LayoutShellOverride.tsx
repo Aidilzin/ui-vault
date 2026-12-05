@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Menu } from "lucide-react";
 import { BentoShowcase } from "@vault/layouts/bento-showcase/bento-showcase";
 import { TriageWorkbench } from "@vault/layouts/triage-workbench/triage-workbench";
 import { SwissEditorialGrid } from "@vault/layouts/swiss-editorial-grid/swiss-editorial-grid";
@@ -17,6 +18,12 @@ import { EditorialIndexPreview } from "@vault/layouts/editorial-index-preview/ed
 import { ChangelogTimelineShell } from "@vault/layouts/changelog-timeline-shell/changelog-timeline-shell";
 import { StudioShowcaseCurtain } from "@vault/layouts/studio-showcase-curtain/studio-showcase-curtain";
 import { HorizontalExhibitionRail } from "@vault/layouts/horizontal-exhibition-rail/horizontal-exhibition-rail";
+import { CursorMediaList } from "@vault/animations/page-flow/cursor-media-list";
+import { HorizontalScrollTrack } from "@vault/animations/page-flow/horizontal-scroll-track";
+import { ClipRevealMedia } from "@vault/animations/page-flow/clip-reveal-media";
+import { CurtainStackSections } from "@vault/animations/page-flow/curtain-stack-sections";
+import { SharedElementMorph } from "@vault/animations/page-flow/shared-element-morph";
+import { StickyCurtainFooter } from "@vault/animations/page-flow/sticky-curtain-footer";
 import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
@@ -39,11 +46,13 @@ import {
   LANDING_FEATURES,
   LANDING_METRICS,
   LANDING_NAV,
+  STUDIO_PROJECTS,
   TOTAL_VAULT_ITEMS,
   TelemetryBand,
   WORKBENCH_CARDS,
   WORKBENCH_METRICS,
   WORKBENCH_NAV,
+  type StudioRoute,
 } from "./shared";
 
 export interface LayoutShellOverrideProps {
@@ -60,6 +69,9 @@ export interface LayoutShellOverrideProps {
   reducedMotion: boolean;
   browserScrollRef: RefObject<HTMLDivElement | null>;
   onReplay: () => void;
+  studioRoute?: StudioRoute;
+  onNavigateStudioRoute?: (route: StudioRoute, label?: string) => void;
+  onOpenStudioMenu?: () => void;
 }
 
 export function LayoutShellOverride({
@@ -76,6 +88,9 @@ export function LayoutShellOverride({
   reducedMotion,
   browserScrollRef,
   onReplay,
+  studioRoute = { view: "home" },
+  onNavigateStudioRoute,
+  onOpenStudioMenu,
 }: LayoutShellOverrideProps) {
     const contentTitle =
       template === "workbench"
@@ -713,97 +728,569 @@ export function LayoutShellOverride({
           />
         );
 
-      case "studio-showcase-curtain":
-        return (
+      case "studio-showcase-curtain": {
+        const activeProject =
+          studioRoute.view === "work"
+            ? STUDIO_PROJECTS.find((p) => p.slug === studioRoute.slug) ?? STUDIO_PROJECTS[0]
+            : STUDIO_PROJECTS[0];
+        const nextProject =
+          STUDIO_PROJECTS[
+            (STUDIO_PROJECTS.findIndex((p) => p.slug === activeProject.slug) + 1) %
+              STUDIO_PROJECTS.length
+          ];
+        const navTo = (route: StudioRoute, label?: string) =>
+          onNavigateStudioRoute?.(route, label);
+
+        const studioCornerHeader = (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              type="button"
+              className="dummy-brand"
+              onClick={() => navTo({ view: "home" }, "KINETIK // SELECTED WORK")}
+              style={{
+                appearance: "none",
+                border: "none",
+                background: "transparent",
+                padding: 0,
+                color: theme.ink,
+                cursor: "pointer",
+              }}
+            >
+              <span
+                className="dummy-brand-dot"
+                style={{
+                  background: theme.accent,
+                  color: theme.accentInk,
+                  borderRadius: theme.radius,
+                }}
+              >
+                K
+              </span>
+              <span style={{ fontFamily: theme.fontHeading, fontWeight: 700, fontSize: 13 }}>
+                KINETIK PRACTICE
+              </span>
+            </button>
+
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => navTo({ view: "home" }, "KINETIK // SELECTED WORK")}
+                style={{
+                  appearance: "none",
+                  cursor: "pointer",
+                  border: "none",
+                  background: "transparent",
+                  fontFamily: theme.fontMono,
+                  fontSize: 10,
+                  color: studioRoute.view === "home" ? theme.accent : theme.inkMuted,
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                }}
+              >
+                WORK
+              </button>
+              <button
+                type="button"
+                onClick={() => navTo({ view: "archive" }, "INDEX ARCHIVE")}
+                style={{
+                  appearance: "none",
+                  cursor: "pointer",
+                  border: "none",
+                  background: "transparent",
+                  fontFamily: theme.fontMono,
+                  fontSize: 10,
+                  color: studioRoute.view === "archive" ? theme.accent : theme.inkMuted,
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                }}
+              >
+                ARCHIVE
+              </button>
+              <button
+                type="button"
+                data-testid="studio-menu-btn"
+                onClick={() => onOpenStudioMenu?.()}
+                style={{
+                  appearance: "none",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "4px 10px",
+                  borderRadius: theme.radius,
+                  border: `1px solid ${theme.borderStrong}`,
+                  background: theme.surface,
+                  color: theme.surfaceInk,
+                  fontFamily: theme.fontMono,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                }}
+              >
+                <Menu size={12} />
+                <span>MENU</span>
+              </button>
+            </div>
+          </div>
+        );
+
+        const studioHeroStage =
+          studioRoute.view === "work" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }} data-testid="studio-case-study">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                <button
+                  type="button"
+                  data-testid="studio-back-home-btn"
+                  onClick={() => navTo({ view: "home" }, "KINETIK // SELECTED WORK")}
+                  style={{
+                    appearance: "none",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 5,
+                    padding: "4px 9px",
+                    borderRadius: theme.radius,
+                    border: `1px solid ${theme.borderStrong}`,
+                    background: theme.surface,
+                    color: theme.surfaceInk,
+                    fontFamily: theme.fontMono,
+                    fontSize: 10,
+                  }}
+                >
+                  <ArrowLeft size={11} />
+                  <span>Back to Work</span>
+                </button>
+                <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
+                  CASE STUDY {activeProject.index} // {activeProject.year}
+                </span>
+              </div>
+              <h1
+                className="dummy-hero-h1"
+                data-cursor="invert"
+                style={{ fontFamily: theme.fontHeading, color: theme.ink }}
+              >
+                {activeProject.title}
+              </h1>
+              <p className="dummy-hero-sub" style={{ color: theme.inkMuted }}>
+                {activeProject.narrative}
+              </p>
+              <div
+                data-cursor="play"
+                style={{
+                  minHeight: 160,
+                  borderRadius: theme.radius,
+                  border: `1px solid ${theme.borderStrong}`,
+                  background: `${activeProject.palette}, ${theme.surface}`,
+                  padding: 16,
+                  display: "flex",
+                  alignItems: "flex-end",
+                  justifyContent: "space-between",
+                }}
+              >
+                <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceInk, background: theme.surface, padding: "3px 8px", borderRadius: theme.radius }}>
+                  {activeProject.client} · {activeProject.role}
+                </span>
+                <button
+                  type="button"
+                  data-cursor="view"
+                  data-testid="studio-next-case-btn"
+                  onClick={() =>
+                    navTo(
+                      { view: "work", slug: nextProject.slug },
+                      `${nextProject.index} // ${nextProject.title.toUpperCase()}`
+                    )
+                  }
+                  style={{
+                    appearance: "none",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "6px 11px",
+                    borderRadius: theme.radius,
+                    border: `1px solid ${theme.accent}`,
+                    background: theme.accent,
+                    color: theme.accentInk,
+                    fontFamily: theme.fontMono,
+                    fontSize: 10,
+                    fontWeight: 700,
+                  }}
+                >
+                  <span>Next: {nextProject.title}</span>
+                  <ArrowRight size={12} />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div data-cursor="invert">{heroBlock}</div>
+          );
+
+        const studioCurtainFooterContent = (
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <div>
+              <div style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.accent, letterSpacing: "0.08em" }}>
+                KINETIK // CURTAIN FOOTER
+              </div>
+              <div style={{ fontFamily: theme.fontHeading, fontSize: 20, fontWeight: 700, color: theme.ink }}>
+                Let’s build something kinetic.
+              </div>
+            </div>
+            {footerBar}
+          </div>
+        );
+
+        const showcaseShell = (
           <StudioShowcaseCurtain
-            cornerHeader={compactNavbar}
-            heroStage={heroBlock}
+            cornerHeader={studioCornerHeader}
+            heroStage={studioHeroStage}
             projectIndex={
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
-                  SELECTED INDEX // 01–03
+                  SELECTED INDEX // 01–04
                 </div>
-                {features.map((f, idx) => (
-                  <div
-                    key={f.id}
+                {STUDIO_PROJECTS.map((p) => (
+                  <button
+                    key={p.slug}
+                    type="button"
                     data-cursor="view"
+                    data-studio-project={p.slug}
+                    onClick={() =>
+                      navTo({ view: "work", slug: p.slug }, `${p.index} // ${p.title.toUpperCase()}`)
+                    }
                     style={{
-                      padding: "8px 6px",
+                      appearance: "none",
+                      border: "none",
                       borderBottom: `1px solid ${theme.border}`,
+                      background: "transparent",
+                      color: theme.surfaceInk,
+                      padding: "8px 4px",
                       fontSize: 12,
                       display: "flex",
                       justifyContent: "space-between",
+                      alignItems: "center",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      width: "100%",
                     }}
                   >
-                    <span>0{idx + 1}. {f.title}</span>
-                    <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
-                      {f.tag}
+                    <span>
+                      {p.index}. {p.title}
                     </span>
-                  </div>
+                    <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
+                      {p.year}
+                    </span>
+                  </button>
                 ))}
               </div>
             }
             showcaseGrid={
-              <>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div className="dummy-studio-project-grid">
+                  {STUDIO_PROJECTS.map((p) => (
+                    <button
+                      key={p.slug}
+                      type="button"
+                      data-cursor="view"
+                      data-studio-project={p.slug}
+                      className="dummy-studio-project-card"
+                      onClick={() =>
+                        navTo({ view: "work", slug: p.slug }, `${p.index} // ${p.title.toUpperCase()}`)
+                      }
+                      style={{
+                        background: theme.surface,
+                        color: theme.surfaceInk,
+                        border: `${theme.borderWidth} solid ${theme.border}`,
+                        borderRadius: theme.radius,
+                      }}
+                    >
+                      <div
+                        className="dummy-studio-project-thumb"
+                        style={{
+                          background: `${p.palette}, ${theme.elevated}`,
+                          borderBottom: `1px solid ${theme.border}`,
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontFamily: theme.fontMono,
+                            fontSize: 9.5,
+                            padding: "2px 6px",
+                            borderRadius: theme.radius,
+                            background: theme.surface,
+                            color: theme.surfaceInk,
+                          }}
+                        >
+                          {p.index} // {p.category.toUpperCase()}
+                        </span>
+                        <ArrowUpRight size={14} />
+                      </div>
+                      <div className="dummy-studio-project-body">
+                        <div style={{ fontFamily: theme.fontHeading, fontSize: 15, fontWeight: 700 }}>
+                          {p.title}
+                        </div>
+                        <p style={{ margin: "4px 0 0", fontSize: 11.5, color: theme.surfaceMuted }}>
+                          {p.summary}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {workspaceIds.includes("cursor-media-list") && (
+                  <div data-cursor="view">
+                    <CursorMediaList
+                      reducedMotion={reducedMotion}
+                      items={STUDIO_PROJECTS.map((p) => ({
+                        id: p.slug,
+                        index: p.index,
+                        title: p.title,
+                        category: p.category,
+                        year: p.year,
+                        palette: p.palette,
+                      }))}
+                      onSelect={(item) =>
+                        navTo({ view: "work", slug: item.id }, `${item.index} // ${item.title.toUpperCase()}`)
+                      }
+                    />
+                  </div>
+                )}
+
+                {workspaceIds.includes("shared-element-morph") && (
+                  <SharedElementMorph contained reducedMotion={reducedMotion} />
+                )}
+
+                {slots.scrollFx.includes("clip-reveal-media") && (
+                  <ClipRevealMedia
+                    scrollContainerRef={browserScrollRef}
+                    reducedMotion={reducedMotion}
+                    caption="FIG. 01 // STUDIO CURTAIN MEDIA REVEAL"
+                  />
+                )}
+
+                {slots.scrollFx.includes("curtain-stack-sections") && (
+                  <CurtainStackSections
+                    scrollContainerRef={browserScrollRef}
+                    reducedMotion={reducedMotion}
+                  />
+                )}
+
                 {primaryTelemetry}
-                <DummyFeatureGrid
-                  cardIds={slots.featureCards}
-                  features={features}
-                  theme={theme}
-                  epoch={epoch}
-                  inspectSlots={inspectSlots}
-                />
-              </>
+              </div>
             }
-            curtainFooter={footerBar}
+            curtainFooter={
+              slots.curtainFooter.includes("sticky-curtain-footer")
+                ? undefined
+                : studioCurtainFooterContent
+            }
           />
         );
 
-      case "horizontal-exhibition-rail":
+        return slots.curtainFooter.includes("sticky-curtain-footer") ? (
+          <StickyCurtainFooter
+            scrollContainerRef={browserScrollRef}
+            reducedMotion={reducedMotion}
+            content={showcaseShell}
+            footer={
+              <div style={{ padding: "24px 20px", background: theme.elevated, borderTop: `1px solid ${theme.border}` }}>
+                {studioCurtainFooterContent}
+              </div>
+            }
+          />
+        ) : (
+          showcaseShell
+        );
+      }
+
+      case "horizontal-exhibition-rail": {
+        const navTo = (route: StudioRoute, label?: string) =>
+          onNavigateStudioRoute?.(route, label);
+        const activeProject =
+          studioRoute.view === "work"
+            ? STUDIO_PROJECTS.find((p) => p.slug === studioRoute.slug) ?? STUDIO_PROJECTS[0]
+            : STUDIO_PROJECTS[0];
+
         return (
           <HorizontalExhibitionRail
-            indexHeader={compactNavbar}
+            indexHeader={
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                <div className="dummy-brand">
+                  <span
+                    className="dummy-brand-dot"
+                    style={{ background: theme.accent, color: theme.accentInk, borderRadius: theme.radius }}
+                  >
+                    K
+                  </span>
+                  <span style={{ fontFamily: theme.fontHeading, fontWeight: 700, fontSize: 13 }}>
+                    KINETIK // EXHIBITION RAIL
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-testid="studio-menu-btn"
+                  onClick={() => onOpenStudioMenu?.()}
+                  style={{
+                    appearance: "none",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "4px 10px",
+                    borderRadius: theme.radius,
+                    border: `1px solid ${theme.borderStrong}`,
+                    background: theme.surface,
+                    color: theme.surfaceInk,
+                    fontFamily: theme.fontMono,
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  <Menu size={12} />
+                  <span>MENU</span>
+                </button>
+              </div>
+            }
             exhibitionRail={
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
                   EXHIBITION ROOMS
                 </div>
-                {features.map((f, idx) => (
-                  <div key={f.id} style={{ fontSize: 11.5, color: theme.surfaceMuted }}>
-                    ROOM 0{idx + 1} · {f.title}
-                  </div>
+                {STUDIO_PROJECTS.map((p) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    data-cursor="view"
+                    data-studio-project={p.slug}
+                    onClick={() =>
+                      navTo({ view: "work", slug: p.slug }, `${p.index} // ${p.title.toUpperCase()}`)
+                    }
+                    style={{
+                      appearance: "none",
+                      border: "none",
+                      background:
+                        studioRoute.view === "work" && studioRoute.slug === p.slug
+                          ? theme.elevated
+                          : "transparent",
+                      color:
+                        studioRoute.view === "work" && studioRoute.slug === p.slug
+                          ? theme.accent
+                          : theme.surfaceMuted,
+                      textAlign: "left",
+                      padding: "5px 6px",
+                      borderRadius: theme.radius,
+                      fontSize: 11.5,
+                      cursor: "pointer",
+                    }}
+                  >
+                    ROOM {p.index} · {p.title}
+                  </button>
                 ))}
               </div>
             }
             runway={
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {heroBlock}
-                <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4 }}>
-                  {features.map((f) => (
-                    <article
-                      key={f.id}
-                      data-cursor="drag"
-                      style={{
-                        flex: "0 0 220px",
-                        padding: 14,
-                        border: `1px solid ${theme.border}`,
-                        borderRadius: theme.radius,
-                        background: theme.elevated,
-                      }}
-                    >
-                      <div style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.accent }}>
-                        {f.tag}
-                      </div>
-                      <div style={{ fontWeight: 700, fontSize: 14, marginTop: 4 }}>{f.title}</div>
-                      <p style={{ margin: "6px 0 0", fontSize: 11.5, color: theme.surfaceMuted }}>{f.desc}</p>
-                    </article>
-                  ))}
-                </div>
+                {studioRoute.view === "work" ? (
+                  <div data-testid="studio-case-study" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
+                        ROOM {activeProject.index} // {activeProject.client.toUpperCase()}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navTo({ view: "home" }, "KINETIK // EXHIBITION")}
+                        style={{
+                          appearance: "none",
+                          cursor: "pointer",
+                          border: `1px solid ${theme.borderStrong}`,
+                          background: theme.surface,
+                          color: theme.surfaceInk,
+                          borderRadius: theme.radius,
+                          padding: "3px 8px",
+                          fontFamily: theme.fontMono,
+                          fontSize: 10,
+                        }}
+                      >
+                        ← Overview
+                      </button>
+                    </div>
+                    <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 22, color: theme.ink }}>
+                      {activeProject.title}
+                    </h2>
+                    <p style={{ margin: 0, fontSize: 12.5, color: theme.inkMuted }}>{activeProject.narrative}</p>
+                  </div>
+                ) : (
+                  heroBlock
+                )}
+
+                {slots.scrollFx.includes("horizontal-scroll-track") ? (
+                  <div data-cursor="drag">
+                    <HorizontalScrollTrack
+                      scrollContainerRef={browserScrollRef}
+                      reducedMotion={reducedMotion}
+                      items={STUDIO_PROJECTS.map((p) => ({
+                        id: p.slug,
+                        label: `${p.index} // ${p.category.toUpperCase()}`,
+                        title: p.title,
+                        meta: p.aspect,
+                      }))}
+                    />
+                  </div>
+                ) : (
+                  <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4 }}>
+                    {STUDIO_PROJECTS.map((p) => (
+                      <button
+                        key={p.slug}
+                        type="button"
+                        data-cursor="drag"
+                        data-studio-project={p.slug}
+                        onClick={() =>
+                          navTo({ view: "work", slug: p.slug }, `${p.index} // ${p.title.toUpperCase()}`)
+                        }
+                        style={{
+                          appearance: "none",
+                          textAlign: "left",
+                          cursor: "pointer",
+                          flex: "0 0 220px",
+                          padding: 14,
+                          border: `1px solid ${theme.border}`,
+                          borderRadius: theme.radius,
+                          background: theme.elevated,
+                          color: theme.surfaceInk,
+                        }}
+                      >
+                        <div style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.accent }}>
+                          {p.index} // {p.category.toUpperCase()}
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: 14, marginTop: 4 }}>{p.title}</div>
+                        <p style={{ margin: "6px 0 0", fontSize: 11.5, color: theme.surfaceMuted }}>
+                          {p.summary}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {slots.scrollFx.includes("clip-reveal-media") && (
+                  <ClipRevealMedia
+                    scrollContainerRef={browserScrollRef}
+                    reducedMotion={reducedMotion}
+                    caption="FIG. 02 // EXHIBITION PLATE REVEAL"
+                  />
+                )}
               </div>
             }
             detailOverlay={primaryTelemetry}
           />
         );
+      }
 
       default:
         return null;
