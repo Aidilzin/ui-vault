@@ -7,7 +7,7 @@ import { PatternsGallery } from "./components/PatternsGallery";
 import {
   FoundationsView,
   type FoundationsSubView,
-} from "./components/FoundationsView";
+} from "./components/foundations";
 import { RelationsExplorer } from "./components/RelationsExplorer";
 import { MixLabsStudio } from "./components/MixLabsStudio";
 import { ReferencesView } from "./components/ReferencesView";

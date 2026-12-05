@@ -10,7 +10,7 @@ import {
   type PatternNode,
   type TierId,
 } from "../lib/vault-data";
-import { PATTERN_KEYBOARD_HINTS, renderPatternSandbox } from "../lib/v2-registry";
+import { PATTERN_KEYBOARD_HINTS, renderPatternSandbox } from "./foundations/registry";
 import { parseStyleMarkdown } from "../lib/markdown";
 
 interface PatternsGalleryProps {

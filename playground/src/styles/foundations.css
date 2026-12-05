@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Foundations Gallery (Textures & Typography)
+   ========================================================================== */
+.fnd-slider-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--fui-canvas);
+  border: 1px solid var(--fui-border);
+  border-radius: 3px;
+}
+
+.fnd-slider-control input[type="range"] {
+  width: 72px;
+  accent-color: var(--fui-signal-active);
+}
+
+.fnd-specimen-bar {
+  align-items: center;
+}
+
+.fnd-specimen-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.fnd-specimen-input {
+  flex: 1;
+  min-width: 180px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--fui-canvas);
+  border: 1px solid var(--fui-border);
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--fui-ink);
+  outline: none;
+}
+
+.fnd-specimen-input:focus {
+  border-color: var(--fui-signal-active);
+}
+
+.fnd-tabular-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px;
+  background: var(--fui-canvas);
+  border: 1px solid var(--fui-border);
+  border-radius: 3px;
+}
+
+.fnd-tabular-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fui-signal-active);
+}
+
+.fnd-textures-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.fnd-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .fnd-textures-grid,
+  .fnd-type-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fnd-card {
+  overflow: hidden;
+}
+
+.fnd-texture-stage {
+  position: relative;
+  height: 158px;
+  border-bottom: 1px solid var(--fui-border);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px;
+}
+
+.fnd-texture-stage-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  gap: 8px;
+}
+
+.fnd-texture-stage-tag {
+  align-self: flex-start;
+  padding: 2px 7px;
+  border: 1px solid;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  backdrop-filter: blur(4px);
+}
+
+.fnd-texture-sample-card {
+  padding: 8px 10px;
+  border: 1px solid;
+  border-radius: 3px;
+  backdrop-filter: blur(4px);
+}
+
+.fnd-type-stage {
+  padding: 16px;
+  background: var(--fui-canvas);
+  border-bottom: 1px solid var(--fui-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 184px;
+  overflow: hidden;
+}
+
+.fnd-type-ladder-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fnd-type-hero-sample {
+  font-size: clamp(22px, 2.2vw, 30px);
+  color: var(--fui-ink);
+  overflow-wrap: anywhere;
+}
+
+.fnd-type-h2-sample {
+  font-size: 15px;
+  color: var(--fui-ink);
+  opacity: 0.9;
+}
+
+.fnd-type-body-sample {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--fui-ink-muted);
+}
+
+.fnd-card-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.fnd-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fnd-card-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fui-ink);
+}
+
+.fnd-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.fnd-card-actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fnd-card-actions .btn-fui {
+  flex: 1;
+  justify-content: center;
+  font-size: 10.5px;
+  padding: 0 8px;
+}
+
+/* ==========================================================================
+   Foundations Layouts & Telemetry Stages + Labs Telemetry Band
+   ========================================================================== */
+.fnd-layouts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 560px) {
+  .fnd-layouts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fnd-layout-stage-wrap {
+  padding: 12px;
+  background: var(--fui-canvas);
+  border-bottom: 1px solid var(--fui-border);
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.fnd-layout-stage-frame {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--fui-border);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: max-width 180ms ease;
+}
+
+.fnd-layout-stage-frame[data-mode="compact"] {
+  max-width: 380px;
+}
+
+.fnd-telemetry-stage {
+  padding: 16px;
+  min-height: 132px;
+  border-bottom: 1px solid var(--fui-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Keep sticky layout chrome static inside miniature Foundations gallery preview cards */
+.fnd-layout-stage-frame .lay-masonry-filter,
+.fnd-layout-stage-frame .lay-scrolly-stage-sticky,
+.fnd-layout-stage-frame .lay-swiss-index-sticky,
+.fnd-layout-stage-frame .lay-ctl-rail,
+.fnd-layout-stage-frame .lay-docs-nav,
+.fnd-layout-stage-frame .lay-docs-toc,
+.fnd-layout-stage-frame .lay-split-hero-pinned,
+.fnd-layout-stage-frame .lay-eip-preview {
+  position: static;
+  top: auto;
+}
