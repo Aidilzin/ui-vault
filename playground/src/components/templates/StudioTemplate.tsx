@@ -543,7 +543,7 @@ export function StudioTemplate({
             />
 
             <div className="dummy-hero-inner" style={{ position: "relative" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+              <div className="dummy-studio-eyebrow-row">
                 <HeroEyebrow
                   defaultText="KINETIK // SPATIAL DESIGN PRACTICE"
                   theme={theme}
@@ -552,7 +552,7 @@ export function StudioTemplate({
                   epoch={epoch}
                 />
                 {hasPullCord && (
-                  <div title="Toggle studio ambient spotlight" style={{ flexShrink: 0 }}>
+                  <div className="dummy-pull-cord-slot" data-testid="pull-cord-slot" title="Toggle studio ambient spotlight">
                     <PullCordSwitch onToggle={setSpotlightOn} />
                   </div>
                 )}

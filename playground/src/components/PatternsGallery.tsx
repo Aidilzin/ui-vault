@@ -11,7 +11,7 @@ import {
   type TierId,
 } from "../lib/vault-data";
 import { PATTERN_KEYBOARD_HINTS, renderPatternSandbox } from "./foundations/registry";
-import { parseStyleMarkdown } from "../lib/markdown";
+import { MarkdownSpec } from "./MarkdownSpec";
 
 interface PatternsGalleryProps {
   searchQuery: string;
@@ -86,10 +86,9 @@ export function PatternsGallery({
           color: "#e5eaf3",
         } as CSSProperties);
 
-  const drawerDoc = useMemo(() => {
-    if (!activeDrawer) return null;
-    return parseStyleMarkdown(patternMdById[activeDrawer.id] ?? "");
-  }, [activeDrawer]);
+  const activePatternMd = activeDrawer
+    ? patternMdById[activeDrawer.id] ?? ""
+    : "";
 
   return (
     <section aria-label="Functional UX Patterns Gallery">
@@ -309,27 +308,8 @@ export function PatternsGallery({
               </button>
             </div>
             <div className="drawer-body" style={{ padding: 16, overflowY: "auto" }}>
-              {drawerTab === "spec" && drawerDoc ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "var(--fui-ink-muted)" }}>
-                    {drawerDoc.summary}
-                  </p>
-                  {drawerDoc.sections.map((sec) => (
-                    <div key={sec.heading}>
-                      <h4 style={{ margin: "0 0 6px", fontSize: 12.5 }}>{sec.heading}</h4>
-                      {sec.paragraphs.map((p, idx) => (
-                        <p key={idx} style={{ margin: "0 0 6px", fontSize: 12, color: "var(--fui-ink-muted)" }}>{p}</p>
-                      ))}
-                      {sec.bullets.length > 0 && (
-                        <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, color: "var(--fui-ink-muted)" }}>
-                          {sec.bullets.map((b, idx) => (
-                            <li key={idx}>{b.label ? <strong>{b.label}: </strong> : null}{b.text}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
+              {drawerTab === "spec" ? (
+                <MarkdownSpec markdown={activePatternMd} stripFirstH1 />
               ) : (
                 <pre className="code-block">
                   <code>

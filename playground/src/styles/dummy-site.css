@@ -112,6 +112,7 @@
 /* Traps position: fixed overlays strictly inside the mock browser while preserving sticky inside viewport */
 .dummy-browser-shell {
   position: relative;
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   height: 100%;
@@ -1272,5 +1273,119 @@
   .dummy-land-pricing,
   .dummy-land-arch {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   390px Mobile Container-Query Reflow & Overlap Protection (Bug 12)
+   ========================================================================== */
+.dummy-studio-eyebrow-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dummy-pull-cord-slot {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+@container (max-width: 480px) {
+  .dummy-navbar {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dummy-hero-inner,
+  .dummy-section {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .dummy-studio-eyebrow-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dummy-pull-cord-slot {
+    position: static !important;
+    margin-left: 0 !important;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--lab-border, rgba(148, 163, 184, 0.24));
+    background: var(--lab-surface, rgba(255, 255, 255, 0.04));
+  }
+
+  .dummy-studio-hero-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dummy-studio-hero-meta-row > div {
+    text-align: left !important;
+  }
+
+  .dummy-studio-header {
+    padding: 8px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .dummy-ed-masthead {
+    padding: 10px 14px 12px;
+  }
+
+  .dummy-ed-masthead-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dummy-ed-masthead-nav {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .dummy-ed-spread {
+    padding: 16px 14px 24px;
+    gap: 16px;
+  }
+
+  .dummy-wb-topbar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .dummy-wb-center-body,
+  .dummy-wb-inspector-body {
+    padding: 10px;
+  }
+
+  .dummy-foundations-inspector {
+    position: static;
+    padding: 6px 12px;
+  }
+
+  .dummy-cta-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dummy-wb-floating-bar,
+  .dummy-floating-dock {
+    padding-left: 8px;
+    padding-right: 8px;
+    max-width: 100%;
+  }
+
+  .dummy-site-root pre,
+  .dummy-site-root table {
+    max-width: 100%;
+    overflow-x: auto;
   }
 }

@@ -135,7 +135,7 @@ export function EditorialTemplate({
             ))}
 
             {hasPullCord && (
-              <div title="Toggle reading lamp contrast" style={{ marginLeft: 4 }}>
+              <div className="dummy-pull-cord-slot" data-testid="pull-cord-slot" title="Toggle reading lamp contrast">
                 <PullCordSwitch onToggle={setLampHighContrast} />
               </div>
             )}

@@ -579,8 +579,7 @@ export function RelationsExplorer({
                 return (
                   <article
                     key={hybrid.id}
-                    className="fui-card"
-                    style={{ padding: 14, gap: 10 }}
+                    className="fui-card hybrid-card"
                   >
                     <div>
                       <div
@@ -594,8 +593,8 @@ export function RelationsExplorer({
                       </h3>
                     </div>
 
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                    <div className="hybrid-chips-group">
+                      <div className="hybrid-chip-line">
                         <span className="filter-label" style={{ marginRight: 0 }}>
                           Base:
                         </span>
@@ -656,7 +655,7 @@ export function RelationsExplorer({
                         ))}
                       </div>
 
-                      <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" }}>
+                      <div className="hybrid-chip-line">
                         <span className="filter-label" style={{ marginRight: 0 }}>
                           Accents:
                         </span>
@@ -667,7 +666,7 @@ export function RelationsExplorer({
                               key={acc}
                               type="button"
                               className="pill-btn"
-                              style={{ padding: "2px 7px", fontSize: 10 }}
+                              style={{ padding: "2px 6px", fontSize: 10 }}
                               onClick={() => {
                                 setSelectedId(acc);
                                 setSubView("graph");
@@ -681,45 +680,36 @@ export function RelationsExplorer({
                       </div>
                     </div>
 
-                    <p style={{ margin: 0, fontSize: 12, color: "var(--fui-ink-muted)", flex: 1 }}>
+                    <p className="hybrid-bestfor">
                       <strong style={{ color: "var(--fui-ink)" }}>Best for:</strong>{" "}
                       {hybrid.bestFor}
                     </p>
 
-                    <div
-                      style={{
-                        padding: "7px 9px",
-                        background: "var(--fui-canvas)",
-                        border: "1px solid var(--fui-border)",
-                        borderRadius: 3,
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 10,
-                        color: "var(--fui-ink-muted)",
-                        wordBreak: "break-all",
-                      }}
-                    >
-                      {bundleCmd}
-                    </div>
+                    <div className="hybrid-footer">
+                      <div className="hybrid-cli-strip" title={bundleCmd}>
+                        {bundleCmd}
+                      </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                      <button
-                        type="button"
-                        className="btn-fui btn-fui-primary"
-                        onClick={() => onOpenHybridInLab(hybrid)}
-                      >
-                        <FlaskConical size={12} />
-                        <span>Open in Lab →</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-fui"
-                        onClick={() =>
-                          onCopy(bundleCmd, `Copied bundle CLI for ${hybrid.name}`)
-                        }
-                      >
-                        <Terminal size={12} />
-                        <span>Copy CLI</span>
-                      </button>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn-fui btn-fui-primary"
+                          onClick={() => onOpenHybridInLab(hybrid)}
+                        >
+                          <FlaskConical size={12} />
+                          <span>Open in Lab →</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-fui"
+                          onClick={() =>
+                            onCopy(bundleCmd, `Copied bundle CLI for ${hybrid.name}`)
+                          }
+                        >
+                          <Terminal size={12} />
+                          <span>Copy CLI</span>
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );

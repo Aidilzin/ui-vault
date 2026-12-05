@@ -208,14 +208,16 @@ export function TopCommandBar({
 
           <button
             type="button"
-            className="cmd-motion-btn"
+            className="cmd-motion-btn cmd-motion-toggle"
             data-active={reducedMotion}
             onClick={onToggleReducedMotion}
-            title="Simulate prefers-reduced-motion: reduce"
+            aria-label="Toggle reduced motion"
+            aria-pressed={reducedMotion}
+            title={reducedMotion ? "Reduced motion: ON" : "Reduced motion: OFF"}
           >
             {reducedMotion ? <PauseCircle size={13} /> : <PlayCircle size={13} />}
             <span className="cmd-motion-label-full">
-              {reducedMotion ? "Reduced Motion: ON" : "Motion: Full"}
+              {reducedMotion ? "Motion: Off" : "Motion: Full"}
             </span>
             <span className="cmd-motion-label-short">
               {reducedMotion ? "RM: ON" : "Motion"}

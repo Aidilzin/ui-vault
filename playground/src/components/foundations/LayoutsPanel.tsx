@@ -10,7 +10,7 @@ import {
   type LayoutNode,
   type TierId,
 } from "../../lib/vault-data";
-import { parseStyleMarkdown } from "../../lib/markdown";
+import { MarkdownSpec } from "../MarkdownSpec";
 import { renderLayoutMiniPreview } from "./registry";
 
 export interface LayoutsPanelProps {
@@ -55,10 +55,9 @@ export function LayoutsPanel({
     });
   }, [searchQuery, tierFilter]);
 
-  const activeLayoutDoc = useMemo(() => {
-    if (!activeLayoutDrawer) return null;
-    return parseStyleMarkdown(layoutMdById[activeLayoutDrawer.id] ?? "");
-  }, [activeLayoutDrawer]);
+  const activeLayoutMd = activeLayoutDrawer
+    ? layoutMdById[activeLayoutDrawer.id] ?? ""
+    : "";
 
   return (
     <>
@@ -297,28 +296,8 @@ export function LayoutsPanel({
                 </div>
               </div>
 
-              {layoutDrawerTab === "spec" && activeLayoutDoc ? (
-                <div className="spec-doc">
-                  {activeLayoutDoc.summary && <p className="spec-summary">{activeLayoutDoc.summary}</p>}
-                  {activeLayoutDoc.sections.map((sec) => (
-                    <div key={sec.heading} className="spec-section">
-                      <h3 className="spec-section-title">{sec.heading}</h3>
-                      {sec.paragraphs.map((p, idx) => (
-                        <p key={idx} className="spec-paragraph">{p}</p>
-                      ))}
-                      {sec.bullets.length > 0 && (
-                        <ul className="spec-list">
-                          {sec.bullets.map((b, idx) => (
-                            <li key={idx}>
-                              {b.label && <strong>{b.label}: </strong>}
-                              <span>{b.text}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
+              {layoutDrawerTab === "spec" ? (
+                <MarkdownSpec markdown={activeLayoutMd} stripFirstH1 />
               ) : (
                 <pre className="code-block">
                   <code>

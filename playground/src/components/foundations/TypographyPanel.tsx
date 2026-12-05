@@ -11,7 +11,7 @@ import {
   type TypographyNode,
 } from "../../lib/vault-data";
 import { loadGoogleFonts } from "../../lib/font-loader";
-import { parseStyleMarkdown } from "../../lib/markdown";
+import { MarkdownSpec } from "../MarkdownSpec";
 
 export interface TypographyPanelProps {
   searchQuery: string;
@@ -92,10 +92,9 @@ export function TypographyPanel({
     });
   }, [searchQuery, tierFilter]);
 
-  const activeTypeDoc = useMemo(() => {
-    if (!activeTypeDrawer) return null;
-    return parseStyleMarkdown(typographyRawById[activeTypeDrawer.id] ?? "");
-  }, [activeTypeDrawer]);
+  const activeTypeMd = activeTypeDrawer
+    ? typographyRawById[activeTypeDrawer.id] ?? ""
+    : "";
 
   return (
     <>
@@ -378,28 +377,10 @@ export function TypographyPanel({
                   </button>
                 </div>
               </div>
-              {typeDrawerTab === "spec" && activeTypeDoc ? (
+              {typeDrawerTab === "spec" ? (
                 <div className="spec-doc">
-                  {activeTypeDoc.summary && <p className="spec-summary">{activeTypeDoc.summary}</p>}
-                  {activeTypeDoc.sections.map((sec) => (
-                    <div key={sec.heading} className="spec-section">
-                      <h3 className="spec-section-title">{sec.heading}</h3>
-                      {sec.paragraphs.map((p, idx) => (
-                        <p key={idx} className="spec-paragraph">{p}</p>
-                      ))}
-                      {sec.bullets.length > 0 && (
-                        <ul className="spec-list">
-                          {sec.bullets.map((b, idx) => (
-                            <li key={idx}>
-                              {b.label && <strong>{b.label}: </strong>}
-                              <span>{b.text}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                  <div className="spec-section">
+                  <MarkdownSpec markdown={activeTypeMd} stripFirstH1 />
+                  <div className="spec-section" style={{ marginTop: 14 }}>
                     <h3 className="spec-section-title">Compatible Pairings</h3>
                     <div className="fnd-chip-row">
                       {activeTypeDrawer.pairsWith.map((id) => (

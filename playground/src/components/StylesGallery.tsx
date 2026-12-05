@@ -19,6 +19,7 @@ import {
   type TierId,
 } from "../lib/vault-data";
 import { parseStyleMarkdown } from "../lib/markdown";
+import { MarkdownSpec } from "./MarkdownSpec";
 import { StyleSwatch } from "./StyleSwatches";
 
 interface StylesGalleryProps {
@@ -412,67 +413,10 @@ export function StylesGallery({
                 </div>
               </div>
 
-              {activeDoc.sections.map((section) => {
-                const isForbidden = section.heading.toLowerCase().includes("forbidden");
-                return (
-                  <div
-                    key={section.heading}
-                    style={{
-                      padding: 14,
-                      background: isForbidden
-                        ? "rgba(244, 63, 94, 0.05)"
-                        : "var(--fui-canvas)",
-                      border: `1px solid ${
-                        isForbidden ? "rgba(244, 63, 94, 0.28)" : "var(--fui-border)"
-                      }`,
-                      borderRadius: 4,
-                    }}
-                  >
-                    <h3
-                      style={{
-                        margin: "0 0 8px",
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 11,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
-                        color: isForbidden
-                          ? "var(--fui-signal-fault)"
-                          : "var(--fui-signal-active)",
-                      }}
-                    >
-                      {section.heading}
-                    </h3>
-
-                    {section.paragraphs.map((p, idx) => (
-                      <p key={idx} style={{ margin: "0 0 8px", fontSize: 13 }}>
-                        {p}
-                      </p>
-                    ))}
-
-                    {section.bullets.length > 0 && (
-                      <ul
-                        style={{
-                          margin: 0,
-                          paddingLeft: 18,
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 6,
-                          fontSize: 13,
-                        }}
-                      >
-                        {section.bullets.map((b, idx) => (
-                          <li key={idx} style={{ color: "var(--fui-ink)" }}>
-                            {b.label && (
-                              <strong style={{ color: "#ffffff" }}>{b.label}: </strong>
-                            )}
-                            <span style={{ color: "var(--fui-ink-muted)" }}>{b.text}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
+              <MarkdownSpec
+                markdown={styleRawById[activeStyle.id] ?? ""}
+                stripFirstH1
+              />
             </div>
           </div>
         </div>
