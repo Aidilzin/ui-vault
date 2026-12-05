@@ -20,7 +20,13 @@ import {
 } from "../lib/vault-data";
 import { parseStyleMarkdown } from "../lib/markdown";
 import { MarkdownSpec } from "./MarkdownSpec";
-import { StyleSwatch } from "./StyleSwatches";
+import { TokenSwatch } from "./TokenSwatch";
+import { swatchRegistry } from "../swatches";
+
+function renderStyleSwatch(styleId: string) {
+  const custom = swatchRegistry[styleId];
+  return custom ? <>{custom()}</> : <TokenSwatch styleId={styleId} />;
+}
 
 interface StylesGalleryProps {
   searchQuery: string;
@@ -230,7 +236,7 @@ export function StylesGallery({
                     }}
                   >
                     <div className="style-swatch-frame">
-                      <StyleSwatch styleId={style.id} />
+                      {renderStyleSwatch(style.id)}
                     </div>
 
                     <div className="anim-card-meta">
@@ -324,7 +330,7 @@ export function StylesGallery({
                   flexShrink: 0,
                 }}
               >
-                <StyleSwatch styleId={activeStyle.id} />
+                {renderStyleSwatch(activeStyle.id)}
               </div>
 
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

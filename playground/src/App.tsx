@@ -395,6 +395,7 @@ export function App() {
           <RelationsExplorer
             searchQuery={searchQuery}
             activeLabStyleId={labState.styleId}
+            reducedMotion={reducedMotion}
             onClearGlobalSearch={() => setSearchQuery("")}
             onCopy={handleCopy}
             onJumpToNode={handleJumpToNode}

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Eye,
   FileText,
+  Filter,
   FlaskConical,
   GitFork,
   Layers,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Terminal,
   Trash2,
+  Wand2,
   X,
 } from "lucide-react";
 import {
@@ -21,6 +23,7 @@ import {
   audioRawById,
   formatNodeLabel,
   getHybridBundleCommand,
+  getRelationStatus,
   getShadcnAddCommand,
   layoutMdById,
   motifRawById,
@@ -44,12 +47,17 @@ import {
   evaluateLabMix,
   inferLabTemplateFromMix,
   resolveBestStyleForMix,
+  resolveHybridToLabMix,
   type CustomLabMix,
+  type LabTemplateId,
 } from "../lib/lab-helpers";
 import {
+  CORE_LAYER_KINDS,
   LAYER_META,
   LAYER_ORDER,
+  MOTION_LAYER_KINDS,
   getKnowledgeGraphData,
+  getLayerPodCenter,
   type VaultLayerKind,
 } from "../lib/graph-layout";
 import { KnowledgeGraphCanvas } from "./KnowledgeGraphCanvas";
@@ -57,9 +65,17 @@ import { MarkdownSpec } from "./MarkdownSpec";
 
 type RelationsSubView = "graph" | "hybrids";
 
+const TEMPLATE_DISPLAY: Record<LabTemplateId, string> = {
+  studio: "Studio",
+  workbench: "Workbench",
+  editorial: "Editorial",
+  landing: "Landing",
+};
+
 interface RelationsExplorerProps {
   searchQuery: string;
   activeLabStyleId: string;
+  reducedMotion: boolean;
   onClearGlobalSearch: () => void;
   onCopy: (text: string, label: string) => void;
   onJumpToNode: (nodeId: string) => void;
@@ -155,9 +171,113 @@ function toggleNodeInMix(prev: CustomLabMix, nodeId: string): CustomLabMix {
   }
 }
 
+function autoCompleteMixFromGraph(
+  prev: CustomLabMix,
+  fallbackStyleId: string
+): CustomLabMix {
+  const next: CustomLabMix = {
+    ...prev,
+    animationIds: [...prev.animationIds],
+    telemetryIds: [...prev.telemetryIds],
+    patternIds: [...prev.patternIds],
+    motifIds: [...prev.motifIds],
+  };
+
+  if (!next.styleId) {
+    next.styleId = resolveBestStyleForMix(next, fallbackStyleId);
+  }
+
+  const pickBestPartner = (kind: VaultLayerKind, exclude: Set<string>): string | null => {
+    const activeIds = getMixNodeIds(next);
+    let bestId: string | null = null;
+    let bestScore = 0;
+
+    for (const node of vaultRelations.nodes) {
+      if (node.kind !== kind || exclude.has(node.id)) continue;
+      let score = 0;
+      let hasClash = false;
+      for (const anchor of activeIds) {
+        const rel = getRelationStatus(anchor, node.id);
+        if (rel === "clashes") {
+          hasClash = true;
+          break;
+        }
+        if (rel === "pairs") score += anchor === next.styleId ? 3 : 2;
+      }
+      if (!hasClash && score > bestScore) {
+        bestScore = score;
+        bestId = node.id;
+      }
+    }
+    return bestId;
+  };
+
+  const used = new Set(getMixNodeIds(next));
+
+  if (!next.layoutId) {
+    const pick = pickBestPartner("layout", used);
+    if (pick) {
+      next.layoutId = pick;
+      used.add(pick);
+    }
+  }
+  if (!next.typographyId) {
+    const pick = pickBestPartner("typography", used);
+    if (pick) {
+      next.typographyId = pick;
+      used.add(pick);
+    }
+  }
+  if (!next.textureId) {
+    const pick = pickBestPartner("texture", used);
+    if (pick) {
+      next.textureId = pick;
+      used.add(pick);
+    }
+  }
+  if (!next.audioId) {
+    const pick = pickBestPartner("audio", used);
+    if (pick) {
+      next.audioId = pick;
+      used.add(pick);
+    }
+  }
+
+  while (next.animationIds.length < 2) {
+    const pick = pickBestPartner("animation", used);
+    if (!pick) break;
+    next.animationIds.push(pick);
+    used.add(pick);
+  }
+  if (next.patternIds.length === 0) {
+    const pick = pickBestPartner("pattern", used);
+    if (pick) {
+      next.patternIds.push(pick);
+      used.add(pick);
+    }
+  }
+  if (next.telemetryIds.length === 0) {
+    const pick = pickBestPartner("telemetry", used);
+    if (pick) {
+      next.telemetryIds.push(pick);
+      used.add(pick);
+    }
+  }
+  if (next.motifIds.length === 0) {
+    const pick = pickBestPartner("motif", used);
+    if (pick) {
+      next.motifIds.push(pick);
+      used.add(pick);
+    }
+  }
+
+  return next;
+}
+
 export function RelationsExplorer({
   searchQuery,
   activeLabStyleId,
+  reducedMotion,
   onClearGlobalSearch,
   onCopy,
   onJumpToNode,
@@ -174,7 +294,15 @@ export function RelationsExplorer({
   );
   const [graphSearch, setGraphSearch] = useState("");
   const [focusNeighborhood, setFocusNeighborhood] = useState(false);
+  const [compatibleOnly, setCompatibleOnly] = useState(false);
+  const [highlightedLayer, setHighlightedLayer] = useState<VaultLayerKind | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ id: string; seq: number } | null>(null);
+  const [cameraTarget, setCameraTarget] = useState<{
+    x: number;
+    y: number;
+    scale?: number;
+    seq: number;
+  } | null>(null);
   const [customMix, setCustomMix] = useState<CustomLabMix>(EMPTY_CUSTOM_MIX);
   const [specDrawerNode, setSpecDrawerNode] = useState<VaultNode | null>(null);
   const [hybridSearch, setHybridSearch] = useState("");
@@ -196,6 +324,33 @@ export function RelationsExplorer({
 
   const mixIdList = useMemo(() => getMixNodeIds(customMix), [customMix]);
   const mixIdSet = useMemo(() => new Set(mixIdList), [mixIdList]);
+
+  // Reset Compatible Only if mix is cleared
+  useEffect(() => {
+    if (mixIdList.length === 0 && compatibleOnly) {
+      setCompatibleOnly(false);
+    }
+  }, [mixIdList.length, compatibleOnly]);
+
+  const compatibleIds = useMemo(() => {
+    const set = new Set<string>();
+    if (mixIdList.length === 0) return set;
+    for (const node of graph.nodes) {
+      if (mixIdSet.has(node.id)) continue;
+      let hasPair = false;
+      let hasClash = false;
+      for (const mId of mixIdList) {
+        const rel = getRelationStatus(mId, node.id);
+        if (rel === "clashes") {
+          hasClash = true;
+          break;
+        }
+        if (rel === "pairs") hasPair = true;
+      }
+      if (hasPair && !hasClash) set.add(node.id);
+    }
+    return set;
+  }, [graph.nodes, mixIdList, mixIdSet]);
 
   const effectiveStyleId = useMemo(
     () => resolveBestStyleForMix(customMix, activeLabStyleId),
@@ -262,6 +417,7 @@ export function RelationsExplorer({
   }, [hybridSearch, globalQ]);
 
   const toggleLayer = (kind: VaultLayerKind) => {
+    setHighlightedLayer(null);
     setEnabledLayers((prev) => {
       const next = new Set(prev);
       if (next.has(kind)) {
@@ -276,6 +432,7 @@ export function RelationsExplorer({
   const focusAndCenterNode = (id: string) => {
     const node = nodeById.get(id);
     if (!node) return;
+    setHighlightedLayer(null);
     setEnabledLayers((prev) => {
       if (prev.has(node.kind)) return prev;
       const next = new Set(prev);
@@ -286,8 +443,84 @@ export function RelationsExplorer({
     setFocusRequest((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
   };
 
+  const guideToLayer = (kind: VaultLayerKind) => {
+    setEnabledLayers((prev) => {
+      if (prev.has(kind)) return prev;
+      const next = new Set(prev);
+      next.add(kind);
+      return next;
+    });
+    setHighlightedLayer((prev) => (prev === kind ? null : kind));
+    const pod = getLayerPodCenter(kind);
+    setCameraTarget((prev) => ({
+      x: pod.cx,
+      y: pod.cy,
+      scale: kind === "animation" ? 0.85 : 1.05,
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  };
+
   const handleToggleMixNode = (id: string) => {
+    setHighlightedLayer(null);
     setCustomMix((prev) => toggleNodeInMix(prev, id));
+  };
+
+  const handleAutoCompleteMix = () => {
+    const preferredStyle =
+      focusedNode?.kind === "style" ? focusedNode.id : activeLabStyleId;
+    setCustomMix((prev) => autoCompleteMixFromGraph(prev, preferredStyle));
+  };
+
+  const handleExploreHybridInGraph = (hybrid: HybridRecipe) => {
+    const resolved = resolveHybridToLabMix(hybrid);
+    setCustomMix({
+      styleId: resolved.styleId,
+      layoutId: resolved.layoutId,
+      textureId: resolved.textureId,
+      typographyId: resolved.typographyId,
+      audioId: resolved.audioId,
+      animationIds: resolved.animationIds,
+      telemetryIds: resolved.telemetryIds,
+      patternIds: resolved.patternIds,
+      motifIds: resolved.motifIds,
+    });
+    setEnabledLayers(new Set(LAYER_ORDER));
+    setHighlightedLayer(null);
+    setSubView("graph");
+    setFocusedId(resolved.styleId);
+    setFocusRequest((prev) => ({ id: resolved.styleId, seq: (prev?.seq ?? 0) + 1 }));
+  };
+
+  const getCoreSlotValue = (kind: VaultLayerKind): string | null => {
+    switch (kind) {
+      case "style":
+        return customMix.styleId;
+      case "layout":
+        return customMix.layoutId;
+      case "typography":
+        return customMix.typographyId;
+      case "texture":
+        return customMix.textureId;
+      case "audio":
+        return customMix.audioId;
+      default:
+        return null;
+    }
+  };
+
+  const getMotionSlotValues = (kind: VaultLayerKind): { ids: string[]; max: number } => {
+    switch (kind) {
+      case "animation":
+        return { ids: customMix.animationIds, max: MAX_LAB_ANIMATIONS };
+      case "pattern":
+        return { ids: customMix.patternIds, max: MAX_LAB_PATTERNS };
+      case "telemetry":
+        return { ids: customMix.telemetryIds, max: MAX_LAB_TELEMETRY };
+      case "motif":
+        return { ids: customMix.motifIds, max: MAX_LAB_MOTIFS };
+      default:
+        return { ids: [], max: 0 };
+    }
   };
 
   const specDrawerPayload = specDrawerNode ? getSpecOrSource(specDrawerNode) : null;
@@ -350,14 +583,17 @@ export function RelationsExplorer({
 
       {subView === "graph" ? (
         <div className="kg-shell">
-          {/* Layer Filter Pills + Search-to-Focus + Focus Neighborhood */}
+          {/* Layer Filter Pills + Search-to-Focus + Compatible Only + Focus Neighborhood */}
           <div className="kg-toolbar">
             <div className="kg-layer-pills" role="group" aria-label="Filter 9 vault layers">
               <button
                 type="button"
                 className="pill-btn rel-mini-pill"
-                data-active={enabledLayers.size === LAYER_ORDER.length}
-                onClick={() => setEnabledLayers(new Set(LAYER_ORDER))}
+                data-active={enabledLayers.size === LAYER_ORDER.length && !highlightedLayer}
+                onClick={() => {
+                  setEnabledLayers(new Set(LAYER_ORDER));
+                  setHighlightedLayer(null);
+                }}
               >
                 All ({graph.nodes.length})
               </button>
@@ -389,7 +625,7 @@ export function RelationsExplorer({
             </div>
 
             <div className="kg-toolbar-right">
-              <div className="rel-pane-search-wrap" style={{ width: 205 }}>
+              <div className="rel-pane-search-wrap" style={{ width: 195 }}>
                 <Search size={11} className="rel-pane-search-icon" />
                 <input
                   type="text"
@@ -441,18 +677,35 @@ export function RelationsExplorer({
               <button
                 type="button"
                 className="pill-btn rel-mini-pill"
+                data-testid="compatible-only-toggle"
+                data-active={compatibleOnly}
+                disabled={mixIdList.length === 0}
+                onClick={() => setCompatibleOnly((v) => !v)}
+                title={
+                  mixIdList.length === 0
+                    ? "Add at least 1 node to your Mix to highlight compatible partners"
+                    : `Dim unrelated nodes and pulse ${compatibleIds.size} verified compatible partners`
+                }
+              >
+                <Filter size={10} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                Compatible Only{mixIdList.length > 0 ? ` (${compatibleIds.size})` : ""}
+              </button>
+
+              <button
+                type="button"
+                className="pill-btn rel-mini-pill"
                 data-active={focusNeighborhood}
                 disabled={!focusedId}
                 onClick={() => setFocusNeighborhood((v) => !v)}
                 title="Isolate focused node and its direct pairs/clashes"
               >
                 <Eye size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
-                Focus Neighborhood
+                Focus
               </button>
             </div>
           </div>
 
-          {/* Main Graph Stage + Right Inspector Card */}
+          {/* Main Astral Graph Stage + Right Inspector Card */}
           <div className="kg-main-grid">
             <KnowledgeGraphCanvas
               graph={graph}
@@ -461,8 +714,16 @@ export function RelationsExplorer({
               mixIds={mixIdSet}
               searchQuery={graphSearch}
               focusNeighborhood={focusNeighborhood}
+              compatibleOnly={compatibleOnly}
+              compatibleIds={compatibleIds}
+              highlightedLayer={highlightedLayer}
+              reducedMotion={reducedMotion}
               focusRequest={focusRequest}
-              onSelectNode={setFocusedId}
+              cameraTarget={cameraTarget}
+              onSelectNode={(id) => {
+                setHighlightedLayer(null);
+                setFocusedId(id);
+              }}
               onToggleMixNode={handleToggleMixNode}
             />
 
@@ -506,17 +767,18 @@ export function RelationsExplorer({
                     </span>
                   </div>
 
-                  <div className="kg-inspector-actions">
+                  {/* Unmistakable Primary 1-Click Add/Remove CTA + Secondary Actions */}
+                  <div className="kg-inspector-cta-stack">
                     <button
                       type="button"
-                      className={`btn-fui ${mixIdSet.has(focusedNode.id) ? "" : "btn-fui-primary"}`}
+                      className={`btn-fui kg-inspector-primary-btn ${mixIdSet.has(focusedNode.id) ? "is-in-mix" : "btn-fui-primary"}`}
                       data-testid="inspector-add-to-mix"
                       onClick={() => handleToggleMixNode(focusedNode.id)}
                     >
                       {mixIdSet.has(focusedNode.id) ? (
                         <>
                           <Check size={12} />
-                          <span>In Mix</span>
+                          <span>In Mix · Remove</span>
                         </>
                       ) : (
                         <>
@@ -525,28 +787,32 @@ export function RelationsExplorer({
                         </>
                       )}
                     </button>
-                    <button
-                      type="button"
-                      className="btn-fui"
-                      onClick={() => setSpecDrawerNode(focusedNode)}
-                    >
-                      <FileText size={12} />
-                      <span>View Spec</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-fui"
-                      onClick={() => onOpenNodeInLab(focusedNode.id)}
-                      title="Open this single node in Labs"
-                    >
-                      <ArrowUpRight size={12} />
-                      <span>Solo Lab</span>
-                    </button>
+                    <div className="kg-inspector-secondary-row">
+                      <button
+                        type="button"
+                        className="btn-fui"
+                        onClick={() => setSpecDrawerNode(focusedNode)}
+                      >
+                        <FileText size={11} />
+                        <span>View Spec</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-fui"
+                        onClick={() => onOpenNodeInLab(focusedNode.id)}
+                        title="Open this single node in Labs"
+                      >
+                        <ArrowUpRight size={11} />
+                        <span>Solo Lab</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="kg-inspector-scroll">
                     <div className="kg-neighbor-section">
-                      <div className="filter-label">Paired Neighbors ({focusedAdj.pairs.length})</div>
+                      <div className="filter-label">
+                        Add Paired Neighbors ({focusedAdj.pairs.length})
+                      </div>
                       {focusedAdj.pairs.length === 0 ? (
                         <div className="fui-mono-label" style={{ opacity: 0.6 }}>None declared</div>
                       ) : (
@@ -608,19 +874,19 @@ export function RelationsExplorer({
                 </>
               ) : (
                 <div className="rel-empty-inline">
-                  Click any node on the 9-layer graph to inspect its pairings, spec, or add it to your Custom Mix.
+                  Click any node on the 9-layer constellation to inspect its pairings or add it to your Mix Blueprint.
                 </div>
               )}
             </aside>
           </div>
 
-          {/* Live Mix-and-Match Composer ("Mish-Mash Dock") */}
-          <div className="fui-card kg-mix-dock" data-testid="knowledge-graph-mix-dock">
-            <div className="kg-mix-dock-left">
+          {/* Guided Slot-Based Mix Blueprint Dock */}
+          <div className="fui-card kg-blueprint-dock" data-testid="knowledge-graph-mix-dock">
+            <div className="kg-blueprint-top">
               <div className="kg-mix-dock-header">
                 <span className="kg-mix-title">
                   <Sparkles size={12} color="#38bdf8" />
-                  <span>Custom Mix ({mixIdList.length})</span>
+                  <span>Mix Blueprint ({mixIdList.length})</span>
                 </span>
                 {mixIdList.length > 0 ? (
                   <span
@@ -639,7 +905,7 @@ export function RelationsExplorer({
                   </span>
                 ) : (
                   <span className="fui-mono-label" style={{ opacity: 0.72 }}>
-                    Click + Add to Mix or Shift+Click graph nodes across all 9 layers
+                    Click any slot below to highlight its constellation, or click Auto-Complete Mix
                   </span>
                 )}
                 {mixIdList.length > 0 && !customMix.styleId && (
@@ -647,87 +913,169 @@ export function RelationsExplorer({
                     auto-style: {effectiveStyleId}
                   </span>
                 )}
-                {mixIdList.length > 0 && (
-                  <span className="badge badge-cyan" title="Auto-routed Labs archetype template">
-                    tpl: {inferredTemplate}
-                  </span>
-                )}
               </div>
 
-              {mixIdList.length > 0 && (
-                <div className="kg-mix-chips" data-testid="mix-dock-chips">
-                  {mixIdList.map((id) => {
-                    const node = nodeById.get(id);
-                    if (!node) return null;
-                    const meta = LAYER_META[node.kind];
-                    return (
-                      <span
-                        key={id}
-                        className="kg-mix-chip"
-                        style={{
-                          borderColor: `${meta.color}66`,
-                          background: meta.bgTint,
-                        }}
-                      >
+              <div className="kg-mix-dock-actions">
+                <button
+                  type="button"
+                  className="btn-fui"
+                  data-testid="auto-complete-mix"
+                  onClick={handleAutoCompleteMix}
+                  title="Fill empty slots with verified compatible partners from relations.json"
+                >
+                  <Wand2 size={12} color="#34d399" />
+                  <span>Auto-Complete Mix</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-fui"
+                  disabled={mixIdList.length === 0}
+                  onClick={() =>
+                    onCopy(mixCliCmd, `Copied CLI for ${mixIdList.length}-item custom mix`)
+                  }
+                >
+                  <Terminal size={12} />
+                  <span>Copy CLI</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-fui"
+                  disabled={mixIdList.length === 0}
+                  onClick={() => {
+                    setCustomMix(EMPTY_CUSTOM_MIX);
+                    setCompatibleOnly(false);
+                  }}
+                  title="Clear custom mix"
+                >
+                  <Trash2 size={12} />
+                  <span>Clear</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-fui btn-fui-primary"
+                  data-testid="open-mix-in-labs"
+                  disabled={mixIdList.length === 0}
+                  onClick={() => onOpenMixInLab(customMix)}
+                >
+                  <FlaskConical size={12} />
+                  <span>Open Mix in Labs ({TEMPLATE_DISPLAY[inferredTemplate]}) →</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Structured Guided Slots: Core Foundation + Motion & Layers */}
+            <div className="kg-blueprint-rows" data-testid="mix-dock-chips">
+              <div className="kg-blueprint-group">
+                <span className="kg-blueprint-group-label">CORE FOUNDATION</span>
+                <div className="kg-slot-strip">
+                  {CORE_LAYER_KINDS.map((kind) => {
+                    const meta = LAYER_META[kind];
+                    const value = getCoreSlotValue(kind);
+                    const isGuided = highlightedLayer === kind;
+                    if (value) {
+                      return (
                         <span
-                          className="kg-layer-dot"
-                          style={{ background: meta.color }}
-                        />
-                        <span className="kg-mix-chip-kind">{meta.shortLabel}:</span>
-                        <button
-                          type="button"
-                          className="kg-mix-chip-label"
-                          onClick={() => focusAndCenterNode(id)}
+                          key={kind}
+                          className="kg-mix-chip"
+                          style={{
+                            borderColor: `${meta.color}70`,
+                            background: meta.bgTint,
+                          }}
                         >
-                          {id}
-                        </button>
-                        <button
-                          type="button"
-                          className="kg-mix-chip-remove"
-                          onClick={() => handleToggleMixNode(id)}
-                          aria-label={`Remove ${id} from mix`}
-                        >
-                          <X size={10} />
-                        </button>
-                      </span>
+                          <span className="kg-layer-dot" style={{ background: meta.color }} />
+                          <span className="kg-mix-chip-kind">{meta.shortLabel}:</span>
+                          <button
+                            type="button"
+                            className="kg-mix-chip-label"
+                            onClick={() => focusAndCenterNode(value)}
+                          >
+                            {value}
+                          </button>
+                          <button
+                            type="button"
+                            className="kg-mix-chip-remove"
+                            onClick={() => handleToggleMixNode(value)}
+                            aria-label={`Remove ${value} from mix`}
+                          >
+                            <X size={10} />
+                          </button>
+                        </span>
+                      );
+                    }
+                    return (
+                      <button
+                        key={kind}
+                        type="button"
+                        className="kg-ghost-slot"
+                        data-guided={isGuided}
+                        onClick={() => guideToLayer(kind)}
+                        title={`Highlight ${meta.label} constellation to pick a ${meta.shortLabel}`}
+                      >
+                        <span className="kg-layer-dot" style={{ background: meta.color, opacity: 0.7 }} />
+                        <span>+ Pick {meta.shortLabel}</span>
+                      </button>
                     );
                   })}
                 </div>
-              )}
-            </div>
+              </div>
 
-            <div className="kg-mix-dock-actions">
-              <button
-                type="button"
-                className="btn-fui btn-fui-primary"
-                data-testid="open-mix-in-labs"
-                disabled={mixIdList.length === 0}
-                onClick={() => onOpenMixInLab(customMix)}
-              >
-                <FlaskConical size={12} />
-                <span>Open Mix in Labs →</span>
-              </button>
-              <button
-                type="button"
-                className="btn-fui"
-                disabled={mixIdList.length === 0}
-                onClick={() =>
-                  onCopy(mixCliCmd, `Copied CLI for ${mixIdList.length}-item custom mix`)
-                }
-              >
-                <Terminal size={12} />
-                <span>Copy CLI</span>
-              </button>
-              <button
-                type="button"
-                className="btn-fui"
-                disabled={mixIdList.length === 0}
-                onClick={() => setCustomMix(EMPTY_CUSTOM_MIX)}
-                title="Clear custom mix"
-              >
-                <Trash2 size={12} />
-                <span>Clear Mix</span>
-              </button>
+              <div className="kg-blueprint-group">
+                <span className="kg-blueprint-group-label">MOTION &amp; LAYERS</span>
+                <div className="kg-slot-strip">
+                  {MOTION_LAYER_KINDS.map((kind) => {
+                    const meta = LAYER_META[kind];
+                    const { ids, max } = getMotionSlotValues(kind);
+                    const isGuided = highlightedLayer === kind;
+                    return (
+                      <div key={kind} className="kg-multi-slot-cluster">
+                        {ids.map((id) => (
+                          <span
+                            key={id}
+                            className="kg-mix-chip"
+                            style={{
+                              borderColor: `${meta.color}70`,
+                              background: meta.bgTint,
+                            }}
+                          >
+                            <span className="kg-layer-dot" style={{ background: meta.color }} />
+                            <span className="kg-mix-chip-kind">{meta.shortLabel}:</span>
+                            <button
+                              type="button"
+                              className="kg-mix-chip-label"
+                              onClick={() => focusAndCenterNode(id)}
+                            >
+                              {id}
+                            </button>
+                            <button
+                              type="button"
+                              className="kg-mix-chip-remove"
+                              onClick={() => handleToggleMixNode(id)}
+                              aria-label={`Remove ${id} from mix`}
+                            >
+                              <X size={10} />
+                            </button>
+                          </span>
+                        ))}
+                        {ids.length < max && (
+                          <button
+                            type="button"
+                            className="kg-ghost-slot"
+                            data-guided={isGuided}
+                            onClick={() => guideToLayer(kind)}
+                            title={`Highlight ${meta.label} constellation (${ids.length}/${max})`}
+                          >
+                            <span className="kg-layer-dot" style={{ background: meta.color, opacity: 0.7 }} />
+                            <span>
+                              + {meta.shortLabel}
+                              {ids.length > 0 ? ` (${ids.length}/${max})` : ""}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -736,7 +1084,7 @@ export function RelationsExplorer({
         <div className="rel-hybrids-pane">
           <div className="rel-hybrids-toolbar">
             <span className="fui-mono-label" style={{ color: "var(--fui-ink-muted)" }}>
-              {visibleHybrids.length} curated multi-style + motion recipes — load any recipe directly in Labs
+              {visibleHybrids.length} curated multi-style + motion recipes — launch in Labs or remix inside the Knowledge Graph
             </span>
             <div className="rel-pane-search-wrap" style={{ width: 220 }}>
               <Search size={11} className="rel-pane-search-icon" />
@@ -879,7 +1227,7 @@ export function RelationsExplorer({
                         {bundleCmd}
                       </div>
 
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                      <div className="hybrid-action-row">
                         <button
                           type="button"
                           className="btn-fui btn-fui-primary"
@@ -891,12 +1239,23 @@ export function RelationsExplorer({
                         <button
                           type="button"
                           className="btn-fui"
+                          data-testid="hybrid-explore-graph"
+                          onClick={() => handleExploreHybridInGraph(hybrid)}
+                          title="Load this full recipe into the Knowledge Graph Mix Blueprint to tweak & remix"
+                        >
+                          <GitFork size={12} />
+                          <span>Explore in Graph</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-fui"
                           onClick={() =>
                             onCopy(bundleCmd, `Copied bundle CLI for ${hybrid.name}`)
                           }
+                          aria-label={`Copy CLI for ${hybrid.name}`}
+                          title="Copy shadcn CLI command"
                         >
                           <Terminal size={12} />
-                          <span>Copy CLI</span>
                         </button>
                       </div>
                     </div>
@@ -949,7 +1308,7 @@ export function RelationsExplorer({
                   onClick={() => handleToggleMixNode(specDrawerNode.id)}
                 >
                   {mixIdSet.has(specDrawerNode.id) ? <Check size={12} /> : <Plus size={12} />}
-                  <span>{mixIdSet.has(specDrawerNode.id) ? "In Mix" : "Add to Mix"}</span>
+                  <span>{mixIdSet.has(specDrawerNode.id) ? "In Mix · Remove" : "Add to Mix"}</span>
                 </button>
                 <button
                   type="button"

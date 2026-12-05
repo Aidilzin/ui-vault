@@ -27,6 +27,21 @@ export const LAYER_ORDER: VaultLayerKind[] = [
   "audio",
 ];
 
+export const CORE_LAYER_KINDS: VaultLayerKind[] = [
+  "style",
+  "layout",
+  "typography",
+  "texture",
+  "audio",
+];
+
+export const MOTION_LAYER_KINDS: VaultLayerKind[] = [
+  "animation",
+  "pattern",
+  "telemetry",
+  "motif",
+];
+
 export const LAYER_META: Record<VaultLayerKind, LayerMeta> = {
   style: {
     kind: "style",
@@ -112,6 +127,9 @@ export interface GraphNodePoint {
   baseX: number;
   baseY: number;
   radius: number;
+  degree: number;
+  phase: number;
+  driftSpeed: number;
   pairCount: number;
   clashCount: number;
 }
@@ -130,12 +148,20 @@ export interface ClusterAnchor {
   count: number;
 }
 
+export interface HybridConstellation {
+  id: string;
+  name: string;
+  nodeIds: string[];
+  edges: Array<{ a: string; b: string }>;
+}
+
 export interface KnowledgeGraphData {
   nodes: GraphNodePoint[];
   nodeMap: Map<string, GraphNodePoint>;
   edges: GraphEdge[];
   neighborsById: Map<string, { pairs: string[]; clashes: string[] }>;
   anchors: ClusterAnchor[];
+  hybridConstellations: HybridConstellation[];
 }
 
 interface PodSpec {
@@ -158,6 +184,19 @@ const POD_LAYOUT: Record<VaultLayerKind, PodSpec> = {
   motif: { cx: 155, cy: -310, ringRadius: 74 },
   audio: { cx: 155, cy: 310, ringRadius: 64 },
 };
+
+export function getLayerPodCenter(kind: VaultLayerKind): PodSpec {
+  return POD_LAYOUT[kind];
+}
+
+function hashString(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) / 4294967295;
+}
 
 function layoutPodPoints(
   count: number,
@@ -271,7 +310,8 @@ export function getKnowledgeGraphData(): KnowledgeGraphData {
       const pt = pts[idx] ?? { x: pod.cx, y: pod.cy };
       const adj = neighborsById.get(n.id) ?? { pairs: [], clashes: [] };
       const degree = adj.pairs.length + adj.clashes.length;
-      const radius = Math.max(4.5, Math.min(8.5, 4.4 + Math.sqrt(degree) * 0.85));
+      const radius = Math.max(4.4, Math.min(9.2, 4.2 + Math.sqrt(degree) * 0.96));
+      const h = hashString(n.id);
       const point: GraphNodePoint = {
         id: n.id,
         label: "name" in n && n.name ? n.name : formatNodeLabel(n.id),
@@ -282,6 +322,9 @@ export function getKnowledgeGraphData(): KnowledgeGraphData {
         baseX: pt.x,
         baseY: pt.y,
         radius,
+        degree,
+        phase: h * Math.PI * 2,
+        driftSpeed: 0.48 + (h * 0.42),
         pairCount: adj.pairs.length,
         clashCount: adj.clashes.length,
       };
@@ -290,6 +333,38 @@ export function getKnowledgeGraphData(): KnowledgeGraphData {
     });
   }
 
-  cachedGraph = { nodes, nodeMap, edges, neighborsById, anchors };
+  // Pre-build verified hybrid constellations for the idle synaptic wave
+  const hybridConstellations: HybridConstellation[] = vaultRelations.hybrids
+    .map((h) => {
+      const rawIds = [
+        h.baseStyle,
+        ...(h.layout ? [h.layout] : []),
+        ...(h.texture ? [h.texture] : []),
+        ...(h.typography ? [h.typography] : []),
+        ...(h.audio ? [h.audio] : []),
+        ...(h.accents ?? []),
+        ...(h.telemetry ?? []),
+        ...(h.patterns ?? []),
+        ...(h.motifs ?? []),
+      ];
+      const nodeIds = Array.from(new Set(rawIds)).filter((id) => nodeMap.has(id));
+      const edgesList: Array<{ a: string; b: string }> = [];
+      for (const id of nodeIds) {
+        if (id !== h.baseStyle && nodeMap.has(h.baseStyle)) {
+          edgesList.push({ a: h.baseStyle, b: id });
+        }
+      }
+      return { id: h.id, name: h.name, nodeIds, edges: edgesList };
+    })
+    .filter((hc) => hc.nodeIds.length >= 3);
+
+  cachedGraph = {
+    nodes,
+    nodeMap,
+    edges,
+    neighborsById,
+    anchors,
+    hybridConstellations,
+  };
   return cachedGraph;
 }
