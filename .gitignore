@@ -4,3 +4,6 @@ playground/node_modules/
 playground/dist/
 .DS_Store
 *.log
+.claude/settings.local.json
+.claude/worktrees/
+.claude/plans/

@@ -68,7 +68,7 @@ export function PerspectiveBook({
             color: "var(--fui-ink, #f8fafc)",
           }}
         >
-          <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 8, color: "#38bdf8" }}>{subtitle}</span>
+          <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 10, color: "#38bdf8" }}>{subtitle}</span>
           <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.02em" }}>{title}</div>
         </div>
       </div>
