@@ -1,0 +1,197 @@
+/* ui-vault // pattern: fullscreen-editorial-menu (viral)
+ * Fullscreen creative navigation takeover with contained & standalone modes.
+ */
+
+.pat-fem-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--pat-radius, 999px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.3));
+  background: var(--pat-surface, #15181e);
+  color: var(--pat-ink, currentColor);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.pat-fem-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pat-accent, #38bdf8);
+}
+
+.pat-fem-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  background: var(--pat-canvas, #0f1115);
+  color: var(--pat-ink, #e8ecf2);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  overflow-y: auto;
+  animation: patFemIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pat-fem-overlay[data-contained="true"] {
+  position: absolute;
+}
+
+@keyframes patFemIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pat-fem-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+}
+
+.pat-fem-brand {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--pat-muted, #8b94a3);
+}
+
+.pat-fem-close {
+  appearance: none;
+  padding: 5px 11px;
+  border-radius: var(--pat-radius, 4px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.3));
+  background: var(--pat-surface, #15181e);
+  color: var(--pat-ink, currentColor);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.pat-fem-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+  padding: 20px 0;
+}
+
+.pat-fem-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.pat-fem-link {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
+  padding: 12px 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  text-align: left;
+  color: var(--pat-ink, currentColor);
+  cursor: pointer;
+  animation: patFemLinkIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pat-fem-link[data-active="true"] {
+  color: var(--pat-accent, #38bdf8);
+}
+
+@keyframes patFemLinkIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pat-fem-idx {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pat-muted, #8b94a3);
+}
+
+.pat-fem-label {
+  font-size: clamp(1.25rem, 2.8vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.pat-fem-preview {
+  background: var(--pat-surface, #15181e);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  border-radius: var(--pat-radius, 6px);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pat-fem-preview-art {
+  min-height: 120px;
+  border-radius: var(--pat-radius, 4px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #ffffff;
+}
+
+.pat-fem-preview-idx {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+.pat-fem-preview-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.pat-fem-preview-caption {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--pat-muted, #8b94a3);
+}
+
+@media (max-width: 640px) {
+  .pat-fem-body {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pat-fem-overlay,
+  .pat-fem-link {
+    animation: none;
+  }
+}

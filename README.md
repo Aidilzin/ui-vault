@@ -5,7 +5,7 @@
 <!-- VAULT:BADGES:START -->
 [![Live Playground](https://img.shields.io/badge/Playground-Live-38bdf8?style=flat-square&labelColor=0f1115)](https://aidilzin.github.io/ui-vault/)
 [![Deploy Playground](https://img.shields.io/github/actions/workflow/status/Aidilzin/ui-vault/deploy-playground.yml?branch=main&style=flat-square&label=Pages&labelColor=0f1115)](https://github.com/Aidilzin/ui-vault/actions/workflows/deploy-playground.yml)
-[![Registry Items](https://img.shields.io/badge/Registry-248%20items%20%C2%B7%209%20layers-34d399?style=flat-square&labelColor=0f1115)](./relations.json)
+[![Registry Items](https://img.shields.io/badge/Registry-253%20items%20%C2%B7%209%20layers-34d399?style=flat-square&labelColor=0f1115)](./relations.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8b94a3?style=flat-square&labelColor=0f1115)](./LICENSE)
 <!-- VAULT:BADGES:END -->
 
@@ -26,10 +26,10 @@ A curated, zero-bloat registry of **237 design primitives** across 9 composable 
 | :--- | ---: | :--- | :--- | :--- |
 | **Styles** | 43 | `style-*` | Palette, surface elevation, borders, radii & anti-patterns (`STYLE.md` + `tokens.css`) | [Catalog](docs/catalog/styles.md) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=styles) |
 | **Animations** | 98 | `<name>` | Strict-TS React/CSS/Canvas motion primitives with `prefers-reduced-motion` | [Catalog](docs/catalog/animations.md) · [Playground ↗](https://aidilzin.github.io/ui-vault/) |
-| **Patterns** | 12 | `pattern-*` | Keyboard-first UX workflows & hard states driven by `--pat-*` tokens | [Catalog](docs/catalog/patterns.md) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=patterns) |
+| **Patterns** | 15 | `pattern-*` | Keyboard-first UX workflows & hard states driven by `--pat-*` tokens | [Catalog](docs/catalog/patterns.md) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=patterns) |
 | **Textures** | 23 | `texture-*` | Zero-JS adaptive surface & overlay CSS layers (`--tx-color`, `--tx-opacity`) | [Catalog](docs/catalog/foundations.md#textures) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
 | **Typography** | 16 | `type-*` | Scoped fluid `clamp()` pairings, `tabular-nums` & OpenType rules | [Catalog](docs/catalog/foundations.md#typography) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
-| **Layouts** | 16 | `layout-*` | Container-query (`@container`) page shells driven by `--lay-*` tokens | [Catalog](docs/catalog/foundations.md#layouts) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
+| **Layouts** | 18 | `layout-*` | Container-query (`@container`) page shells driven by `--lay-*` tokens | [Catalog](docs/catalog/foundations.md#layouts) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
 | **Telemetry** | 23 | `telemetry-*` | Zero-library SVG/React micro-charts with WCAG-safe `--tel-*` tokens | [Catalog](docs/catalog/foundations.md#telemetry) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
 | **Motifs** | 10 | `motif-*` | Pure SVG/CSS structural chrome ornaments & non-generic loaders (`--mot-*`) | [Catalog](docs/catalog/foundations.md#motifs) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
 | **Audio** | 7 | `audio-*` | Zero-asset procedural Web Audio API micro-sounds (muted by default) | [Catalog](docs/catalog/foundations.md#audio) · [Playground ↗](https://aidilzin.github.io/ui-vault/?tab=foundations) |
@@ -83,7 +83,7 @@ npm install && npm --prefix playground install && npm run dev:playground
 | **Warm Research Reader** | `warm-manuscript` + tex:`paper-fiber` + type:`literary-humanist` + pat:`scrollspy-rail` + mot:`editorial-fleuron` + aud:`harmonic-confirm-chime` + `archival-paper` + `blur-text` + `scroll-progress-bar` + `make-way-grid` | [10 items →](docs/catalog/hybrids.md) | [Launch in Labs ↗](https://aidilzin.github.io/ui-vault/?tab=labs&style=warm-manuscript&anims=blur-text,scroll-progress-bar,make-way-grid&tpl=editorial&tex=paper-fiber&texOp=0.07&type=literary-humanist&pat=scrollspy-rail&mot=editorial-fleuron&aud=harmonic-confirm-chime) |
 | **Type Specimen Press** | `swiss-type-foundry` + lay:`swiss-editorial-grid` + tex:`film-grain` + type:`swiss-grotesk` + tel:`inline-sparkline` + `neo-swiss` + `variable-proximity` + `text-roll` + `marquee-hover-row` | [9 items →](docs/catalog/hybrids.md) | [Launch in Labs ↗](https://aidilzin.github.io/ui-vault/?tab=labs&style=swiss-type-foundry&lay=swiss-editorial-grid&anims=variable-proximity,text-roll,marquee-hover-row&tpl=landing&tex=film-grain&texOp=0.09&type=swiss-grotesk&tel=inline-sparkline) |
 
-View all 20 hybrid recipes & copyable one-line `shadcn` install commands → [docs/catalog/hybrids.md](docs/catalog/hybrids.md)
+View all 23 hybrid recipes & copyable one-line `shadcn` install commands → [docs/catalog/hybrids.md](docs/catalog/hybrids.md)
 <!-- VAULT:FEATURED_HYBRIDS:END -->
 
 ---

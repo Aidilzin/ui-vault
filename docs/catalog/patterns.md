@@ -1,8 +1,8 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (15)](./patterns.md) · [Foundations (97)](./foundations.md) · [Hybrids (23)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
-# Functional UX Patterns Catalog (12)
+# Functional UX Patterns Catalog (15)
 
-12 keyboard-first, ARIA-compliant UX workflows and hard-state primitives parameterized by adaptive `--pat-*` tokens with `dependencies: []`.
+15 keyboard-first, ARIA-compliant UX workflows and hard-state primitives parameterized by adaptive `--pat-*` tokens with `dependencies: []`.
 
 | Pattern | Group | Tier | Key Pairings | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- |
@@ -18,3 +18,6 @@
 | **Hard State Surface** (`hard-state-surface`) | `resilience-and-states` | `production` | `monolith-dark`, `telemetry-fault`, `empty-glyph-frame`, `subtle-fault-thud` | `pattern-hard-state-surface` |
 | **Inline Undo Bar** (`inline-undo-bar`) | `resilience-and-states` | `production` | `motion-slate-minimal`, `tactile-soft`, `harmonic-confirm-chime`, `subtle-fault-thud` | `pattern-inline-undo-bar` |
 | **Contextual Action Dock** (`contextual-action-dock`) | `workspace-chrome` | `viral` | `command-dark`, `liquid-glass`, `bento-grid`, `tactile-toggle-thock` | `pattern-contextual-action-dock` |
+| **Fullscreen Editorial Menu** (`fullscreen-editorial-menu`) | `navigation-and-command` | `viral` | `cinema-noir-motion`, `monochrome-gallery`, `kinetic-studio-white`, `studio-showcase-curtain` | `pattern-fullscreen-editorial-menu` |
+| **Inertia Scroll Frame** (`inertia-scroll-frame`) | `workspace-chrome` | `experimental` | `monochrome-gallery`, `cinema-noir-motion`, `gallery-curated-sand`, `studio-showcase-curtain` | `pattern-inertia-scroll-frame` |
+| **Chapter Theme Morph** (`chapter-theme-morph`) | `resilience-and-states` | `production` | `gallery-curated-sand`, `warm-manuscript`, `cinema-noir-motion`, `monochrome-gallery` | `pattern-chapter-theme-morph` |

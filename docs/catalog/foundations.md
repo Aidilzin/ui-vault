@@ -1,8 +1,8 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (15)](./patterns.md) · [Foundations (97)](./foundations.md) · [Hybrids (23)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
-# Foundations Catalog (95)
+# Foundations Catalog (97)
 
-Jump to: [Textures (23)](#textures) · [Typography (16)](#typography) · [Layouts (16)](#layouts) · [Telemetry (23)](#telemetry) · [Motifs (10)](#motifs) · [Audio (7)](#audio)
+Jump to: [Textures (23)](#textures) · [Typography (16)](#typography) · [Layouts (18)](#layouts) · [Telemetry (23)](#telemetry) · [Motifs (10)](#motifs) · [Audio (7)](#audio)
 
 ## Textures
 
@@ -59,7 +59,7 @@ Jump to: [Textures (23)](#textures) · [Typography (16)](#typography) · [Layout
 
 ## Layouts
 
-16 container-query (`@container`) page shells driven by `--lay-*` tokens with zero hardcoded palettes.
+18 container-query (`@container`) page shells driven by `--lay-*` tokens with zero hardcoded palettes.
 
 | Layout | Tier | Pattern | Slots | `shadcn` Item |
 | :--- | :--- | :--- | :--- | :--- |
@@ -79,6 +79,8 @@ Jump to: [Textures (23)](#textures) · [Typography (16)](#typography) · [Layout
 | **Comparison Matrix Split** (`comparison-matrix-split`) | `production` |  | `tierCards`, `rows` | `layout-comparison-matrix-split` |
 | **Editorial Index Preview** (`editorial-index-preview`) | `experimental` |  | `header`, `items` | `layout-editorial-index-preview` |
 | **Changelog Timeline Shell** (`changelog-timeline-shell`) | `production` | sticky-version-rail-plus-release-cards | `header`, `rail`, `entries` | `layout-changelog-timeline-shell` |
+| **Studio Showcase Curtain** (`studio-showcase-curtain`) | `viral` | corner-header-hero-index-curtain-footer | `cornerHeader`, `heroStage`, `projectIndex`, `showcaseGrid`, `curtainFooter` | `layout-studio-showcase-curtain` |
+| **Horizontal Exhibition Rail** (`horizontal-exhibition-rail`) | `experimental` | sticky-exhibition-rail-plus-horizontal-runway | `indexHeader`, `exhibitionRail`, `runway`, `detailOverlay` | `layout-horizontal-exhibition-rail` |
 
 ## Telemetry
 

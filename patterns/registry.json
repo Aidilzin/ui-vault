@@ -348,6 +348,93 @@
           "target": "~/PATTERN.md"
         }
       ]
+    },
+    {
+      "name": "pattern-fullscreen-editorial-menu",
+      "type": "registry:item",
+      "title": "Fullscreen Editorial Menu",
+      "description": "Fullscreen creative navigation takeover with staggered oversized links, live hover preview pane, contained mode, Escape dismissal, and Tab focus trap.",
+      "categories": [
+        "pattern",
+        "navigation-and-command",
+        "viral"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "fullscreen-editorial-menu/fullscreen-editorial-menu.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/fullscreen-editorial-menu.tsx"
+        },
+        {
+          "path": "fullscreen-editorial-menu/fullscreen-editorial-menu.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/fullscreen-editorial-menu.css"
+        },
+        {
+          "path": "fullscreen-editorial-menu/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-inertia-scroll-frame",
+      "type": "registry:item",
+      "title": "Inertia Scroll Frame",
+      "description": "Lightweight damped wheel-inertia scroll container that yields cleanly to touch, keyboard scrolling, zoom gestures, and prefers-reduced-motion.",
+      "categories": [
+        "pattern",
+        "workspace-chrome",
+        "experimental"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "inertia-scroll-frame/inertia-scroll-frame.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/inertia-scroll-frame.tsx"
+        },
+        {
+          "path": "inertia-scroll-frame/inertia-scroll-frame.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/inertia-scroll-frame.css"
+        },
+        {
+          "path": "inertia-scroll-frame/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
+    },
+    {
+      "name": "pattern-chapter-theme-morph",
+      "type": "registry:item",
+      "title": "Chapter Theme Morph",
+      "description": "IntersectionObserver-driven chapter wrapper smoothly interpolating scoped canvas, surface, ink, and accent CSS variables without mutating :root.",
+      "categories": [
+        "pattern",
+        "resilience-and-states",
+        "production"
+      ],
+      "dependencies": [],
+      "files": [
+        {
+          "path": "chapter-theme-morph/chapter-theme-morph.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/patterns/chapter-theme-morph.tsx"
+        },
+        {
+          "path": "chapter-theme-morph/chapter-theme-morph.css",
+          "type": "registry:file",
+          "target": "~/src/styles/patterns/chapter-theme-morph.css"
+        },
+        {
+          "path": "chapter-theme-morph/PATTERN.md",
+          "type": "registry:file",
+          "target": "~/PATTERN.md"
+        }
+      ]
     }
   ]
 }

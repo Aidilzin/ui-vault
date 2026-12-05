@@ -1,4 +1,4 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (15)](./patterns.md) · [Foundations (97)](./foundations.md) · [Hybrids (23)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
 # Animations Catalog (98)
 

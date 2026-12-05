@@ -259,7 +259,11 @@
 .fnd-layout-stage-frame .lay-docs-nav,
 .fnd-layout-stage-frame .lay-docs-toc,
 .fnd-layout-stage-frame .lay-split-hero-pinned,
-.fnd-layout-stage-frame .lay-eip-preview {
+.fnd-layout-stage-frame .lay-eip-preview,
+.fnd-layout-stage-frame .lay-ssc-index,
+.fnd-layout-stage-frame .lay-ssc-footer,
+.fnd-layout-stage-frame .lay-her-rail {
   position: static;
   top: auto;
+  bottom: auto;
 }

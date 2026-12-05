@@ -1,4 +1,4 @@
-← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (12)](./patterns.md) · [Foundations (95)](./foundations.md) · [Hybrids (20)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
+← [README](../../README.md) · [Styles (43)](./styles.md) · [Animations (98)](./animations.md) · [Patterns (15)](./patterns.md) · [Foundations (97)](./foundations.md) · [Hybrids (23)](./hybrids.md) · [Live Playground ↗](https://aidilzin.github.io/ui-vault/)
 
 # Styles Catalog (43)
 
@@ -57,7 +57,7 @@ All 43 aesthetic systems grouped across 6 clusters. Install any style with `npx 
 | `ambient-orbit` | `experimental` | `orbital-canvas`, `border-spotlight`, `scramble-text` | `style-ambient-orbit` |
 | `command-dark` | `viral` | `border-spotlight`, `glare-hover`, `magnetic-button`, `liquid-glass-filter` | `style-command-dark` |
 | `orbital-ceramic` | `viral` | `eclipse-orb`, `border-spotlight`, `progressive-blur-edge`, `blur-fade` | `style-orbital-ceramic` |
-| `cinema-noir-motion` | `viral` | `lamp-horizon-glow`, `split-reveal`, `radial-vignette`, `cinema-media-stage`, `editorial-didone` | `style-cinema-noir-motion` |
+| `cinema-noir-motion` | `viral` | `lamp-horizon-glow`, `split-reveal`, `radial-vignette`, `cinema-media-stage`, `editorial-didone`, `studio-showcase-curtain`, `film-grain`, `fullscreen-editorial-menu`, `serial-barcode-tag`, `ceramic-soft-tap`, `curtain-wipe-transition`, `context-morph-cursor`, `cursor-media-list`, `sticky-curtain-footer` | `style-cinema-noir-motion` |
 | `velvet-chrome-prism` | `experimental` | `holographic-foil-card`, `border-beam`, `target-bracket-cursor`, `optical-zoom-lens`, `concentric-radar-arcs`, `wide-kinetic-display` | `style-velvet-chrome-prism` |
 
 ## `05-modern-craft` — Modern Craft (8)
@@ -84,7 +84,7 @@ All 43 aesthetic systems grouped across 6 clusters. Install any style with `npx 
 | `warm-manuscript` | `production` | `split-reveal`, `sibling-dim`, `flip-card` | `style-warm-manuscript` |
 | `archival-paper` | `production` | `sibling-dim`, `spotlight-tabs`, `scroll-progress-bar`, `make-way-grid` | `style-archival-paper` |
 | `tactile-studio-warm` | `production` | `blur-text`, `sibling-dim`, `progressive-blur-edge`, `spotlight-tabs` | `style-tactile-studio-warm` |
-| `monochrome-gallery` | `production` | `sibling-dim`, `scroll-progress-bar`, `spotlight-tabs`, `make-way-grid` | `style-monochrome-gallery` |
+| `monochrome-gallery` | `production` | `sibling-dim`, `scroll-progress-bar`, `spotlight-tabs`, `make-way-grid`, `studio-showcase-curtain`, `swiss-grotesk`, `stripe-guide-rails`, `inertia-scroll-frame`, `fullscreen-editorial-menu`, `measurement-ruler`, `ceramic-soft-tap`, `shared-element-morph`, `stair-shutter-transition`, `counter-curtain-intro`, `curtain-stack-sections` | `style-monochrome-gallery` |
 | `pastel-playful` | `viral` | `dock-magnify`, `click-spark`, `tactile-press-badge`, `flip-card` | `style-pastel-playful` |
 | `wordmark-press` | `experimental` | `rotary-type-dial`, `split-reveal`, `variable-proximity`, `text-roll` | `style-wordmark-press` |
-| `gallery-curated-sand` | `production` | `editorial-serif`, `paper-fiber`, `editorial-didone`, `mineral-terrazzo-speckle`, `split-hero-feed`, `editorial-index-preview`, `before-after-curtain` | `style-gallery-curated-sand` |
+| `gallery-curated-sand` | `production` | `editorial-serif`, `paper-fiber`, `editorial-didone`, `mineral-terrazzo-speckle`, `split-hero-feed`, `editorial-index-preview`, `before-after-curtain`, `horizontal-exhibition-rail`, `wide-kinetic-display`, `chapter-theme-morph`, `editorial-fleuron`, `tactile-toggle-thock`, `expanding-frame-intro`, `horizontal-scroll-track`, `clip-reveal-media` | `style-gallery-curated-sand` |

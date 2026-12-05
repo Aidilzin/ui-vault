@@ -1,0 +1,106 @@
+/* ui-vault // layout: studio-showcase-curtain (viral)
+ * Media-first creative studio shell with named @container collapse and curtain footer slot.
+ */
+
+.lay-studio-curtain {
+  container-type: inline-size;
+  container-name: lay-studio-curtain;
+  min-height: var(--lay-height, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--lay-canvas, transparent);
+  color: var(--lay-ink, inherit);
+}
+
+.lay-ssc-surface {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lay-gap, 16px);
+  padding: var(--lay-pad, 16px);
+  background: var(--lay-canvas, transparent);
+}
+
+.lay-ssc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--lay-surface, transparent);
+  border: var(--lay-border-width, 1px) solid var(--lay-border, currentColor);
+  border-radius: var(--lay-radius, 6px);
+}
+
+.lay-ssc-hero {
+  min-width: 0;
+  padding: 22px 20px;
+  background: var(--lay-surface, transparent);
+  border: var(--lay-border-width, 1px) solid var(--lay-border, currentColor);
+  border-radius: var(--lay-radius, 6px);
+}
+
+.lay-ssc-split {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.9fr) minmax(0, 1.4fr);
+  gap: var(--lay-gap, 16px);
+  align-items: start;
+}
+
+.lay-ssc-index,
+.lay-ssc-grid {
+  min-width: 0;
+  background: var(--lay-surface, transparent);
+  border: var(--lay-border-width, 1px) solid var(--lay-border, currentColor);
+  border-radius: var(--lay-radius, 6px);
+  padding: 16px;
+}
+
+.lay-ssc-index {
+  position: sticky;
+  top: 12px;
+}
+
+.lay-ssc-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 18px 20px;
+  background: var(--lay-elevated, var(--lay-surface, transparent));
+  border-top: var(--lay-border-width, 1px) solid var(--lay-border, currentColor);
+  color: var(--lay-muted, inherit);
+}
+
+@container lay-studio-curtain (max-width: 760px) {
+  .lay-ssc-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lay-ssc-index {
+    position: static;
+    top: auto;
+  }
+}
+
+@container lay-studio-curtain (max-width: 480px) {
+  .lay-ssc-surface {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .lay-ssc-hero,
+  .lay-ssc-index,
+  .lay-ssc-grid,
+  .lay-ssc-footer {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lay-ssc-footer {
+    position: relative;
+    bottom: auto;
+  }
+}

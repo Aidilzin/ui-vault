@@ -1,0 +1,84 @@
+/* ui-vault // pattern: inertia-scroll-frame (experimental)
+ * Scoped damped wheel-inertia scroll container with native touch/keyboard yield.
+ */
+
+.pat-isf-shell {
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  border-radius: var(--pat-radius, 6px);
+  background: var(--pat-surface, #15181e);
+  color: var(--pat-ink, currentColor);
+  overflow: hidden;
+}
+
+.pat-isf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
+  background: var(--pat-elevated, var(--pat-surface, #15181e));
+}
+
+.pat-isf-meta {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--pat-muted, #8b94a3);
+}
+
+.pat-isf-toggle {
+  appearance: none;
+  padding: 3px 8px;
+  border-radius: var(--pat-radius, 4px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: transparent;
+  color: var(--pat-accent, #38bdf8);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.pat-isf-viewport {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  background: var(--pat-canvas, transparent);
+}
+
+.pat-isf-viewport:focus-visible {
+  outline: 2px solid var(--pat-accent, #38bdf8);
+  outline-offset: -2px;
+}
+
+.pat-isf-demo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pat-isf-card {
+  padding: 12px;
+  border-radius: var(--pat-radius, 4px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
+  background: var(--pat-surface, #15181e);
+}
+
+.pat-isf-idx {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-isf-card h4 {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.pat-isf-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--pat-muted, #8b94a3);
+}

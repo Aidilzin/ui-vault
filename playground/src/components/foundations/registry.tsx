@@ -15,6 +15,8 @@ import { TradingTerminalGrid } from "@vault/layouts/trading-terminal-grid/tradin
 import { ComparisonMatrixSplit } from "@vault/layouts/comparison-matrix-split/comparison-matrix-split";
 import { EditorialIndexPreview } from "@vault/layouts/editorial-index-preview/editorial-index-preview";
 import { ChangelogTimelineShell } from "@vault/layouts/changelog-timeline-shell/changelog-timeline-shell";
+import { StudioShowcaseCurtain } from "@vault/layouts/studio-showcase-curtain/studio-showcase-curtain";
+import { HorizontalExhibitionRail } from "@vault/layouts/horizontal-exhibition-rail/horizontal-exhibition-rail";
 
 import { InlineSparkline } from "@vault/telemetry/inline-sparkline";
 import { UptimeStrip, type UptimeSegment, type UptimeStatus } from "@vault/telemetry/uptime-strip";
@@ -376,19 +378,53 @@ export function renderLayoutMiniPreview(layoutId: string): ReactNode {
     case "changelog-timeline-shell":
       return (
         <ChangelogTimelineShell
-          header={<span style={WIRE_BLOCK}>RELEASES // v2.0.0</span>}
+          header={<span style={WIRE_BLOCK}>RELEASES // v2.1.0</span>}
           rail={
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <WirePill accent>v2.0.0</WirePill>
-              <WirePill>v1.7.0</WirePill>
+              <WirePill accent>v2.1.0</WirePill>
+              <WirePill>v2.0.0</WirePill>
             </div>
           }
           entries={
             <>
-              <div style={{ ...WIRE_BLOCK, color: "var(--fui-ink)" }}>9-Layer Architecture</div>
-              <div style={WIRE_BLOCK}>+ Patterns · Motifs · Audio</div>
+              <div style={{ ...WIRE_BLOCK, color: "var(--fui-ink)" }}>Transitions &amp; Flow</div>
+              <div style={WIRE_BLOCK}>+ 11 page-flow · 3 patterns · 2 layouts</div>
             </>
           }
+        />
+      );
+
+    case "studio-showcase-curtain":
+      return (
+        <StudioShowcaseCurtain
+          style={miniVars}
+          cornerHeader={
+            <>
+              <span style={WIRE_BLOCK}>KINETIK</span>
+              <WirePill accent>MENU</WirePill>
+            </>
+          }
+          heroStage={<WirePill accent>MONUMENTAL HERO STAGE</WirePill>}
+          projectIndex={<span style={WIRE_BLOCK}>01–04 INDEX</span>}
+          showcaseGrid={<span style={WIRE_BLOCK}>CASE STUDY GRID</span>}
+          curtainFooter={<span style={WIRE_BLOCK}>CURTAIN FOOTER →</span>}
+        />
+      );
+
+    case "horizontal-exhibition-rail":
+      return (
+        <HorizontalExhibitionRail
+          style={miniVars}
+          indexHeader={<span style={WIRE_BLOCK}>EXHIBITION 04 // FORM</span>}
+          exhibitionRail={<span style={WIRE_BLOCK}>ROOM A · B · C</span>}
+          runway={
+            <div style={{ display: "flex", gap: 6 }}>
+              <WirePill accent>WORK 01</WirePill>
+              <WirePill>WORK 02</WirePill>
+              <WirePill>WORK 03</WirePill>
+            </div>
+          }
+          detailOverlay={<span style={WIRE_BLOCK}>ACTIVE PLAQUE OVERLAY</span>}
         />
       );
 
@@ -665,6 +701,9 @@ import { CopyableTerminal } from "@vault/patterns/copyable-terminal/copyable-ter
 import { HardStateSurface } from "@vault/patterns/hard-state-surface/hard-state-surface";
 import { InlineUndoBar } from "@vault/patterns/inline-undo-bar/inline-undo-bar";
 import { ContextualActionDock } from "@vault/patterns/contextual-action-dock/contextual-action-dock";
+import { FullscreenEditorialMenu } from "@vault/patterns/fullscreen-editorial-menu/fullscreen-editorial-menu";
+import { InertiaScrollFrame } from "@vault/patterns/inertia-scroll-frame/inertia-scroll-frame";
+import { ChapterThemeMorph } from "@vault/patterns/chapter-theme-morph/chapter-theme-morph";
 
 import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
 import { BrailleSpinner } from "@vault/motifs/braille-spinner";
@@ -716,6 +755,9 @@ export const PATTERN_KEYBOARD_HINTS: Record<string, string> = {
   "hard-state-surface": "Cycle ready, loading, empty & error recovery states",
   "inline-undo-bar": "Click Undo before countdown completes or Replay",
   "contextual-action-dock": "Trigger bulk actions or clear selection pill",
+  "fullscreen-editorial-menu": "Click MENU · hover/focus links for preview · Esc closes",
+  "inertia-scroll-frame": "Wheel inside frame for damped inertia · toggle Native Scroll",
+  "chapter-theme-morph": "Scroll or click chapter tabs to morph scoped palette",
 };
 
 export function renderPatternSandbox(patternId: string): ReactNode {
@@ -744,6 +786,27 @@ export function renderPatternSandbox(patternId: string): ReactNode {
       return <InlineUndoBar />;
     case "contextual-action-dock":
       return <ContextualActionDock />;
+    case "fullscreen-editorial-menu":
+      return (
+        <div
+          style={{
+            position: "relative",
+            minHeight: 190,
+            borderRadius: 6,
+            border: "1px solid var(--pat-border, rgba(148,163,184,0.22))",
+            background: "var(--pat-canvas, transparent)",
+            display: "grid",
+            placeItems: "center",
+            overflow: "hidden",
+          }}
+        >
+          <FullscreenEditorialMenu contained />
+        </div>
+      );
+    case "inertia-scroll-frame":
+      return <InertiaScrollFrame height={175} />;
+    case "chapter-theme-morph":
+      return <ChapterThemeMorph />;
     default:
       return null;
   }

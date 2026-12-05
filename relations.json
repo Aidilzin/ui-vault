@@ -151,7 +151,9 @@
     "trading-terminal-grid",
     "comparison-matrix-split",
     "editorial-index-preview",
-    "changelog-timeline-shell"
+    "changelog-timeline-shell",
+    "studio-showcase-curtain",
+    "horizontal-exhibition-rail"
   ],
   "telemetry": [
     "inline-sparkline",
@@ -190,7 +192,10 @@
     "copyable-terminal",
     "hard-state-surface",
     "inline-undo-bar",
-    "contextual-action-dock"
+    "contextual-action-dock",
+    "fullscreen-editorial-menu",
+    "inertia-scroll-frame",
+    "chapter-theme-morph"
   ],
   "motifs": [
     "hud-corner-brackets",
@@ -1562,7 +1567,18 @@
         "sibling-dim",
         "scroll-progress-bar",
         "spotlight-tabs",
-        "make-way-grid"
+        "make-way-grid",
+        "studio-showcase-curtain",
+        "swiss-grotesk",
+        "stripe-guide-rails",
+        "inertia-scroll-frame",
+        "fullscreen-editorial-menu",
+        "measurement-ruler",
+        "ceramic-soft-tap",
+        "shared-element-morph",
+        "stair-shutter-transition",
+        "counter-curtain-intro",
+        "curtain-stack-sections"
       ],
       "clashesWith": [
         "acid-y2k",
@@ -3437,7 +3453,16 @@
         "split-reveal",
         "radial-vignette",
         "cinema-media-stage",
-        "editorial-didone"
+        "editorial-didone",
+        "studio-showcase-curtain",
+        "film-grain",
+        "fullscreen-editorial-menu",
+        "serial-barcode-tag",
+        "ceramic-soft-tap",
+        "curtain-wipe-transition",
+        "context-morph-cursor",
+        "cursor-media-list",
+        "sticky-curtain-footer"
       ],
       "clashesWith": [
         "pastel-playful",
@@ -3562,7 +3587,15 @@
         "mineral-terrazzo-speckle",
         "split-hero-feed",
         "editorial-index-preview",
-        "before-after-curtain"
+        "before-after-curtain",
+        "horizontal-exhibition-rail",
+        "wide-kinetic-display",
+        "chapter-theme-morph",
+        "editorial-fleuron",
+        "tactile-toggle-thock",
+        "expanding-frame-intro",
+        "horizontal-scroll-track",
+        "clip-reveal-media"
       ],
       "clashesWith": [
         "phosphor-terminal",
@@ -5754,6 +5787,128 @@
       "clashesWith": [
         "floating-os-desktop"
       ]
+    },
+    {
+      "id": "fullscreen-editorial-menu",
+      "name": "Fullscreen Editorial Menu",
+      "kind": "pattern",
+      "group": "navigation-and-command",
+      "tier": "viral",
+      "labSlot": "overlay",
+      "path": "patterns/fullscreen-editorial-menu/PATTERN.md",
+      "registryItem": "pattern-fullscreen-editorial-menu",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "monochrome-gallery",
+        "kinetic-studio-white",
+        "studio-showcase-curtain",
+        "editorial-didone",
+        "ceramic-soft-tap"
+      ],
+      "clashesWith": [
+        "retro-web-96",
+        "os-core"
+      ]
+    },
+    {
+      "id": "inertia-scroll-frame",
+      "name": "Inertia Scroll Frame",
+      "kind": "pattern",
+      "group": "workspace-chrome",
+      "tier": "experimental",
+      "labSlot": "scroll-fx",
+      "path": "patterns/inertia-scroll-frame/PATTERN.md",
+      "registryItem": "pattern-inertia-scroll-frame",
+      "pairsWith": [
+        "monochrome-gallery",
+        "cinema-noir-motion",
+        "gallery-curated-sand",
+        "studio-showcase-curtain",
+        "tactile-studio-warm"
+      ],
+      "clashesWith": [
+        "retro-web-96",
+        "os-core",
+        "fui-tactical"
+      ]
+    },
+    {
+      "id": "chapter-theme-morph",
+      "name": "Chapter Theme Morph",
+      "kind": "pattern",
+      "group": "resilience-and-states",
+      "tier": "production",
+      "labSlot": "scroll-fx",
+      "path": "patterns/chapter-theme-morph/PATTERN.md",
+      "registryItem": "pattern-chapter-theme-morph",
+      "pairsWith": [
+        "gallery-curated-sand",
+        "warm-manuscript",
+        "cinema-noir-motion",
+        "monochrome-gallery",
+        "horizontal-exhibition-rail",
+        "sticky-scrollytelling"
+      ],
+      "clashesWith": [
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "studio-showcase-curtain",
+      "name": "Studio Showcase Curtain",
+      "kind": "layout",
+      "tier": "viral",
+      "pattern": "corner-header-hero-index-curtain-footer",
+      "slots": [
+        "cornerHeader",
+        "heroStage",
+        "projectIndex",
+        "showcaseGrid",
+        "curtainFooter"
+      ],
+      "path": "layouts/studio-showcase-curtain/LAYOUT.md",
+      "registryItem": "layout-studio-showcase-curtain",
+      "pairsWith": [
+        "cinema-noir-motion",
+        "monochrome-gallery",
+        "kinetic-studio-white",
+        "editorial-didone",
+        "curtain-wipe-transition",
+        "sticky-curtain-footer",
+        "fullscreen-editorial-menu"
+      ],
+      "clashesWith": [
+        "floating-os-desktop",
+        "retro-web-96"
+      ]
+    },
+    {
+      "id": "horizontal-exhibition-rail",
+      "name": "Horizontal Exhibition Rail",
+      "kind": "layout",
+      "tier": "experimental",
+      "pattern": "sticky-exhibition-rail-plus-horizontal-runway",
+      "slots": [
+        "indexHeader",
+        "exhibitionRail",
+        "runway",
+        "detailOverlay"
+      ],
+      "path": "layouts/horizontal-exhibition-rail/LAYOUT.md",
+      "registryItem": "layout-horizontal-exhibition-rail",
+      "pairsWith": [
+        "gallery-curated-sand",
+        "cinema-noir-motion",
+        "wide-kinetic-display",
+        "horizontal-scroll-track",
+        "expanding-frame-intro",
+        "clip-reveal-media",
+        "chapter-theme-morph"
+      ],
+      "clashesWith": [
+        "retro-web-96",
+        "triage-workbench"
+      ]
     }
   ],
   "hybrids": [
@@ -6063,6 +6218,72 @@
         "spotlight-tabs"
       ],
       "bestFor": "Accessible enterprise SaaS apps, billing dashboards, mobile-responsive web tools"
+    },
+    {
+      "id": "award-studio-reel",
+      "name": "Award Studio Reel",
+      "baseStyle": "cinema-noir-motion",
+      "layout": "studio-showcase-curtain",
+      "texture": "film-grain",
+      "typography": "editorial-didone",
+      "patterns": [
+        "fullscreen-editorial-menu"
+      ],
+      "motifs": [
+        "serial-barcode-tag"
+      ],
+      "audio": "ceramic-soft-tap",
+      "accents": [
+        "curtain-wipe-transition",
+        "context-morph-cursor",
+        "cursor-media-list",
+        "sticky-curtain-footer"
+      ],
+      "bestFor": "Awwwards/Orpetron-grade creative studio reels, director portfolios, and spatial agencies"
+    },
+    {
+      "id": "kinetic-editorial-folio",
+      "name": "Kinetic Editorial Folio",
+      "baseStyle": "gallery-curated-sand",
+      "layout": "horizontal-exhibition-rail",
+      "texture": "paper-fiber",
+      "typography": "wide-kinetic-display",
+      "patterns": [
+        "chapter-theme-morph"
+      ],
+      "motifs": [
+        "editorial-fleuron"
+      ],
+      "audio": "tactile-toggle-thock",
+      "accents": [
+        "expanding-frame-intro",
+        "horizontal-scroll-track",
+        "clip-reveal-media"
+      ],
+      "bestFor": "Horizontal gallery exhibitions, lookbooks, architectural archives, and editorial monographs"
+    },
+    {
+      "id": "monochrome-exhibition",
+      "name": "Monochrome Exhibition",
+      "baseStyle": "monochrome-gallery",
+      "layout": "studio-showcase-curtain",
+      "texture": "stripe-guide-rails",
+      "typography": "swiss-grotesk",
+      "patterns": [
+        "inertia-scroll-frame",
+        "fullscreen-editorial-menu"
+      ],
+      "motifs": [
+        "measurement-ruler"
+      ],
+      "audio": "ceramic-soft-tap",
+      "accents": [
+        "shared-element-morph",
+        "stair-shutter-transition",
+        "counter-curtain-intro",
+        "curtain-stack-sections"
+      ],
+      "bestFor": "Minimalist monochrome museum catalogues, typography foundries, and brutalist-clean case studies"
     }
   ],
   "externalRegistries": {

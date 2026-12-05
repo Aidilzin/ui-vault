@@ -15,6 +15,8 @@ import { TradingTerminalGrid } from "@vault/layouts/trading-terminal-grid/tradin
 import { ComparisonMatrixSplit } from "@vault/layouts/comparison-matrix-split/comparison-matrix-split";
 import { EditorialIndexPreview } from "@vault/layouts/editorial-index-preview/editorial-index-preview";
 import { ChangelogTimelineShell } from "@vault/layouts/changelog-timeline-shell/changelog-timeline-shell";
+import { StudioShowcaseCurtain } from "@vault/layouts/studio-showcase-curtain/studio-showcase-curtain";
+import { HorizontalExhibitionRail } from "@vault/layouts/horizontal-exhibition-rail/horizontal-exhibition-rail";
 import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
@@ -707,6 +709,98 @@ export function LayoutShellOverride({
                 />
               </>
             }
+          />
+        );
+
+      case "studio-showcase-curtain":
+        return (
+          <StudioShowcaseCurtain
+            cornerHeader={compactNavbar}
+            heroStage={heroBlock}
+            projectIndex={
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
+                  SELECTED INDEX // 01–03
+                </div>
+                {features.map((f, idx) => (
+                  <div
+                    key={f.id}
+                    data-cursor="view"
+                    style={{
+                      padding: "8px 6px",
+                      borderBottom: `1px solid ${theme.border}`,
+                      fontSize: 12,
+                      display: "flex",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span>0{idx + 1}. {f.title}</span>
+                    <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
+                      {f.tag}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            }
+            showcaseGrid={
+              <>
+                {primaryTelemetry}
+                <DummyFeatureGrid
+                  cardIds={slots.featureCards}
+                  features={features}
+                  theme={theme}
+                  epoch={epoch}
+                  inspectSlots={inspectSlots}
+                />
+              </>
+            }
+            curtainFooter={footerBar}
+          />
+        );
+
+      case "horizontal-exhibition-rail":
+        return (
+          <HorizontalExhibitionRail
+            indexHeader={compactNavbar}
+            exhibitionRail={
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
+                  EXHIBITION ROOMS
+                </div>
+                {features.map((f, idx) => (
+                  <div key={f.id} style={{ fontSize: 11.5, color: theme.surfaceMuted }}>
+                    ROOM 0{idx + 1} · {f.title}
+                  </div>
+                ))}
+              </div>
+            }
+            runway={
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {heroBlock}
+                <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4 }}>
+                  {features.map((f) => (
+                    <article
+                      key={f.id}
+                      data-cursor="drag"
+                      style={{
+                        flex: "0 0 220px",
+                        padding: 14,
+                        border: `1px solid ${theme.border}`,
+                        borderRadius: theme.radius,
+                        background: theme.elevated,
+                      }}
+                    >
+                      <div style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.accent }}>
+                        {f.tag}
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 14, marginTop: 4 }}>{f.title}</div>
+                      <p style={{ margin: "6px 0 0", fontSize: 11.5, color: theme.surfaceMuted }}>{f.desc}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            }
+            detailOverlay={primaryTelemetry}
           />
         );
 

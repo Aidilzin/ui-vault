@@ -432,6 +432,60 @@
           "target": "~/LAYOUT.md"
         }
       ]
+    },
+    {
+      "name": "layout-studio-showcase-curtain",
+      "type": "registry:item",
+      "title": "Studio Showcase Curtain Layout",
+      "description": "Media-first creative studio shell with corner-pinned header, monumental hero stage, editorial project index + showcase grid, and curtain-reveal footer slot.",
+      "categories": [
+        "layout",
+        "viral"
+      ],
+      "files": [
+        {
+          "path": "studio-showcase-curtain/studio-showcase-curtain.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/layouts/studio-showcase-curtain.tsx"
+        },
+        {
+          "path": "studio-showcase-curtain/studio-showcase-curtain.css",
+          "type": "registry:file",
+          "target": "~/src/styles/layouts/studio-showcase-curtain.css"
+        },
+        {
+          "path": "studio-showcase-curtain/LAYOUT.md",
+          "type": "registry:file",
+          "target": "~/LAYOUT.md"
+        }
+      ]
+    },
+    {
+      "name": "layout-horizontal-exhibition-rail",
+      "type": "registry:item",
+      "title": "Horizontal Exhibition Rail Layout",
+      "description": "Gallery exhibition shell pairing a sticky index header and metadata rail with a horizontal artwork runway and container-scoped detail overlay slot.",
+      "categories": [
+        "layout",
+        "experimental"
+      ],
+      "files": [
+        {
+          "path": "horizontal-exhibition-rail/horizontal-exhibition-rail.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/layouts/horizontal-exhibition-rail.tsx"
+        },
+        {
+          "path": "horizontal-exhibition-rail/horizontal-exhibition-rail.css",
+          "type": "registry:file",
+          "target": "~/src/styles/layouts/horizontal-exhibition-rail.css"
+        },
+        {
+          "path": "horizontal-exhibition-rail/LAYOUT.md",
+          "type": "registry:file",
+          "target": "~/LAYOUT.md"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,90 @@
+/* ui-vault // pattern: chapter-theme-morph (production)
+ * Scoped IntersectionObserver palette transition across chapters (zero :root mutation).
+ */
+
+.pat-ctm-root {
+  background: var(--pat-canvas, #0f1115);
+  color: var(--pat-ink, #e8ecf2);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
+  border-radius: var(--pat-radius, 6px);
+  overflow: hidden;
+  transition: background-color 380ms ease, color 320ms ease, border-color 320ms ease;
+}
+
+.pat-ctm-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
+  background: var(--pat-surface, rgba(255, 255, 255, 0.04));
+  transition: background-color 380ms ease;
+}
+
+.pat-ctm-tab {
+  appearance: none;
+  padding: 3px 9px;
+  border-radius: var(--pat-radius, 999px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.28));
+  background: transparent;
+  color: var(--pat-muted, #8b94a3);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pat-ctm-tab[data-active="true"] {
+  border-color: var(--pat-accent, #38bdf8);
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-ctm-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.pat-ctm-stream[data-nested="true"] {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.pat-ctm-section {
+  padding: 16px;
+  border-radius: var(--pat-radius, 6px);
+  border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
+  background: var(--pat-surface, rgba(255, 255, 255, 0.04));
+  transition: background-color 380ms ease, border-color 320ms ease;
+}
+
+.pat-ctm-eyebrow {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--pat-accent, #38bdf8);
+}
+
+.pat-ctm-title {
+  margin: 6px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pat-ctm-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--pat-muted, #8b94a3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pat-ctm-root,
+  .pat-ctm-bar,
+  .pat-ctm-section {
+    transition: none;
+  }
+}
