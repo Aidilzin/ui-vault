@@ -118,6 +118,7 @@ export function CurtainStackSections({
             style={{
               position: prefersReduced ? "relative" : "sticky",
               top: prefersReduced ? undefined : 12 + idx * 10,
+              scrollSnapAlign: "start",
               zIndex: idx + 1,
               padding: 18,
               borderRadius: "var(--fui-radius, 6px)",

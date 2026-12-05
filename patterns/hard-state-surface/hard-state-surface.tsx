@@ -6,6 +6,10 @@ export interface HardStateSurfaceProps {
   mode?: HardStateMode;
   allowSwitch?: boolean;
   onRetry?: () => void;
+  /** Optional custom loading indicator (e.g. BrailleSpinner, OrbitalRingLoader, SteppedBlockLoader). */
+  loadingIndicator?: React.ReactNode;
+  /** Optional custom empty-state emblem (e.g. EmptyGlyphFrame). */
+  emptyEmblem?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
 }
@@ -14,6 +18,8 @@ export function HardStateSurface({
   mode: controlledMode,
   allowSwitch = true,
   onRetry,
+  loadingIndicator,
+  emptyEmblem,
   children,
   className = "",
 }: HardStateSurfaceProps) {
@@ -45,6 +51,11 @@ export function HardStateSurface({
       <div className="pat-hard-body">
         {activeMode === "loading" && (
           <div className="pat-hard-skel" aria-busy="true" aria-label="Loading records">
+            {loadingIndicator && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+                {loadingIndicator}
+              </div>
+            )}
             <span className="pat-hard-line is-w60" />
             <span className="pat-hard-line is-w90" />
             <span className="pat-hard-line is-w75" />
@@ -53,7 +64,13 @@ export function HardStateSurface({
 
         {activeMode === "empty" && (
           <div className="pat-hard-center">
-            <div className="pat-hard-glyph" aria-hidden="true">◌</div>
+            {emptyEmblem ? (
+              <div aria-hidden="true" style={{ display: "inline-flex", justifyContent: "center" }}>
+                {emptyEmblem}
+              </div>
+            ) : (
+              <div className="pat-hard-glyph" aria-hidden="true">◌</div>
+            )}
             <div className="pat-hard-title">No deployments match filters</div>
             <p className="pat-hard-desc">Reset active facets or trigger a fresh preview build.</p>
             <button

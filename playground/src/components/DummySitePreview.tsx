@@ -8,7 +8,7 @@ import type { LabTemplateId, LabViewportMode } from "../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../lib/lab-slots";
 import { nodeById, type TextureNode } from "../lib/vault-data";
 import type { ToastItem } from "@vault/animations/micro-feedback/stacked-toast-deck";
-import { StatusBeaconPill } from "@vault/motifs/status-beacon-pill";
+import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
 import { CurtainWipeTransition } from "@vault/animations/page-flow/curtain-wipe-transition";
 import { StairShutterTransition } from "@vault/animations/page-flow/stair-shutter-transition";
 import { CounterCurtainIntro } from "@vault/animations/page-flow/counter-curtain-intro";
@@ -16,7 +16,6 @@ import { ExpandingFrameIntro } from "@vault/animations/page-flow/expanding-frame
 import { ContextMorphCursor } from "@vault/animations/page-flow/context-morph-cursor";
 import { FullscreenEditorialMenu } from "@vault/patterns/fullscreen-editorial-menu/fullscreen-editorial-menu";
 import {
-  renderMotifWidget,
   renderPatternSandbox,
   triggerVaultAudioById,
 } from "./foundations/registry";
@@ -513,48 +512,6 @@ export function DummySitePreview({
               </div>
             )}
 
-          {motifIds.length > 0 && (
-            <div
-              data-testid="dummy-motifs-strip"
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                padding: "10px 18px",
-                borderBottom: `1px solid ${theme.border}`,
-                position: "relative",
-                zIndex: 2,
-              }}
-            >
-              {motifIds.map((mId) => (
-                <div key={mId} style={{ display: "inline-flex", alignItems: "center" }}>
-                  {mId === "status-beacon-pill" ? (
-                    <StatusBeaconPill
-                      label={
-                        deployStage === "building"
-                          ? "BUILDING"
-                          : deployStage === "validating"
-                            ? "VALIDATING"
-                            : deployStage === "live"
-                              ? "DEPLOYED LIVE"
-                              : "EDGE NOMINAL"
-                      }
-                      tone={
-                        deployStage === "building" || deployStage === "validating"
-                          ? "warn"
-                          : "ok"
-                      }
-                    />
-                  ) : (
-                    renderMotifWidget(mId, 0.9)
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
           {layoutId ? (
             <LayoutShellOverride
               layoutId={layoutId}
@@ -563,6 +520,8 @@ export function DummySitePreview({
               slots={slots}
               workspaceIds={workspaceIds}
               telemetryIds={telemetryIds}
+              motifIds={motifIds}
+              deployStage={deployStage}
               telemetrySeed={telemetrySeed}
               onSimulateTelemetry={handleSimulateTraffic}
               inspectSlots={inspectSlots}
@@ -665,6 +624,13 @@ export function DummySitePreview({
           onOpenChange={onStudioMenuOpenChange}
           links={STUDIO_MENU_LINKS}
           brandLabel="KINETIK // DIRECTORY"
+          closeKeyBadge={
+            motifIds.includes("tactile-kbd-cap") ? (
+              <span style={{ transform: "scale(0.76)", transformOrigin: "center", display: "inline-flex" }}>
+                <TactileKbdCap keys={["ESC"]} />
+              </span>
+            ) : undefined
+          }
           onSelect={(link) => {
             const target = resolveStudioMenuRoute(link.id);
             handleNavigateStudioRoute(target.route, target.label);

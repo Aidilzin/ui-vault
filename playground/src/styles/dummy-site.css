@@ -237,10 +237,6 @@
   padding: 36px 24px 32px;
 }
 
-.dummy-editorial-hero {
-  padding: 44px 28px 36px;
-}
-
 .dummy-hero-inner {
   position: relative;
   z-index: 1;
@@ -250,6 +246,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
+}
+
+.dummy-studio-hero .dummy-hero-inner {
+  max-width: 100%;
+  align-items: stretch;
 }
 
 .dummy-hero-h1 {
@@ -411,103 +412,11 @@
   z-index: 2;
 }
 
-/* Product Preview Window & Workspace */
-.dummy-product-window-head {
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dummy-product-window-body {
-  padding: 16px;
-}
-
-.dummy-workspace-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-
-.dummy-workspace-item {
-  display: flex;
-  justify-content: center;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.dummy-default-deploy-panel {
-  padding: 10px 4px;
-}
-
-/* AI Workbench Template */
-.dummy-workbench-split {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  flex: 1;
-}
-
-.dummy-workbench-sidebar {
-  padding: 14px;
-}
-
-.dummy-workbench-sidebar .dummy-metrics-grid {
-  grid-template-columns: 1fr;
-  min-width: 0;
-}
-
-.dummy-workbench-sidebar .dummy-features-grid {
-  grid-template-columns: 1fr !important;
-}
-
-.dummy-workbench-sidebar .dummy-bento-lead {
-  grid-column: span 1 !important;
-}
-
-.dummy-workbench-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.dummy-workbench-thread {
-  padding: 16px 18px;
-  flex: 1;
-}
-
 .dummy-agent-stack {
   display: flex;
   flex-direction: column;
   gap: 14px;
   align-items: stretch;
-}
-
-.dummy-workbench-composer {
-  padding: 12px 16px;
-  display: flex;
-  justify-content: center;
-}
-
-/* Editorial Spread */
-.dummy-editorial-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.dummy-editorial-spread .dummy-features-grid {
-  grid-template-columns: 1fr !important;
-}
-
-.dummy-editorial-spread .dummy-bento-lead {
-  grid-column: span 1 !important;
-}
-
-.dummy-editorial-artifact {
-  padding: 16px;
 }
 
 /* Footer */
@@ -528,14 +437,6 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
-}
-
-.dummy-overlay-drawer {
-  position: fixed;
-  bottom: 12px;
-  left: 16px;
-  z-index: 38;
-  width: min(320px, calc(100% - 32px));
 }
 
 .dummy-overlay-toast {
@@ -560,18 +461,6 @@
 
 .dummy-section-anchor {
   scroll-margin-top: 64px;
-}
-
-.dummy-bench-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 12px;
-  align-items: start;
-}
-
-.dummy-bench-cell {
-  min-width: 0;
-  overflow: hidden;
 }
 
 /* Slot Inspector Overlay (Inspect Slots toggle ON) */
@@ -612,17 +501,11 @@
   grid-column: span 2;
 }
 
-.dummy-site-root[data-viewport="tablet"] .dummy-workbench-split,
-.dummy-site-root[data-viewport="tablet"] .dummy-editorial-spread {
-  grid-template-columns: 1fr;
-}
-
 .dummy-site-root[data-viewport="mobile"] .dummy-navbar {
   padding: 8px 12px;
 }
 
-.dummy-site-root[data-viewport="mobile"] .dummy-hero,
-.dummy-site-root[data-viewport="mobile"] .dummy-editorial-hero {
+.dummy-site-root[data-viewport="mobile"] .dummy-hero {
   padding: 22px 14px 20px;
 }
 
@@ -632,10 +515,7 @@
 
 .dummy-site-root[data-viewport="mobile"] .dummy-metrics-grid,
 .dummy-site-root[data-viewport="mobile"] .dummy-features-grid,
-.dummy-site-root[data-viewport="mobile"] .dummy-features-grid[data-profile="modern-bento"],
-.dummy-site-root[data-viewport="mobile"] .dummy-workbench-split,
-.dummy-site-root[data-viewport="mobile"] .dummy-editorial-spread,
-.dummy-site-root[data-viewport="mobile"] .dummy-workspace-grid {
+.dummy-site-root[data-viewport="mobile"] .dummy-features-grid[data-profile="modern-bento"] {
   grid-template-columns: 1fr;
 }
 
@@ -646,13 +526,6 @@
 .dummy-site-root[data-viewport="mobile"] .dummy-features-grid[data-profile="swiss"] .dummy-feature-slot {
   border-right: none;
   border-bottom: 1px solid var(--lab-border);
-}
-
-@container (max-width: 720px) {
-  .dummy-workbench-split,
-  .dummy-editorial-spread {
-    grid-template-columns: 1fr;
-  }
 }
 
 @container (max-width: 560px) {
@@ -798,6 +671,7 @@
 }
 
 .dummy-studio-hero-stage {
+  width: 100%;
   margin-top: 10px;
   cursor: pointer;
   transition: transform 200ms ease;
@@ -830,34 +704,6 @@
 
 .dummy-studio-manifesto-grid[data-has-nda="true"] {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-}
-
-.dummy-studio-reel-card {
-  margin-top: 8px;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  cursor: pointer;
-  transition: transform 180ms ease;
-}
-
-.dummy-studio-reel-card:hover {
-  transform: translateY(-2px);
-}
-
-.dummy-studio-reel-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.dummy-studio-reel-title {
-  font-size: clamp(18px, 2.4cqi, 24px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 .dummy-studio-project-grid {
@@ -914,14 +760,6 @@
   gap: 3px;
 }
 
-.dummy-studio-case-hero-plate {
-  min-height: 190px;
-  padding: 16px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-}
-
 .dummy-studio-case-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -933,14 +771,6 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.dummy-studio-footer-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
 }
 
 .dummy-studio-footer-display {
@@ -1245,6 +1075,7 @@
    Conversion Product LandingTemplate Grid Rules
    ========================================================================== */
 .dummy-land-hero-split {
+  max-width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
   gap: 22px;

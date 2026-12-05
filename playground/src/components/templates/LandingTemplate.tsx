@@ -13,6 +13,11 @@ import { AccordionGallery } from "@vault/animations/layout-morph/accordion-galle
 import { AnimatedConnectorBeam } from "@vault/animations/physics-optics/animated-connector-beam";
 import { CascaderSelect } from "@vault/patterns/cascader-select/cascader-select";
 import { CopyableTerminal } from "@vault/patterns/copyable-terminal/copyable-terminal";
+import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
+import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
+import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
+import { SerialBarcodeTag } from "@vault/motifs/serial-barcode-tag";
+import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
 import { formatNodeLabel } from "../../lib/vault-data";
 import { LabBackdropLayer } from "../LabBackdropLayer";
 import {
@@ -27,8 +32,10 @@ import {
   SlotInspectorWrap,
 } from "../DummySiteSlots";
 import {
+  ActiveLoaderMotifs,
   BlueprintComparisonArt,
   CapabilitiesHardStateSection,
+  DeployBeacon,
   EditorialPlateArt,
   HeroEyebrow,
   LANDING_FEATURES,
@@ -36,6 +43,7 @@ import {
   MARQUEE_ITEMS_BY_TEMPLATE,
   StudioArtFrame,
   TelemetryBand,
+  getActiveLoaderMotifIds,
   getDeployButtonLabel,
   type DummyTemplateProps,
 } from "./shared";
@@ -91,6 +99,15 @@ export function LandingTemplate({
   const hasSlideCommit = slots.heroCta.includes("slide-to-commit");
   const hasHoldConfirm = slots.heroCta.includes("hold-to-confirm");
 
+  const hasHudBrackets = motifIds.includes("hud-corner-brackets");
+  const hasFleuron = motifIds.includes("editorial-fleuron");
+  const hasRuler = motifIds.includes("measurement-ruler");
+  const hasBarcode = motifIds.includes("serial-barcode-tag");
+  const hasStatusBeacon = motifIds.includes("status-beacon-pill");
+  const hasKbdCap = motifIds.includes("tactile-kbd-cap");
+  const activeLoaderMotifs = getActiveLoaderMotifIds(motifIds);
+  const isDeploying = deployStage === "building" || deployStage === "validating";
+
   // Live Pricing & Capacity Estimator math
   const edgeNodes = Math.max(4, Math.round(capacityUnits * 0.6));
   const peakRpsK = Math.round(edgeNodes * 12.5);
@@ -135,6 +152,26 @@ export function LandingTemplate({
         />
 
         <div className="dummy-nav-right">
+          {hasKbdCap && (
+            <button
+              type="button"
+              onClick={onOpenCommand}
+              aria-label="Open command palette"
+              style={{
+                appearance: "none",
+                cursor: "pointer",
+                border: "none",
+                background: "transparent",
+                padding: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                transform: "scale(0.8)",
+                transformOrigin: "right center",
+              }}
+            >
+              <TactileKbdCap keys={["⌘", "K"]} />
+            </button>
+          )}
           <button
             type="button"
             className="dummy-nav-cta"
@@ -146,9 +183,15 @@ export function LandingTemplate({
               borderRadius: theme.radius,
               border: `${theme.borderWidth} solid ${theme.borderStrong}`,
               fontFamily: theme.fontMono,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
             }}
           >
-            {getDeployButtonLabel(deployStage)}
+            {isDeploying && activeLoaderMotifs.length > 0 && (
+              <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={14} />
+            )}
+            <span>{getDeployButtonLabel(deployStage)}</span>
           </button>
         </div>
       </header>
@@ -194,13 +237,18 @@ export function LandingTemplate({
 
         <div className="dummy-hero-inner dummy-land-hero-split">
           <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
-            <HeroEyebrow
-              defaultText={`${formatNodeLabel(theme.styleId)} // EDGE RUNTIME`}
-              theme={theme}
-              slots={slots}
-              inspectSlots={inspectSlots}
-              epoch={epoch}
-            />
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <HeroEyebrow
+                defaultText={`${formatNodeLabel(theme.styleId)} // EDGE RUNTIME`}
+                theme={theme}
+                slots={slots}
+                inspectSlots={inspectSlots}
+                epoch={epoch}
+              />
+              {hasStatusBeacon && (
+                <DeployBeacon deployStage={deployStage} idleLabel="EDGE NOMINAL" />
+              )}
+            </div>
 
             <ComposedHeroTitle
               titleIds={slots.heroTitle}
@@ -241,21 +289,32 @@ export function LandingTemplate({
           </div>
 
           {/* Right-Hand Art-Directed Product Visual */}
-          <div
-            style={{
-              border: `${theme.borderWidth} solid ${theme.borderStrong}`,
-              borderRadius: theme.radius,
-              overflow: "hidden",
-              boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-              background: theme.surface,
-            }}
-          >
-            <StudioArtFrame
-              variant="aether-01"
-              aspect="16 / 10"
-              caption={`EDGE MESH · ${selectedRegion.toUpperCase()} · 14.2MS P99`}
-            />
-          </div>
+          {(() => {
+            const productVisual = (
+              <div
+                style={{
+                  border: `${theme.borderWidth} solid ${theme.borderStrong}`,
+                  borderRadius: theme.radius,
+                  overflow: "hidden",
+                  boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
+                  background: theme.surface,
+                }}
+              >
+                <StudioArtFrame
+                  variant="aether-01"
+                  aspect="16 / 10"
+                  caption={`EDGE MESH · ${selectedRegion.toUpperCase()} · 14.2MS P99`}
+                />
+              </div>
+            );
+            return hasHudBrackets ? (
+              <HudCornerBrackets size={12} label="EDGE MESH">
+                {productVisual}
+              </HudCornerBrackets>
+            ) : (
+              productVisual
+            );
+          })()}
         </div>
       </section>
 
@@ -399,6 +458,12 @@ export function LandingTemplate({
               inspectSlots={inspectSlots}
             />
 
+            {hasFleuron && (
+              <div style={{ display: "flex", justifyContent: "center", padding: "4px 0" }}>
+                <EditorialFleuron />
+              </div>
+            )}
+
             {/* #pricing — Interactive Edge Pricing & Capacity Estimator */}
             <section
               id="pricing"
@@ -511,6 +576,12 @@ export function LandingTemplate({
                 </ul>
               </div>
             </section>
+
+            {hasRuler && (
+              <div style={{ padding: "2px 0" }}>
+                <MeasurementRuler />
+              </div>
+            )}
 
             {/* #architecture — Two-Column Engineering Breakdown */}
             <section
@@ -742,7 +813,11 @@ export function LandingTemplate({
         }}
       >
         <span>AETHER EDGE SYSTEMS © 2026</span>
-        <span>STATUS: {deployStage.toUpperCase()} · {selectedRegion.toUpperCase()}</span>
+        {hasBarcode ? (
+          <SerialBarcodeTag code="AETHER-EDGE-26" />
+        ) : (
+          <span>STATUS: {deployStage.toUpperCase()} · {selectedRegion.toUpperCase()}</span>
+        )}
       </footer>
     </>
   );

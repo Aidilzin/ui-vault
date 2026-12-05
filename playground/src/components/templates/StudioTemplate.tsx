@@ -19,6 +19,11 @@ import { TargetBracketCursor } from "@vault/animations/cursor-reactive/target-br
 import { PullCordSwitch } from "@vault/animations/micro-feedback/pull-cord-switch";
 import { ChapterThemeMorph } from "@vault/patterns/chapter-theme-morph/chapter-theme-morph";
 import { SignatureInkPad } from "@vault/patterns/signature-ink-pad/signature-ink-pad";
+import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
+import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
+import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
+import { SerialBarcodeTag } from "@vault/motifs/serial-barcode-tag";
+import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
 import { LabBackdropLayer } from "../LabBackdropLayer";
 import {
   AmbientSectionWrap,
@@ -31,7 +36,9 @@ import {
   SlotInspectorWrap,
 } from "../DummySiteSlots";
 import {
+  ActiveLoaderMotifs,
   BlueprintComparisonArt,
+  DeployBeacon,
   EditorialPlateArt,
   HeroEyebrow,
   MARQUEE_ITEMS_BY_TEMPLATE,
@@ -39,6 +46,7 @@ import {
   StudioArtFrame,
   TOTAL_VAULT_ITEMS,
   TelemetryBand,
+  getActiveLoaderMotifIds,
   type DummyTemplateProps,
   type StudioRoute,
 } from "./shared";
@@ -60,6 +68,7 @@ export function StudioTemplate({
   slots,
   telemetryIds,
   patternIds,
+  motifIds,
   telemetrySeed,
   trafficPulse,
   onSimulateTraffic,
@@ -68,6 +77,7 @@ export function StudioTemplate({
   epoch,
   reducedMotion,
   browserScrollRef,
+  deployStage,
   studioRoute,
   onNavigateStudioRoute,
   onOpenStudioMenu,
@@ -96,6 +106,14 @@ export function StudioTemplate({
   const hasPullCord = slots.heroCta.includes("pull-cord-switch");
   const hasChapterMorph = patternIds.includes("chapter-theme-morph");
   const hasSignaturePad = patternIds.includes("signature-ink-pad");
+
+  const hasHudBrackets = motifIds.includes("hud-corner-brackets");
+  const hasFleuron = motifIds.includes("editorial-fleuron");
+  const hasRuler = motifIds.includes("measurement-ruler");
+  const hasBarcode = motifIds.includes("serial-barcode-tag");
+  const hasStatusBeacon = motifIds.includes("status-beacon-pill");
+  const hasKbdCap = motifIds.includes("tactile-kbd-cap");
+  const activeLoaderMotifs = getActiveLoaderMotifIds(motifIds);
 
   const activeProject =
     studioRoute.view === "work"
@@ -367,7 +385,11 @@ export function StudioTemplate({
         >
           <span>ZÜRICH · TOKYO · REMOTE</span>
           <span>KINETIK PRACTICE © 2026</span>
-          <span>{TOTAL_VAULT_ITEMS} SYSTEMS ARCHIVED</span>
+          {hasBarcode ? (
+            <SerialBarcodeTag code="KINETIK-26-04" />
+          ) : (
+            <span>{TOTAL_VAULT_ITEMS} SYSTEMS ARCHIVED</span>
+          )}
         </div>
       </section>
     </AmbientSectionWrap>
@@ -500,6 +522,11 @@ export function StudioTemplate({
           >
             <Menu size={12} />
             <span>MENU</span>
+            {hasKbdCap && (
+              <span style={{ transform: "scale(0.72)", transformOrigin: "center", display: "inline-flex" }}>
+                <TactileKbdCap keys={["M"]} />
+              </span>
+            )}
           </button>
         </nav>
       </header>
@@ -544,13 +571,21 @@ export function StudioTemplate({
 
             <div className="dummy-hero-inner" style={{ position: "relative" }}>
               <div className="dummy-studio-eyebrow-row">
-                <HeroEyebrow
-                  defaultText="KINETIK // SPATIAL DESIGN PRACTICE"
-                  theme={theme}
-                  slots={slots}
-                  inspectSlots={inspectSlots}
-                  epoch={epoch}
-                />
+                <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <HeroEyebrow
+                    defaultText="KINETIK // SPATIAL DESIGN PRACTICE"
+                    theme={theme}
+                    slots={slots}
+                    inspectSlots={inspectSlots}
+                    epoch={epoch}
+                  />
+                  {hasStatusBeacon && (
+                    <DeployBeacon deployStage={deployStage} idleLabel="AVAILABLE Q2" />
+                  )}
+                  {activeLoaderMotifs.length > 0 && (
+                    <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={16} />
+                  )}
+                </div>
                 {hasPullCord && (
                   <div className="dummy-pull-cord-slot" data-testid="pull-cord-slot" title="Toggle studio ambient spotlight">
                     <PullCordSwitch onToggle={setSpotlightOn} />
@@ -603,31 +638,46 @@ export function StudioTemplate({
               />
 
               {/* Full-Bleed Hero Showreel Artwork Stage */}
-              <div
-                className="dummy-studio-hero-stage"
-                data-cursor="play"
-                role="button"
-                tabIndex={0}
-                onClick={() => openProject(STUDIO_PROJECTS[0].slug)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openProject(STUDIO_PROJECTS[0].slug);
-                  }
-                }}
-                style={{
-                  border: `${theme.borderWidth} solid ${theme.borderStrong}`,
-                  borderRadius: theme.radius,
-                  overflow: "hidden",
-                  boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-                }}
-              >
-                <StudioArtFrame
-                  variant="aether-01"
-                  aspect="21 / 9"
-                  caption="SHOWREEL 2026 // AETHER INSTRUMENT — 01:42"
-                />
-              </div>
+              {(() => {
+                const heroFrame = (
+                  <div
+                    className="dummy-studio-hero-stage"
+                    data-testid="studio-hero-stage"
+                    data-cursor="play"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => openProject(STUDIO_PROJECTS[0].slug)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openProject(STUDIO_PROJECTS[0].slug);
+                      }
+                    }}
+                    style={{
+                      width: "100%",
+                      border: `${theme.borderWidth} solid ${theme.borderStrong}`,
+                      borderRadius: theme.radius,
+                      overflow: "hidden",
+                      boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
+                    }}
+                  >
+                    <StudioArtFrame
+                      variant="aether-01"
+                      aspect="21 / 9"
+                      caption="SHOWREEL 2026 // AETHER INSTRUMENT — 01:42"
+                    />
+                  </div>
+                );
+                return hasHudBrackets ? (
+                  <div style={{ width: "100%", marginTop: 10 }}>
+                    <HudCornerBrackets size={14} label="SHOWREEL // 2026">
+                      {heroFrame}
+                    </HudCornerBrackets>
+                  </div>
+                ) : (
+                  heroFrame
+                );
+              })()}
             </div>
           </section>
 
@@ -666,6 +716,12 @@ export function StudioTemplate({
                   theme={theme}
                   inspectSlots={inspectSlots}
                 />
+
+                {hasRuler && (
+                  <div style={{ padding: "2px 0" }}>
+                    <MeasurementRuler />
+                  </div>
+                )}
 
                 {/* Selected Work Showcase — Upgrades Seamlessly into Active Showcase Reel */}
                 <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -838,11 +894,21 @@ export function StudioTemplate({
                             boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
                           }}
                         >
-                          <StudioArtFrame
-                            variant={project.slug}
-                            aspect="16 / 10"
-                            caption={`${project.index} // ${project.category.toUpperCase()}`}
-                          />
+                          {hasHudBrackets ? (
+                            <HudCornerBrackets size={10} label={`${project.index} // ${project.slug.toUpperCase()}`}>
+                              <StudioArtFrame
+                                variant={project.slug}
+                                aspect="16 / 10"
+                                caption={`${project.index} // ${project.category.toUpperCase()}`}
+                              />
+                            </HudCornerBrackets>
+                          ) : (
+                            <StudioArtFrame
+                              variant={project.slug}
+                              aspect="16 / 10"
+                              caption={`${project.index} // ${project.category.toUpperCase()}`}
+                            />
+                          )}
                           <div className="dummy-studio-project-body">
                             <div
                               style={{
@@ -1079,6 +1145,12 @@ export function StudioTemplate({
                 {hasChapterMorph && (
                   <ChapterThemeMorph scrollContainerRef={browserScrollRef} />
                 )}
+
+                {hasFleuron && (
+                  <div style={{ display: "flex", justifyContent: "center", padding: "6px 0" }}>
+                    <EditorialFleuron />
+                  </div>
+                )}
               </div>
             </DummyScrollFxSection>
           </div>
@@ -1148,20 +1220,31 @@ export function StudioTemplate({
             </div>
           </div>
 
-          <div
-            data-cursor="play"
-            style={{
-              border: `${theme.borderWidth} solid ${theme.borderStrong}`,
-              borderRadius: theme.radius,
-              overflow: "hidden",
-            }}
-          >
-            <StudioArtFrame
-              variant={activeProject.slug}
-              aspect="16 / 9"
-              caption={`PLATE ${activeProject.index} · ${activeProject.aspect}`}
-            />
-          </div>
+          {(() => {
+            const casePlate = (
+              <div
+                data-cursor="play"
+                style={{
+                  border: `${theme.borderWidth} solid ${theme.borderStrong}`,
+                  borderRadius: theme.radius,
+                  overflow: "hidden",
+                }}
+              >
+                <StudioArtFrame
+                  variant={activeProject.slug}
+                  aspect="16 / 9"
+                  caption={`PLATE ${activeProject.index} · ${activeProject.aspect}`}
+                />
+              </div>
+            );
+            return hasHudBrackets ? (
+              <HudCornerBrackets size={12} label={`PLATE ${activeProject.index}`}>
+                {casePlate}
+              </HudCornerBrackets>
+            ) : (
+              casePlate
+            );
+          })()}
 
           <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: theme.ink, maxWidth: "64ch" }}>
             {activeProject.narrative}

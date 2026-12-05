@@ -24,6 +24,9 @@ import { ClipRevealMedia } from "@vault/animations/page-flow/clip-reveal-media";
 import { CurtainStackSections } from "@vault/animations/page-flow/curtain-stack-sections";
 import { SharedElementMorph } from "@vault/animations/page-flow/shared-element-morph";
 import { StickyCurtainFooter } from "@vault/animations/page-flow/sticky-curtain-footer";
+import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
+import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
+import { SerialBarcodeTag } from "@vault/motifs/serial-barcode-tag";
 import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
@@ -39,6 +42,7 @@ import {
   renderWorkspaceWidget,
 } from "../DummySiteSlots";
 import {
+  DeployBeacon,
   EDITORIAL_ARTICLES,
   EDITORIAL_METRICS,
   EDITORIAL_NAV,
@@ -52,6 +56,7 @@ import {
   WORKBENCH_CARDS,
   WORKBENCH_METRICS,
   WORKBENCH_NAV,
+  type DeployStage,
   type StudioRoute,
 } from "./shared";
 
@@ -62,6 +67,8 @@ export interface LayoutShellOverrideProps {
   slots: ResolvedLabSlots;
   workspaceIds: string[];
   telemetryIds: string[];
+  motifIds?: string[];
+  deployStage?: DeployStage;
   telemetrySeed: number;
   onSimulateTelemetry: () => void;
   inspectSlots: boolean;
@@ -81,6 +88,8 @@ export function LayoutShellOverride({
   slots,
   workspaceIds,
   telemetryIds,
+  motifIds = [],
+  deployStage = "idle",
   telemetrySeed,
   onSimulateTelemetry,
   inspectSlots,
@@ -157,15 +166,25 @@ export function LayoutShellOverride({
       </div>
     );
 
-    const heroBlock = (
+    const hasHudBrackets = motifIds.includes("hud-corner-brackets");
+    const hasRuler = motifIds.includes("measurement-ruler");
+    const hasBarcode = motifIds.includes("serial-barcode-tag");
+    const hasStatusBeacon = motifIds.includes("status-beacon-pill");
+
+    const heroInner = (
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 10 }}>
-        <HeroEyebrow
-          defaultText={`${formatNodeLabel(theme.styleId)} // ${layoutId}`}
-          theme={theme}
-          slots={slots}
-          inspectSlots={inspectSlots}
-          epoch={epoch}
-        />
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <HeroEyebrow
+            defaultText={`${formatNodeLabel(theme.styleId)} // ${layoutId}`}
+            theme={theme}
+            slots={slots}
+            inspectSlots={inspectSlots}
+            epoch={epoch}
+          />
+          {hasStatusBeacon && (
+            <DeployBeacon deployStage={deployStage} idleLabel="SHELL ACTIVE" />
+          )}
+        </div>
         <SlotInspectorWrap
           slot="hero-title"
           activeIds={slots.heroTitlePrimary ? [slots.heroTitlePrimary] : []}
@@ -190,7 +209,20 @@ export function LayoutShellOverride({
           inspectSlots={inspectSlots}
           onAction={onReplay}
         />
+        {hasRuler && (
+          <div style={{ paddingTop: 4 }}>
+            <MeasurementRuler />
+          </div>
+        )}
       </div>
+    );
+
+    const heroBlock = hasHudBrackets ? (
+      <HudCornerBrackets size={11} label={layoutId.toUpperCase()}>
+        {heroInner}
+      </HudCornerBrackets>
+    ) : (
+      heroInner
     );
 
     const primaryTelemetry =
@@ -207,9 +239,13 @@ export function LayoutShellOverride({
         );
 
     const footerBar = (
-      <div style={{ display: "flex", justifyContent: "space-between", fontFamily: theme.fontMono, fontSize: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", fontFamily: theme.fontMono, fontSize: 10 }}>
         <span>STYLE: {theme.styleId.toUpperCase()}</span>
-        <span>LAYOUT: {layoutId?.toUpperCase()}</span>
+        {hasBarcode ? (
+          <SerialBarcodeTag code={`LAY-${layoutId.slice(0, 6).toUpperCase()}-26`} />
+        ) : (
+          <span>LAYOUT: {layoutId?.toUpperCase()}</span>
+        )}
       </div>
     );
 

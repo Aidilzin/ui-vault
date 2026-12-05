@@ -5,7 +5,12 @@ import { CascaderSelect } from "@vault/patterns/cascader-select/cascader-select"
 import { CopyableTerminal } from "@vault/patterns/copyable-terminal/copyable-terminal";
 import { ResizableSplitPane } from "@vault/patterns/resizable-split-pane/resizable-split-pane";
 import { HardStateSurface, type HardStateMode } from "@vault/patterns/hard-state-surface/hard-state-surface";
-import { StatusBeaconPill } from "@vault/motifs/status-beacon-pill";
+import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
+import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
+import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
+import { SerialBarcodeTag } from "@vault/motifs/serial-barcode-tag";
+import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
+import { EmptyGlyphFrame } from "@vault/motifs/empty-glyph-frame";
 import { KineticStatusPill } from "@vault/animations/micro-feedback/kinetic-status-pill";
 import { SlideToCommit } from "@vault/animations/micro-feedback/slide-to-commit";
 import { HoldToConfirm } from "@vault/animations/micro-feedback/hold-to-confirm";
@@ -15,7 +20,13 @@ import { ExpandableToolbar } from "@vault/animations/layout-morph/expandable-too
 import { AnimatedConnectorBeam } from "@vault/animations/physics-optics/animated-connector-beam";
 import { renderTelemetryWidget } from "../foundations/registry";
 import { SlotInspectorWrap, renderWorkspaceWidget } from "../DummySiteSlots";
-import { getDeployButtonLabel, type DummyTemplateProps } from "./shared";
+import {
+  ActiveLoaderMotifs,
+  DeployBeacon,
+  getActiveLoaderMotifIds,
+  getDeployButtonLabel,
+  type DummyTemplateProps,
+} from "./shared";
 
 interface WorkspaceFileBuffer {
   id: string;
@@ -106,6 +117,7 @@ export function WorkbenchTemplate({
   slots,
   telemetryIds,
   patternIds,
+  motifIds,
   telemetrySeed,
   onSimulateTraffic,
   inspectSlots,
@@ -133,6 +145,14 @@ export function WorkbenchTemplate({
   const hasRotaryKnob = slots.stateControl.includes("detent-rotary-knob");
   const hasElasticSlider = slots.stateControl.includes("elastic-slider");
   const hasConnectorBeam = slots.visualPlate.includes("animated-connector-beam");
+
+  const hasHudBrackets = motifIds.includes("hud-corner-brackets");
+  const hasFleuron = motifIds.includes("editorial-fleuron");
+  const hasRuler = motifIds.includes("measurement-ruler");
+  const hasBarcode = motifIds.includes("serial-barcode-tag");
+  const hasKbdCap = motifIds.includes("tactile-kbd-cap");
+  const hasEmptyGlyph = motifIds.includes("empty-glyph-frame");
+  const activeLoaderMotifs = getActiveLoaderMotifIds(motifIds);
 
   const activeTelemetry = useMemo(
     () => (telemetryIds.length > 0 ? telemetryIds : ["inline-sparkline", "segmented-quota-bar"]),
@@ -243,6 +263,9 @@ export function WorkbenchTemplate({
           >
             <Play size={10} />
             <span>Run Agent Task (#{runCount})</span>
+            {activeLoaderMotifs.length > 0 && (
+              <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={14} />
+            )}
           </button>
         </div>
       </div>
@@ -252,37 +275,56 @@ export function WorkbenchTemplate({
         <HardStateSurface
           mode={surfaceMode}
           allowSwitch={false}
+          loadingIndicator={
+            activeLoaderMotifs.length > 0 ? (
+              <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={20} />
+            ) : undefined
+          }
+          emptyEmblem={
+            hasEmptyGlyph ? <EmptyGlyphFrame size={56} label="Empty workspace" /> : undefined
+          }
           onRetry={() => setSurfaceMode("ready")}
         >
           {centerTab === "agent" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {/* Active Buffer Context Strip */}
-              <div
-                data-testid="workbench-active-buffer"
-                style={{
-                  padding: "10px 12px",
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: theme.radius,
-                  background: theme.surface,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 10,
-                  flexWrap: "wrap",
-                }}
-              >
-                <div>
-                  <div style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 700, color: theme.accentText }}>
-                    {activeBuffer.path}
+              {(() => {
+                const bufferStrip = (
+                  <div
+                    data-testid="workbench-active-buffer"
+                    style={{
+                      padding: "10px 12px",
+                      border: `1px solid ${theme.border}`,
+                      borderRadius: theme.radius,
+                      background: theme.surface,
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 10,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 700, color: theme.accentText }}>
+                        {activeBuffer.path}
+                      </div>
+                      <div style={{ fontSize: 12, color: theme.surfaceMuted, marginTop: 2 }}>
+                        {activeBuffer.summary}
+                      </div>
+                    </div>
+                    <span style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.surfaceMuted }}>
+                      {activeBuffer.lang} · RUN #{407 + runCount}
+                    </span>
                   </div>
-                  <div style={{ fontSize: 12, color: theme.surfaceMuted, marginTop: 2 }}>
-                    {activeBuffer.summary}
-                  </div>
-                </div>
-                <span style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.surfaceMuted }}>
-                  {activeBuffer.lang} · RUN #{407 + runCount}
-                </span>
-              </div>
+                );
+                return hasHudBrackets ? (
+                  <HudCornerBrackets size={10} label={activeBuffer.path}>
+                    {bufferStrip}
+                  </HudCornerBrackets>
+                ) : (
+                  bufferStrip
+                );
+              })()}
 
               {/* Active AI-Agentic Primitives */}
               {slots.aiConsole.length > 0 ? (
@@ -463,6 +505,11 @@ export function WorkbenchTemplate({
             />
           )}
         </HardStateSurface>
+        {hasRuler && (
+          <div style={{ paddingTop: 2 }}>
+            <MeasurementRuler />
+          </div>
+        )}
       </div>
     </main>
   );
@@ -582,6 +629,12 @@ export function WorkbenchTemplate({
           </div>
         </div>
 
+        {hasFleuron && (
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <EditorialFleuron />
+          </div>
+        )}
+
         {/* Active Telemetry Gauges */}
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {activeTelemetry.map((telId) => (
@@ -682,32 +735,38 @@ export function WorkbenchTemplate({
           <button
             type="button"
             onClick={onOpenCommand}
+            aria-label="Open command palette"
             style={{
               appearance: "none",
               cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
               gap: 4,
-              padding: "3px 8px",
+              padding: hasKbdCap ? "0" : "3px 8px",
               borderRadius: theme.radius,
-              border: `1px solid ${theme.borderStrong}`,
-              background: theme.elevated,
+              border: hasKbdCap ? "none" : `1px solid ${theme.borderStrong}`,
+              background: hasKbdCap ? "transparent" : theme.elevated,
               color: theme.surfaceInk,
               fontFamily: theme.fontMono,
               fontSize: 10,
             }}
           >
-            <Command size={10} />
-            <span>⌘K</span>
+            {hasKbdCap ? (
+              <span style={{ transform: "scale(0.8)", transformOrigin: "center", display: "inline-flex" }}>
+                <TactileKbdCap keys={["⌘", "K"]} />
+              </span>
+            ) : (
+              <>
+                <Command size={10} />
+                <span>⌘K</span>
+              </>
+            )}
           </button>
 
           {hasKineticStatus ? (
             <KineticStatusPill />
           ) : (
-            <StatusBeaconPill
-              label={deployStage === "live" ? "DEPLOYED" : "NOMINAL"}
-              tone={deployStage === "building" || deployStage === "validating" ? "warn" : "ok"}
-            />
+            <DeployBeacon deployStage={deployStage} idleLabel="AGENT READY" />
           )}
 
           {hasSlideCommit ? (
@@ -778,6 +837,11 @@ export function WorkbenchTemplate({
               }}
             />
           </div>
+          {hasBarcode && (
+            <div style={{ marginTop: "auto", padding: "10px 10px 12px", borderTop: `1px solid ${theme.border}` }}>
+              <SerialBarcodeTag code={`RUN-${407 + runCount}-OK`} />
+            </div>
+          )}
         </aside>
 
         {/* Center + Right Inspector (ResizableSplitPane when active) */}

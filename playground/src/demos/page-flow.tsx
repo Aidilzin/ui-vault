@@ -267,6 +267,7 @@ function CurtainStackSectionsDemo({ motionEpoch }: DemoProps) {
           height: 185,
           overflowY: "auto",
           overscrollBehavior: "contain",
+          scrollSnapType: "y proximity",
           borderRadius: 6,
           border: "1px solid var(--fui-border)",
           padding: 10,

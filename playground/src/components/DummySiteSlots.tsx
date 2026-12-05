@@ -1503,11 +1503,6 @@ export function renderWorkspaceWidget(
 /* ============================================================================
    9. Scoped Overlays (`overlay`) — Trapped inside .dummy-browser-shell
    ============================================================================ */
-export function DummyOverlayTriggers() {
-  // Overlay triggers now live cleanly in the mock browser toolbar above the viewport.
-  return null;
-}
-
 export function DummyOverlayPortal({
   overlayIds,
   drawerOpen,

@@ -4,10 +4,12 @@ import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
 import { vaultRelations } from "../../lib/vault-data";
-import {
-  renderMotifWidget,
-  renderTelemetryWidget,
-} from "../foundations/registry";
+import { renderTelemetryWidget } from "../foundations/registry";
+import { BrailleSpinner } from "@vault/motifs/braille-spinner";
+import { OrbitalRingLoader } from "@vault/motifs/orbital-ring-loader";
+import { SteppedBlockLoader } from "@vault/motifs/stepped-block-loader";
+import { EmptyGlyphFrame } from "@vault/motifs/empty-glyph-frame";
+import { StatusBeaconPill } from "@vault/motifs/status-beacon-pill";
 import { FacetedFilterBar, type ActiveFacet } from "@vault/patterns/faceted-filter-bar/faceted-filter-bar";
 import { HardStateSurface, type HardStateMode } from "@vault/patterns/hard-state-surface/hard-state-surface";
 import { ContextualActionDock } from "@vault/patterns/contextual-action-dock/contextual-action-dock";
@@ -375,6 +377,55 @@ export function getDeployButtonLabel(stage: DeployStage): string {
   }
 }
 
+export function getActiveLoaderMotifIds(motifIds: string[]): string[] {
+  return motifIds.filter(
+    (id) =>
+      id === "braille-spinner" ||
+      id === "stepped-block-loader" ||
+      id === "orbital-ring-loader"
+  );
+}
+
+export function ActiveLoaderMotifs({
+  motifIds,
+  size = 18,
+}: {
+  motifIds: string[];
+  size?: number;
+}) {
+  const loaders = getActiveLoaderMotifIds(motifIds);
+  if (loaders.length === 0) return null;
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      {loaders.map((id) => {
+        if (id === "braille-spinner") return <BrailleSpinner key={id} size={size} label="Processing" />;
+        if (id === "orbital-ring-loader") return <OrbitalRingLoader key={id} size={size + 4} label="Syncing" />;
+        return <SteppedBlockLoader key={id} size={size + 2} label="Building" />;
+      })}
+    </span>
+  );
+}
+
+export function DeployBeacon({
+  deployStage,
+  idleLabel = "EDGE NOMINAL",
+}: {
+  deployStage: DeployStage;
+  idleLabel?: string;
+}) {
+  const label =
+    deployStage === "building"
+      ? "BUILDING"
+      : deployStage === "validating"
+        ? "VALIDATING"
+        : deployStage === "live"
+          ? "DEPLOYED LIVE"
+          : idleLabel;
+  const tone =
+    deployStage === "building" || deployStage === "validating" ? "warn" : "ok";
+  return <StatusBeaconPill label={label} tone={tone} />;
+}
+
 export function TelemetryBand({
   theme,
   telemetryIds,
@@ -628,12 +679,8 @@ export function CapabilitiesHardStateSection({
   const hasActionDock = patternIds.includes("contextual-action-dock");
   const hasUndoBar = patternIds.includes("inline-undo-bar");
 
-  const loaderMotifs = motifIds.filter(
-    (id) =>
-      id === "braille-spinner" ||
-      id === "stepped-block-loader" ||
-      id === "orbital-ring-loader"
-  );
+  const loaderMotifs = getActiveLoaderMotifIds(motifIds);
+  const hasEmptyGlyph = motifIds.includes("empty-glyph-frame");
 
   const filteredFeatures = useMemo(() => {
     if (activeFacets.length === 0) return features;
@@ -744,33 +791,18 @@ export function CapabilitiesHardStateSection({
         </div>
       )}
 
-      {surfaceState === "loading" && loaderMotifs.length > 0 && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-            padding: "10px 14px",
-            borderRadius: theme.radius,
-            border: `1px solid ${theme.border}`,
-            background: theme.surface,
-          }}
-        >
-          {loaderMotifs.map((id) => (
-            <div key={id} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              {renderMotifWidget(id, 0.9)}
-              <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
-                {id}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
       {hasHardState || surfaceState !== "ready" ? (
         <HardStateSurface
           mode={surfaceState}
           allowSwitch={false}
+          loadingIndicator={
+            loaderMotifs.length > 0 ? (
+              <ActiveLoaderMotifs motifIds={loaderMotifs} size={20} />
+            ) : undefined
+          }
+          emptyEmblem={
+            hasEmptyGlyph ? <EmptyGlyphFrame size={56} label="No matching records" /> : undefined
+          }
           onRetry={() => setSurfaceState("ready")}
         >
           {cardsView}

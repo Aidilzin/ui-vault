@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export interface EditorialMenuLink {
   id: string;
@@ -19,6 +19,8 @@ export interface FullscreenEditorialMenuProps {
   /** Hide built-in trigger pill when the host header renders its own MENU button. */
   hideTrigger?: boolean;
   brandLabel?: string;
+  /** Optional custom keyboard cap badge rendered inside the CLOSE button (e.g. TactileKbdCap). */
+  closeKeyBadge?: ReactNode;
   className?: string;
   style?: CSSProperties;
 }
@@ -68,6 +70,7 @@ export function FullscreenEditorialMenu({
   contained = true,
   hideTrigger = false,
   brandLabel = "KINETIK // MENU",
+  closeKeyBadge,
   className = "",
   style,
 }: FullscreenEditorialMenuProps) {
@@ -151,8 +154,16 @@ export function FullscreenEditorialMenu({
               className="pat-fem-close"
               onClick={() => setOpen(false)}
               aria-label="Close navigation menu"
+              style={closeKeyBadge ? { display: "inline-flex", alignItems: "center", gap: 6 } : undefined}
             >
-              CLOSE · ESC
+              {closeKeyBadge ? (
+                <>
+                  <span>CLOSE</span>
+                  {closeKeyBadge}
+                </>
+              ) : (
+                "CLOSE · ESC"
+              )}
             </button>
           </div>
 

@@ -3,6 +3,9 @@ import { ScrollspyRail } from "@vault/patterns/scrollspy-rail/scrollspy-rail";
 import { ChapterThemeMorph } from "@vault/patterns/chapter-theme-morph/chapter-theme-morph";
 import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
 import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
+import { HudCornerBrackets } from "@vault/motifs/hud-corner-brackets";
+import { SerialBarcodeTag } from "@vault/motifs/serial-barcode-tag";
+import { TactileKbdCap } from "@vault/motifs/tactile-kbd-cap";
 import { BeforeAfterCurtain } from "@vault/animations/layout-morph/before-after-curtain";
 import { OpticalZoomLens } from "@vault/animations/physics-optics/optical-zoom-lens";
 import { ScratchRevealCard } from "@vault/animations/cursor-reactive/scratch-reveal-card";
@@ -19,8 +22,11 @@ import {
   SlotInspectorWrap,
 } from "../DummySiteSlots";
 import {
+  ActiveLoaderMotifs,
   BlueprintComparisonArt,
+  DeployBeacon,
   EditorialPlateArt,
+  getActiveLoaderMotifIds,
   type DummyTemplateProps,
 } from "./shared";
 
@@ -44,6 +50,8 @@ export function EditorialTemplate({
   browserScrollRef,
   activeSection,
   onNavigateSection,
+  deployStage,
+  onOpenCommand,
 }: DummyTemplateProps) {
   const [lampHighContrast, setLampHighContrast] = useState(false);
   const [fontScale, setFontScale] = useState<"compact" | "default" | "large">("default");
@@ -59,6 +67,11 @@ export function EditorialTemplate({
   const hasChapterMorph = patternIds.includes("chapter-theme-morph");
   const hasFleuron = motifIds.includes("editorial-fleuron");
   const hasRuler = motifIds.includes("measurement-ruler");
+  const hasHudBrackets = motifIds.includes("hud-corner-brackets");
+  const hasBarcode = motifIds.includes("serial-barcode-tag");
+  const hasStatusBeacon = motifIds.includes("status-beacon-pill");
+  const hasKbdCap = motifIds.includes("tactile-kbd-cap");
+  const activeLoaderMotifs = getActiveLoaderMotifIds(motifIds);
 
   const bodyFontSize = fontScale === "large" ? 16.5 : fontScale === "compact" ? 13.5 : 15;
   const activeTocId = ESSAY_SECTIONS.some((s) => s.id === activeSection)
@@ -86,7 +99,15 @@ export function EditorialTemplate({
         }}
       >
         <div className="dummy-ed-masthead-top" style={{ fontFamily: theme.fontMono, color: theme.surfaceMuted }}>
-          <span>ISSUE 14 · WINTER 2026</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <span>ISSUE 14 · WINTER 2026</span>
+            {hasStatusBeacon && (
+              <DeployBeacon deployStage={deployStage} idleLabel="PRINT READY" />
+            )}
+            {activeLoaderMotifs.length > 0 && (
+              <ActiveLoaderMotifs motifIds={activeLoaderMotifs} size={14} />
+            )}
+          </span>
           <span style={{ color: theme.accentText, fontWeight: 700 }}>8 MIN READ</span>
         </div>
 
@@ -133,6 +154,27 @@ export function EditorialTemplate({
                 {sec.label.replace(/^\d+\.\s*/, "")}
               </button>
             ))}
+
+            {hasKbdCap && (
+              <button
+                type="button"
+                onClick={onOpenCommand}
+                aria-label="Open command palette"
+                style={{
+                  appearance: "none",
+                  border: "none",
+                  background: "transparent",
+                  padding: 0,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  transform: "scale(0.76)",
+                  transformOrigin: "center",
+                }}
+              >
+                <TactileKbdCap keys={["⌘", "K"]} />
+              </button>
+            )}
 
             {hasPullCord && (
               <div className="dummy-pull-cord-slot" data-testid="pull-cord-slot" title="Toggle reading lamp contrast">
@@ -350,6 +392,13 @@ export function EditorialTemplate({
                     />
                   </ClipRevealMedia>
                 </SlotInspectorWrap>
+              ) : hasHudBrackets ? (
+                <HudCornerBrackets size={11} label="FIG. 01">
+                  <EditorialPlateArt
+                    plateNumber="FIG. 01"
+                    title="Optical Serif Counter & Baseline Alignment"
+                  />
+                </HudCornerBrackets>
               ) : (
                 <EditorialPlateArt
                   plateNumber="FIG. 01"
@@ -451,6 +500,11 @@ export function EditorialTemplate({
                     Typeset in scoped CSS custom properties with automatic WCAG AA contrast
                     verification. Published quarterly by Forma Journal in Zürich.
                   </p>
+                  {hasBarcode && (
+                    <div style={{ marginTop: 12 }}>
+                      <SerialBarcodeTag code="ISSN-2049-14" />
+                    </div>
+                  )}
                 </div>
 
                 {hasPerspectiveBook && (
