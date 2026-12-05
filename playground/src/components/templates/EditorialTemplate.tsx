@@ -1,108 +1,145 @@
-import { BookOpen } from "lucide-react";
-import { LabBackdropLayer } from "../LabBackdropLayer";
+import { useState } from "react";
+import { ScrollspyRail } from "@vault/patterns/scrollspy-rail/scrollspy-rail";
+import { ChapterThemeMorph } from "@vault/patterns/chapter-theme-morph/chapter-theme-morph";
+import { EditorialFleuron } from "@vault/motifs/editorial-fleuron";
+import { MeasurementRuler } from "@vault/motifs/measurement-ruler";
+import { BeforeAfterCurtain } from "@vault/animations/layout-morph/before-after-curtain";
+import { OpticalZoomLens } from "@vault/animations/physics-optics/optical-zoom-lens";
+import { ScratchRevealCard } from "@vault/animations/cursor-reactive/scratch-reveal-card";
+import { ClipRevealMedia } from "@vault/animations/page-flow/clip-reveal-media";
+import { PerspectiveBook } from "@vault/animations/physics-optics/perspective-book";
+import { PullCordSwitch } from "@vault/animations/micro-feedback/pull-cord-switch";
+import { RotaryTypeDial } from "@vault/animations/cursor-reactive/rotary-type-dial";
+import { ExpandableToolbar } from "@vault/animations/layout-morph/expandable-toolbar";
+import { renderTelemetryWidget } from "../foundations/registry";
 import {
+  AmbientSectionWrap,
   ComposedHeroTitle,
-  DummyHeroCta,
-  DummyMarqueeBand,
-  DummyMetricsBar,
-  DummyNavSlot,
-  DummyScrollFxSection,
   DummyScrollProgress,
   SlotInspectorWrap,
 } from "../DummySiteSlots";
 import {
-  CapabilitiesHardStateSection,
-  DevAiConsoleSection,
-  EDITORIAL_ARTICLES,
-  EDITORIAL_METRICS,
-  EDITORIAL_NAV,
-  HeroEyebrow,
-  MARQUEE_ITEMS_BY_TEMPLATE,
-  RuntimeLabBenchSection,
-  TelemetryBand,
-  getDeployButtonLabel,
+  BlueprintComparisonArt,
+  EditorialPlateArt,
   type DummyTemplateProps,
 } from "./shared";
+
+const ESSAY_SECTIONS = [
+  { id: "abstract", label: "01. Abstract", body: "On structural honesty and reading calm." },
+  { id: "typography-measure", label: "02. Measure & Rhythm", body: "Why 62 characters remains the ergonomic ceiling." },
+  { id: "motion-grammar", label: "03. Motion Grammar", body: "Treating spring damping as typographic punctuation." },
+  { id: "colophon", label: "04. Colophon", body: "Typesetting metadata and archival notes." },
+];
 
 export function EditorialTemplate({
   theme,
   slots,
-  workspaceIds,
   telemetryIds,
   patternIds,
   motifIds,
   telemetrySeed,
-  trafficPulse,
-  onSimulateTraffic,
-  backdropOpacity,
   inspectSlots,
   epoch,
   reducedMotion,
   browserScrollRef,
   activeSection,
   onNavigateSection,
-  deployStage,
-  onDeploy,
-  selectedCardIds,
-  onToggleSelectCard,
-  onArchiveSelected,
-  onClearSelection,
-  undoMessage,
-  onUndoArchive,
-  onCommitArchive,
-  onOpenCommand,
 }: DummyTemplateProps) {
-  const headlineText = "Typography, Friction & Honest Surfaces";
+  const [lampHighContrast, setLampHighContrast] = useState(false);
+  const [fontScale, setFontScale] = useState<"compact" | "default" | "large">("default");
+
+  const hasPullCord = slots.heroCta.includes("pull-cord-switch");
+  const hasBeforeAfter = slots.visualPlate.includes("before-after-curtain");
+  const hasOpticalZoom = slots.visualPlate.includes("optical-zoom-lens");
+  const hasScratchReveal = slots.visualPlate.includes("scratch-reveal-card");
+  const hasClipReveal = slots.scrollFx.includes("clip-reveal-media");
+  const hasPerspectiveBook = slots.showcaseReel.includes("perspective-book");
+  const hasRotaryDial = slots.stateControl.includes("rotary-type-dial");
+  const hasExpandableBar = slots.nav.includes("expandable-toolbar");
+  const hasChapterMorph = patternIds.includes("chapter-theme-morph");
+  const hasFleuron = motifIds.includes("editorial-fleuron");
+  const hasRuler = motifIds.includes("measurement-ruler");
+
+  const bodyFontSize = fontScale === "large" ? 16.5 : fontScale === "compact" ? 13.5 : 15;
+  const activeTocId = ESSAY_SECTIONS.some((s) => s.id === activeSection)
+    ? activeSection
+    : "abstract";
 
   return (
-    <>
+    <div
+      className="dummy-ed-root"
+      data-testid="editorial-publication-root"
+      style={{
+        background: lampHighContrast ? theme.surface : theme.canvas,
+        color: theme.ink,
+        transition: "background-color 220ms ease",
+      }}
+    >
+      {/* Publication Masthead (Zero SaaS Deploy/CTA Chrome) */}
       <header
-        className="dummy-navbar"
+        className="dummy-ed-masthead"
+        data-testid="editorial-masthead"
         style={{
           background: theme.surface,
           borderBottom: `${theme.borderWidth} solid ${theme.borderStrong}`,
           color: theme.surfaceInk,
         }}
       >
-        <div className="dummy-brand">
-          <BookOpen size={14} color={theme.accent} />
-          <span
-            style={{
-              fontFamily: theme.fontHeading,
-              fontWeight: 700,
-              fontSize: 15,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            FORMA
-          </span>
+        <div className="dummy-ed-masthead-top" style={{ fontFamily: theme.fontMono, color: theme.surfaceMuted }}>
+          <span>ISSUE 14 · WINTER 2026</span>
+          <span style={{ color: theme.accentText, fontWeight: 700 }}>8 MIN READ</span>
         </div>
 
-        <DummyNavSlot
-          navIds={slots.nav}
-          links={EDITORIAL_NAV}
-          activeLink={activeSection}
-          onNavigate={onNavigateSection}
-          theme={theme}
-          inspectSlots={inspectSlots}
-        />
+        <div className="dummy-ed-masthead-main">
+          <div>
+            <div
+              style={{
+                fontFamily: theme.fontHeading,
+                fontSize: 22,
+                fontWeight: 700,
+                letterSpacing: "-0.03em",
+                color: theme.surfaceInk,
+              }}
+            >
+              FORMA JOURNAL
+            </div>
+            <div style={{ fontFamily: theme.fontMono, fontSize: 9.5, color: theme.surfaceMuted, letterSpacing: "0.06em" }}>
+              TYPOGRAPHY · SYSTEMS CRAFT · INTERACTION THEORY
+            </div>
+          </div>
 
-        <div className="dummy-nav-right">
-          <button
-            type="button"
-            className="dummy-nav-cta"
-            data-deploy-stage={deployStage}
-            onClick={onDeploy}
-            style={{
-              background: theme.accent,
-              color: theme.accentInk,
-              borderRadius: theme.radius,
-              border: `${theme.borderWidth} solid ${theme.borderStrong}`,
-              fontFamily: theme.fontMono,
-            }}
-          >
-            {getDeployButtonLabel(deployStage)}
-          </button>
+          <nav className="dummy-ed-masthead-nav" aria-label="Essay sections">
+            {ESSAY_SECTIONS.map((sec) => (
+              <button
+                key={sec.id}
+                type="button"
+                data-ed-nav={sec.id}
+                onClick={() => onNavigateSection(sec.id)}
+                style={{
+                  appearance: "none",
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  fontFamily: theme.fontMono,
+                  fontSize: 10,
+                  letterSpacing: "0.04em",
+                  color: activeTocId === sec.id ? theme.accentText : theme.surfaceMuted,
+                  fontWeight: activeTocId === sec.id ? 700 : 500,
+                  textDecoration: activeTocId === sec.id ? "underline" : "none",
+                  textUnderlineOffset: 4,
+                  padding: "3px 5px",
+                }}
+              >
+                {sec.label.replace(/^\d+\.\s*/, "")}
+              </button>
+            ))}
+
+            {hasPullCord && (
+              <div title="Toggle reading lamp contrast" style={{ marginLeft: 4 }}>
+                <PullCordSwitch onToggle={setLampHighContrast} />
+              </div>
+            )}
+          </nav>
         </div>
       </header>
 
@@ -112,161 +149,341 @@ export function EditorialTemplate({
         theme={theme}
       />
 
-      <section
-        id="platform"
-        data-section-anchor="platform"
-        className="dummy-hero dummy-hero-editorial dummy-section-anchor"
-        style={{ borderBottom: `${theme.borderWidth} solid ${theme.borderStrong}` }}
-      >
-        {slots.heroBgPrimary && (
-          <SlotInspectorWrap
-            slot="hero-bg"
-            activeIds={[slots.heroBgPrimary]}
-            inspectSlots={inspectSlots}
-            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-          >
-            <LabBackdropLayer
-              animationId={slots.heroBgPrimary}
-              theme={theme}
-              opacity={backdropOpacity}
-              motionEpoch={epoch}
-              reducedMotion={reducedMotion}
-            />
-          </SlotInspectorWrap>
-        )}
-        <div
-          className="dummy-hero-scrim"
-          aria-hidden="true"
-          style={{
-            background: slots.heroBgPrimary ? theme.heroScrim : "transparent",
-          }}
-        />
-        <div className="dummy-hero-inner">
-          <HeroEyebrow
-            defaultText={`ESSAY // ISSUE 09 // ${theme.styleId.toUpperCase()}`}
-            theme={theme}
-            slots={slots}
-            inspectSlots={inspectSlots}
-            epoch={epoch}
-          />
-
-          <ComposedHeroTitle
-            titleIds={slots.heroTitle}
-            text={headlineText}
-            theme={theme}
-            epoch={epoch}
-            inspectSlots={inspectSlots}
-          />
-
-          <p className="dummy-hero-sub" style={{ color: theme.inkMuted }}>
-            An inquiry into how structural hairlines, tactile elevation, and restrained
-            kinetic choreography shape reading calm on modern screens.
-          </p>
-
-          <DummyHeroCta
-            ctaIds={slots.heroCta}
-            titleIds={slots.heroTitle}
-            primaryLabel="Read Specimen"
-            secondaryLabel="Browse Colophon"
-            theme={theme}
-            inspectSlots={inspectSlots}
-            onAction={() => {
-              if (patternIds.includes("command-palette")) onOpenCommand();
-              else onNavigateSection("runtime");
-            }}
-            onSecondaryAction={() => onNavigateSection("docs")}
-          />
-        </div>
-      </section>
-
-      <div className="dummy-body-stack">
-        <DummyScrollFxSection
-          scrollFxIds={slots.scrollFx}
-          scrollRef={browserScrollRef}
-          theme={theme}
-          reducedMotion={reducedMotion}
-          inspectSlots={inspectSlots}
-        >
-          <div className="dummy-sections-gap">
-            <section
-              id="telemetry"
-              data-section-anchor="telemetry"
-              className="dummy-section-anchor"
-              style={{ display: "flex", flexDirection: "column", gap: 12 }}
+      {/* Two-Column Editorial Reading Spread (Sticky TOC + 62ch Essay Column) */}
+      <div className="dummy-ed-spread">
+        {/* Sticky Left Margin Rail */}
+        <aside className="dummy-ed-margin" data-testid="editorial-toc-rail">
+          <div className="dummy-ed-sticky-box">
+            <div
+              style={{
+                fontFamily: theme.fontMono,
+                fontSize: 9.5,
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                color: theme.accentText,
+                marginBottom: 8,
+              }}
             >
-              <DummyMetricsBar
-                metricIds={slots.metrics}
-                items={EDITORIAL_METRICS}
-                theme={theme}
-                epoch={epoch}
-                inspectSlots={inspectSlots}
-                trafficPulse={trafficPulse}
-                onSimulateTraffic={onSimulateTraffic}
-              />
-              <TelemetryBand
-                theme={theme}
-                telemetryIds={telemetryIds}
-                telemetrySeed={telemetrySeed}
-                reducedMotion={reducedMotion}
-                onSimulateTelemetry={onSimulateTraffic}
-              />
-            </section>
+              CONTENTS
+            </div>
 
-            <DummyMarqueeBand
-              marqueeIds={slots.marqueeBand}
-              items={MARQUEE_ITEMS_BY_TEMPLATE.editorial}
-              theme={theme}
-              inspectSlots={inspectSlots}
+            <ScrollspyRail
+              sections={ESSAY_SECTIONS}
+              activeId={activeTocId}
+              onJump={onNavigateSection}
             />
 
-            <CapabilitiesHardStateSection
-              sectionTitle="Featured Dispatches"
-              features={EDITORIAL_ARTICLES}
-              cardIds={slots.featureCards}
-              motifIds={motifIds}
-              patternIds={patternIds}
-              selectedCardIds={selectedCardIds}
-              onToggleSelectCard={onToggleSelectCard}
-              onArchiveSelected={onArchiveSelected}
-              onClearSelection={onClearSelection}
-              undoMessage={undoMessage}
-              onUndoArchive={onUndoArchive}
-              onCommitArchive={onCommitArchive}
-              theme={theme}
-              epoch={epoch}
-              inspectSlots={inspectSlots}
-            />
+            <div
+              style={{
+                marginTop: 18,
+                paddingTop: 12,
+                borderTop: `1px solid ${theme.border}`,
+                fontSize: 11.5,
+                lineHeight: 1.5,
+                color: theme.inkMuted,
+              }}
+            >
+              <strong
+                style={{
+                  display: "block",
+                  fontFamily: theme.fontMono,
+                  fontSize: 9.5,
+                  color: theme.accentText,
+                  marginBottom: 4,
+                }}
+              >
+                MARGIN NOTE 01
+              </strong>
+              Line length between 55 and 68 characters minimizes saccadic fatigue on
+              high-DPI displays.
+            </div>
 
-            <RuntimeLabBenchSection
-              workspaceIds={workspaceIds}
-              patternIds={patternIds}
-              theme={theme}
-              epoch={epoch}
-              inspectSlots={inspectSlots}
-            />
-
-            <DevAiConsoleSection
-              aiConsoleIds={slots.aiConsole}
-              patternIds={patternIds}
-              theme={theme}
-              epoch={epoch}
-              inspectSlots={inspectSlots}
-            />
+            {hasRotaryDial && (
+              <div
+                style={{
+                  marginTop: 14,
+                  paddingTop: 12,
+                  borderTop: `1px solid ${theme.border}`,
+                }}
+              >
+                <RotaryTypeDial label="OPTICAL SCALE" />
+              </div>
+            )}
           </div>
-        </DummyScrollFxSection>
+        </aside>
+
+        {/* Main 62ch Long-Form Essay Column */}
+        <article className="dummy-ed-article" data-testid="editorial-essay-column">
+          <section
+            id="abstract"
+            data-section-anchor="abstract"
+            className="dummy-section-anchor dummy-ed-chapter"
+          >
+            <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
+              ESSAY NO. 14 // BY ELENA VOGEL
+            </div>
+
+            <ComposedHeroTitle
+              titleIds={slots.heroTitle}
+              text="Typography, Friction & Honest Surfaces"
+              theme={theme}
+              epoch={epoch}
+              inspectSlots={inspectSlots}
+              className="dummy-editorial-h1"
+            />
+
+            <p className="dummy-ed-deck" style={{ color: theme.inkMuted }}>
+              An inquiry into how exposed 1px hairlines, disciplined 62-character
+              measure, and restrained kinetic choreography restore reading calm to
+              contemporary software.
+            </p>
+
+            <p className="dummy-ed-prose dummy-ed-dropcap" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              Good interfaces rarely announce their cleverness. Like Swiss print monographs
+              from the late 1960s, the most durable digital reading environments derive
+              their authority from proportion, contrast, and deliberate negative space
+              rather than ornamental chrome. When every typographic rule aligns to a
+              predictable baseline, the reader’s eye settles immediately into the argument.
+            </p>
+
+            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              Yet modern web applications frequently mistake density for utility. Card
+              shadows compete with headings, bright accents fail legibility on pale paper
+              grounds, and unchoreographed layout shifts break attention mid-sentence.
+            </p>
+          </section>
+
+          {hasFleuron ? (
+            <div style={{ display: "flex", justifyContent: "center", padding: "8px 0" }}>
+              <EditorialFleuron />
+            </div>
+          ) : (
+            <hr style={{ border: 0, borderTop: `1px solid ${theme.border}`, margin: "8px 0" }} />
+          )}
+
+          {/* Chapter 02: Measure & Rhythm + Interactive Editorial Plate */}
+          <section
+            id="typography-measure"
+            data-section-anchor="typography-measure"
+            className="dummy-section-anchor dummy-ed-chapter"
+          >
+            <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 21, color: theme.ink }}>
+              02. Measure, Rhythm &amp; Surface Honesty
+            </h2>
+
+            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              Constraining prose to a sixty-two character column is not nostalgia for
+              lead type; it is a biomechanical accommodation. Combined with tabular numerals
+              for marginalia and crisp semantic borders, the reading surface stays legible
+              whether rendered on warm archival paper or deep nocturnal ink.
+            </p>
+
+            {/* Full-Width Editorial Pull Quote */}
+            <blockquote
+              className="dummy-ed-pullquote"
+              style={{
+                borderLeft: `3px solid ${theme.accentText}`,
+                background: theme.surface,
+                color: theme.surfaceInk,
+                borderRadius: theme.radius,
+              }}
+            >
+              “Restraint is not the absence of motion or texture; it is the decision to
+              reserve kinetic emphasis for moments that genuinely clarify structure.”
+            </blockquote>
+
+            {/* Captioned Inline Figure 01 — Visual Inspection Plate */}
+            <figure className="dummy-ed-figure" data-testid="editorial-figure-1">
+              {hasBeforeAfter ? (
+                <SlotInspectorWrap
+                  slot="visual-plate"
+                  activeIds={["before-after-curtain"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <BeforeAfterCurtain
+                    beforeLabel="STRUCTURAL GRID"
+                    afterLabel="TYPESET PROOF"
+                    accentColor={theme.accent}
+                    beforeContent={<BlueprintComparisonArt mode="wireframe" title="62ch Baseline Grid" />}
+                    afterContent={<BlueprintComparisonArt mode="rendered" title="Optical Kerning Proof" />}
+                    style={{ minHeight: 200, borderRadius: theme.radius }}
+                  />
+                </SlotInspectorWrap>
+              ) : hasOpticalZoom ? (
+                <SlotInspectorWrap
+                  slot="visual-plate"
+                  activeIds={["optical-zoom-lens"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <OpticalZoomLens accentColor={theme.accent} zoomFactor={2.1}>
+                    <EditorialPlateArt
+                      plateNumber="FIG. 01"
+                      title="Optical Serif Counter & Baseline Alignment"
+                    />
+                  </OpticalZoomLens>
+                </SlotInspectorWrap>
+              ) : hasScratchReveal ? (
+                <SlotInspectorWrap
+                  slot="visual-plate"
+                  activeIds={["scratch-reveal-card"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <ScratchRevealCard
+                    secretText="EDITION XIV · ARCHIVAL PROOF"
+                    subtitle="Metallic Foil Proof"
+                  />
+                </SlotInspectorWrap>
+              ) : hasClipReveal ? (
+                <SlotInspectorWrap
+                  slot="scroll-fx"
+                  activeIds={["clip-reveal-media"]}
+                  inspectSlots={inspectSlots}
+                >
+                  <ClipRevealMedia
+                    scrollContainerRef={browserScrollRef}
+                    reducedMotion={reducedMotion}
+                    caption="FIG. 01 // SCROLL-REVEALED SPECIMEN PLATE"
+                  >
+                    <EditorialPlateArt
+                      plateNumber="FIG. 01"
+                      title="Optical Serif Counter & Baseline Alignment"
+                    />
+                  </ClipRevealMedia>
+                </SlotInspectorWrap>
+              ) : (
+                <EditorialPlateArt
+                  plateNumber="FIG. 01"
+                  title="Optical Serif Counter & Baseline Alignment"
+                />
+              )}
+              <figcaption style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.inkMuted }}>
+                Fig. 01 — Baseline grid geometry and optical character proportion across light and dark grounds.
+              </figcaption>
+            </figure>
+          </section>
+
+          {hasRuler && (
+            <div style={{ padding: "4px 0" }}>
+              <MeasurementRuler />
+            </div>
+          )}
+
+          {/* Chapter 03: Motion Grammar + Captioned Data Figures */}
+          <section
+            id="motion-grammar"
+            data-section-anchor="motion-grammar"
+            className="dummy-section-anchor dummy-ed-chapter"
+          >
+            <h2 style={{ margin: 0, fontFamily: theme.fontHeading, fontSize: 21, color: theme.ink }}>
+              03. Physics as Editorial Punctuation
+            </h2>
+
+            <p className="dummy-ed-prose" style={{ fontSize: bodyFontSize, color: theme.ink }}>
+              When motion respects reduced-motion preferences and stays bound strictly to
+              compositor properties, transitions stop feeling theatrical and begin working
+              like punctuation marks. A gentle clip-path reveal acts as a paragraph break;
+              a sticky table of contents anchors spatial memory across long essays.
+            </p>
+
+            {/* Captioned Telemetry Figures (when telemetry widgets are active) */}
+            {telemetryIds.length > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {telemetryIds.map((telId, idx) => (
+                  <figure
+                    key={telId}
+                    className="dummy-ed-figure"
+                    data-testid={`editorial-telemetry-fig-${idx + 2}`}
+                  >
+                    <div
+                      style={{
+                        padding: 14,
+                        border: `1px solid ${theme.border}`,
+                        borderRadius: theme.radius,
+                        background: theme.surface,
+                      }}
+                    >
+                      {renderTelemetryWidget(telId, {
+                        seed: telemetrySeed,
+                        reducedMotion,
+                      })}
+                    </div>
+                    <figcaption style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.inkMuted }}>
+                      Fig. 0{idx + 2} — Empirical compositor telemetry measured across responsive reading viewports.
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+
+            {hasChapterMorph && (
+              <ChapterThemeMorph scrollContainerRef={browserScrollRef} />
+            )}
+          </section>
+
+          {/* Chapter 04: Colophon (AmbientSectionWrap when kinetic-card-trail active) */}
+          <AmbientSectionWrap
+            ambientIds={slots.ambientSection}
+            theme={theme}
+            inspectSlots={inspectSlots}
+            swatches={[
+              { label: "ISSUE 14", bg: theme.surface, ink: theme.surfaceInk },
+              { label: "62CH GRID", bg: theme.accent, ink: theme.accentInk },
+              { label: "FORMA PRESS", bg: theme.elevated, ink: theme.surfaceInk },
+            ]}
+          >
+            <section
+              id="colophon"
+              data-section-anchor="colophon"
+              className="dummy-section-anchor dummy-ed-colophon"
+              style={{
+                borderTop: `${theme.borderWidth} solid ${theme.borderStrong}`,
+                background: theme.surface,
+                color: theme.surfaceInk,
+                borderRadius: theme.radius,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+                <div style={{ flex: 1, minWidth: 220 }}>
+                  <div style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accentText, fontWeight: 700, letterSpacing: "0.08em" }}>
+                    04. COLOPHON
+                  </div>
+                  <p style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.55, color: theme.surfaceMuted }}>
+                    Typeset in scoped CSS custom properties with automatic WCAG AA contrast
+                    verification. Published quarterly by Forma Journal in Zürich.
+                  </p>
+                </div>
+
+                {hasPerspectiveBook && (
+                  <PerspectiveBook
+                    title="FORMA NO. 14"
+                    subtitle="Winter 2026 Print Edition"
+                    coverColor={theme.accent}
+                  />
+                )}
+              </div>
+            </section>
+          </AmbientSectionWrap>
+        </article>
       </div>
 
-      <footer
-        className="dummy-footer"
-        style={{
-          borderTop: `${theme.borderWidth} solid ${theme.borderStrong}`,
-          color: theme.inkMuted,
-          fontFamily: theme.fontMono,
-        }}
-      >
-        <span>FORMA JOURNAL // COLOPHON</span>
-        <span>TYPESET IN {theme.styleId.toUpperCase()}</span>
-      </footer>
-    </>
+      {/* Optional Floating Reader Scale Toolbar when expandable-toolbar active */}
+      {hasExpandableBar && (
+        <div className="dummy-wb-floating-bar">
+          <ExpandableToolbar
+            accentColor={theme.accent}
+            items={[
+              { id: "compact", label: "Compact", detail: "13.5px reading measure." },
+              { id: "default", label: "Standard", detail: "15px balanced editorial rhythm." },
+              { id: "large", label: "Large", detail: "16.5px relaxed long-form scale." },
+            ]}
+            onSelect={(id) => {
+              if (id === "compact" || id === "default" || id === "large") {
+                setFontScale(id);
+              }
+            }}
+          />
+        </div>
+      )}
+    </div>
   );
 }

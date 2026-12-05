@@ -1104,3 +1104,138 @@
     border-top: 1px solid var(--lab-border);
   }
 }
+
+/* ==========================================================================
+   Long-Form 62ch Editorial Publication (Guardrail #3: Sticky TOC Preserved)
+   ========================================================================== */
+.dummy-ed-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+.dummy-ed-masthead {
+  padding: 12px 24px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dummy-ed-masthead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+
+.dummy-ed-masthead-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dummy-ed-masthead-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dummy-ed-spread {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  padding: 28px 24px 36px;
+  align-items: start;
+}
+
+.dummy-ed-margin {
+  min-width: 0;
+}
+
+.dummy-ed-sticky-box {
+  position: sticky;
+  top: 20px;
+}
+
+.dummy-ed-article {
+  max-width: 62ch;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.dummy-ed-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dummy-ed-deck {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.dummy-ed-prose {
+  margin: 0;
+  line-height: 1.72;
+}
+
+.dummy-ed-dropcap::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.85;
+  padding-right: 8px;
+  padding-top: 4px;
+  font-weight: 700;
+  color: var(--fui-accent-text, var(--fui-ink));
+}
+
+.dummy-ed-pullquote {
+  margin: 6px 0;
+  padding: 16px 20px;
+  font-size: 16.5px;
+  line-height: 1.48;
+  font-style: italic;
+}
+
+.dummy-ed-figure {
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dummy-ed-colophon {
+  padding: 18px 20px;
+}
+
+.dummy-site-root[data-viewport="tablet"] .dummy-ed-spread,
+.dummy-site-root[data-viewport="mobile"] .dummy-ed-spread {
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 20px 16px 28px;
+}
+
+.dummy-site-root[data-viewport="tablet"] .dummy-ed-sticky-box,
+.dummy-site-root[data-viewport="mobile"] .dummy-ed-sticky-box {
+  position: static;
+}
+
+@container (max-width: 720px) {
+  .dummy-ed-spread {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px 16px 28px;
+  }
+  .dummy-ed-sticky-box {
+    position: static;
+  }
+}
