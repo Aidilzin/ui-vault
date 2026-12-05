@@ -1,12 +1,11 @@
 import { useMemo, useState, type RefObject } from "react";
-import { Play, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { ResolvedStyleTheme } from "../../lib/style-theme";
 import type { LabTemplateId } from "../../lib/lab-helpers";
 import type { ResolvedLabSlots } from "../../lib/lab-slots";
 import { vaultRelations } from "../../lib/vault-data";
 import {
   renderMotifWidget,
-  renderPatternSandbox,
   renderTelemetryWidget,
 } from "../foundations/registry";
 import { FacetedFilterBar, type ActiveFacet } from "@vault/patterns/faceted-filter-bar/faceted-filter-bar";
@@ -18,7 +17,6 @@ import {
   DummyFeatureGrid,
   SlotInspectorWrap,
   renderKineticText,
-  renderWorkspaceWidget,
   type FeatureItem,
   type MetricItem,
 } from "../DummySiteSlots";
@@ -811,146 +809,6 @@ export function CapabilitiesHardStateSection({
   );
 }
 
-/* ============================================================================
-   Modular Section #runtime — Multi-Widget Interactive Lab Bench
-   ============================================================================ */
-const RUNTIME_PATTERN_IDS = new Set([
-  "signature-ink-pad",
-  "cascader-select",
-  "resizable-split-pane",
-  "inertia-scroll-frame",
-  "chapter-theme-morph",
-]);
-
-export function RuntimeLabBenchSection({
-  workspaceIds,
-  patternIds,
-  theme,
-  epoch,
-  inspectSlots,
-}: {
-  workspaceIds: string[];
-  patternIds: string[];
-  theme: ResolvedStyleTheme;
-  epoch: number;
-  inspectSlots: boolean;
-}) {
-  const benchPatterns = patternIds.filter((id) => RUNTIME_PATTERN_IDS.has(id));
-
-  return (
-    <section
-      id="runtime"
-      data-section-anchor="runtime"
-      className="dummy-section-anchor"
-      style={{
-        background: theme.surface,
-        border: `${theme.borderWidth} solid ${theme.border}`,
-        borderRadius: theme.radius,
-        boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-        padding: 16,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 8,
-          borderBottom: `1px solid ${theme.border}`,
-          paddingBottom: 8,
-        }}
-      >
-        <span style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 600, color: theme.accent, letterSpacing: "0.08em" }}>
-          RUNTIME // INTERACTIVE LAB BENCH
-        </span>
-        <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.surfaceMuted }}>
-          {workspaceIds.length + benchPatterns.length} ACTIVE MODULES
-        </span>
-      </div>
-
-      <SlotInspectorWrap
-        slot="visual-plate"
-        activeIds={workspaceIds}
-        inspectSlots={inspectSlots}
-      >
-        {workspaceIds.length > 0 || benchPatterns.length > 0 ? (
-          <div className="dummy-bench-grid">
-            {workspaceIds.map((id) => (
-              <div
-                key={id}
-                data-bench-widget={id}
-                className="dummy-bench-cell"
-                style={{
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: theme.radius,
-                  background: theme.elevated,
-                  padding: 12,
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: theme.fontMono,
-                    fontSize: 9.5,
-                    color: theme.surfaceMuted,
-                    marginBottom: 8,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                  }}
-                >
-                  {id}
-                </div>
-                <div style={{ display: "flex", justifyContent: "center", width: "100%" }}>
-                  {renderWorkspaceWidget(id, theme, epoch)}
-                </div>
-              </div>
-            ))}
-            {benchPatterns.map((pId) => (
-              <div
-                key={pId}
-                data-bench-pattern={pId}
-                className="dummy-bench-cell"
-                style={{
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: theme.radius,
-                  background: theme.elevated,
-                  padding: 12,
-                }}
-              >
-                {renderPatternSandbox(pId)}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div
-            style={{
-              padding: "16px 14px",
-              border: `1px dashed ${theme.borderStrong}`,
-              borderRadius: theme.radius,
-              fontSize: 12,
-              color: theme.surfaceMuted,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 8,
-            }}
-          >
-            <span>
-              Add tactile widgets (<code>coverflow-carousel</code>, <code>before-after-curtain</code>,{" "}
-              <code>stacked-card-deck</code>, <code>detent-rotary-knob</code>) or patterns to test them side-by-side here.
-            </span>
-            <span style={{ fontFamily: theme.fontMono, fontSize: 10, color: theme.accent }}>
-              {TOTAL_VAULT_ITEMS} PRIMITIVES READY
-            </span>
-          </div>
-        )}
-      </SlotInspectorWrap>
-    </section>
-  );
-}
 
 /* ============================================================================
    Theme-Reactive Generative Artwork Fixtures (Zero External URLs)
@@ -1256,149 +1114,5 @@ export function EditorialPlateArt({
         <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 10 }}>1:1.618</span>
       </div>
     </div>
-  );
-}
-
-/* ============================================================================
-   Modular Section #docs — Developer & AI Agent Console
-   ============================================================================ */
-const DOCS_PATTERN_IDS = new Set([
-  "copyable-terminal",
-  "file-tree-explorer",
-  "scrollspy-rail",
-]);
-
-export function DevAiConsoleSection({
-  aiConsoleIds,
-  patternIds,
-  theme,
-  epoch,
-  inspectSlots,
-}: {
-  aiConsoleIds: string[];
-  patternIds: string[];
-  theme: ResolvedStyleTheme;
-  epoch: number;
-  inspectSlots: boolean;
-}) {
-  const [promptRunCount, setPromptRunCount] = useState(0);
-  const docsPatterns = patternIds.filter((id) => DOCS_PATTERN_IDS.has(id));
-
-  return (
-    <section
-      id="docs"
-      data-section-anchor="docs"
-      className="dummy-section-anchor"
-      style={{
-        background: theme.surface,
-        border: `${theme.borderWidth} solid ${theme.border}`,
-        borderRadius: theme.radius,
-        boxShadow: theme.profile === "swiss" ? "none" : theme.shadow,
-        padding: 16,
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 8,
-          flexWrap: "wrap",
-          borderBottom: `1px solid ${theme.border}`,
-          paddingBottom: 8,
-        }}
-      >
-        <span style={{ fontFamily: theme.fontMono, fontSize: 10.5, fontWeight: 600, color: theme.accent, letterSpacing: "0.08em" }}>
-          DOCS // DEVELOPER &amp; AI AGENT CONSOLE
-        </span>
-        <button
-          type="button"
-          onClick={() => setPromptRunCount((c) => c + 1)}
-          style={{
-            appearance: "none",
-            cursor: "pointer",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 5,
-            padding: "4px 10px",
-            borderRadius: theme.radius,
-            border: `1px solid ${theme.borderStrong}`,
-            background: theme.accent,
-            color: theme.accentInk,
-            fontFamily: theme.fontMono,
-            fontSize: 10,
-            fontWeight: 600,
-          }}
-        >
-          <Play size={10} />
-          <span>Run Demo Prompt{promptRunCount > 0 ? ` (#${promptRunCount})` : ""}</span>
-        </button>
-      </div>
-
-      <SlotInspectorWrap
-        slot="ai-console"
-        activeIds={aiConsoleIds}
-        inspectSlots={inspectSlots}
-      >
-        {aiConsoleIds.length > 0 || docsPatterns.length > 0 ? (
-          <div className="dummy-bench-grid">
-            {aiConsoleIds.map((id) => (
-              <div
-                key={`${id}-${promptRunCount}`}
-                data-console-widget={id}
-                className="dummy-bench-cell"
-                style={{
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: theme.radius,
-                  background: theme.elevated,
-                  padding: 12,
-                }}
-              >
-                {renderWorkspaceWidget(id, theme, epoch + promptRunCount)}
-              </div>
-            ))}
-            {docsPatterns.map((pId) => (
-              <div
-                key={pId}
-                data-console-pattern={pId}
-                className="dummy-bench-cell"
-                style={{
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: theme.radius,
-                  background: theme.elevated,
-                  padding: 12,
-                }}
-              >
-                {renderPatternSandbox(pId)}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div
-            style={{
-              fontFamily: theme.fontMono,
-              fontSize: 11,
-              lineHeight: 1.7,
-              padding: "12px 14px",
-              borderRadius: theme.radius,
-              background: theme.canvas,
-              border: `1px solid ${theme.border}`,
-              color: theme.inkMuted,
-            }}
-          >
-            <div>
-              <span style={{ color: theme.accent }}>$</span> npx shadcn@latest add Aidilzin/ui-vault/style-{theme.styleId}
-            </div>
-            <div style={{ color: theme.pairInk }}>
-              ✓ Verified {TOTAL_VAULT_ITEMS} vault primitives · 0 global :root leaks ·{" "}
-              {promptRunCount > 0 ? `Agent prompt run #${promptRunCount} completed in 180ms` : "Ready for AI prompt run"}
-            </div>
-          </div>
-        )}
-      </SlotInspectorWrap>
-    </section>
   );
 }
