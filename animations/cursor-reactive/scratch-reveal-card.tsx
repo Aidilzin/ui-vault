@@ -1,14 +1,20 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 export interface ScratchRevealCardProps {
   secretText?: string;
   subtitle?: string;
+  /** Increment to programmatically repaint the metallic foil layer. */
+  resetTrigger?: number;
+  /** Callback fired whenever the foil is reset. */
+  onReset?: () => void;
   className?: string;
 }
 
 export function ScratchRevealCard({
   secretText = "VAULT-V2-UNLOCKED",
   subtitle = "Scratch foil to reveal",
+  resetTrigger,
+  onReset,
   className = "",
 }: ScratchRevealCardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -16,29 +22,37 @@ export function ScratchRevealCard({
   const scratching = useRef(false);
   const strokesCount = useRef(0);
 
-  const paintFoil = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.globalCompositeOperation = "source-over";
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, "#64748b");
-    grad.addColorStop(0.5, "#cbd5e1");
-    grad.addColorStop(1, "#475569");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "rgba(15,23,42,0.55)";
-    ctx.font = "600 11px ui-monospace, monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(subtitle.toUpperCase(), canvas.width / 2, canvas.height / 2 + 4);
-    strokesCount.current = 0;
-    setRevealed(false);
-  };
+  const paintFoil = useCallback(
+    (notify = false) => {
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, "#64748b");
+          grad.addColorStop(0.5, "#cbd5e1");
+          grad.addColorStop(1, "#475569");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "rgba(15,23,42,0.62)";
+          ctx.font = "600 11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(subtitle.toUpperCase(), canvas.width / 2, canvas.height / 2 + 4);
+        }
+      }
+      strokesCount.current = 0;
+      scratching.current = false;
+      setRevealed(false);
+      if (notify) onReset?.();
+    },
+    [subtitle, onReset]
+  );
 
   useEffect(() => {
-    paintFoil();
-  }, [subtitle]);
+    paintFoil(false);
+  }, [paintFoil, resetTrigger]);
 
   const scratch = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -46,14 +60,15 @@ export function ScratchRevealCard({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * canvas.width;
+    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * canvas.height;
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.arc(x, y, 18, 0, Math.PI * 2);
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
     ctx.fill();
     strokesCount.current += 1;
-    if (strokesCount.current > 24 && !revealed) {
+    if (strokesCount.current >= 14 && !revealed) {
+      scratching.current = false;
       setRevealed(true);
     }
   };
@@ -61,6 +76,7 @@ export function ScratchRevealCard({
   return (
     <div
       className={className}
+      data-revealed={revealed}
       style={{
         position: "relative",
         width: "100%",
@@ -82,7 +98,7 @@ export function ScratchRevealCard({
       </span>
       <button
         type="button"
-        onClick={paintFoil}
+        onClick={() => paintFoil(true)}
         style={{
           marginTop: 6,
           fontSize: 10,
@@ -96,31 +112,39 @@ export function ScratchRevealCard({
       >
         Reset Foil
       </button>
-      {!revealed && (
-        <canvas
-          ref={canvasRef}
-          width={260}
-          height={112}
-          aria-label="Scratch off metallic foil"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            scratching.current = true;
-            scratch(e);
-          }}
-          onPointerMove={(e) => {
-            if (scratching.current) scratch(e);
-          }}
-          onPointerUp={() => { scratching.current = false; }}
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            cursor: "crosshair",
-            touchAction: "none",
-          }}
-        />
-      )}
+      <canvas
+        ref={canvasRef}
+        width={260}
+        height={112}
+        aria-label="Scratch off metallic foil"
+        aria-hidden={revealed}
+        onPointerDown={(e) => {
+          if (revealed) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          scratching.current = true;
+          scratch(e);
+        }}
+        onPointerMove={(e) => {
+          if (scratching.current && !revealed) scratch(e);
+        }}
+        onPointerUp={() => {
+          scratching.current = false;
+        }}
+        onPointerCancel={() => {
+          scratching.current = false;
+        }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          cursor: revealed ? "default" : "crosshair",
+          touchAction: "none",
+          opacity: revealed ? 0 : 1,
+          pointerEvents: revealed ? "none" : "auto",
+          transition: "opacity 220ms ease",
+        }}
+      />
     </div>
   );
 }

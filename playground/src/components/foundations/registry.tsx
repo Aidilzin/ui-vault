@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { ScrollTrapStage } from "../ScrollTrapStage";
 import { BentoShowcase } from "@vault/layouts/bento-showcase/bento-showcase";
 import { TriageWorkbench } from "@vault/layouts/triage-workbench/triage-workbench";
 import { SwissEditorialGrid } from "@vault/layouts/swiss-editorial-grid/swiss-editorial-grid";
@@ -775,7 +776,11 @@ export function renderPatternSandbox(patternId: string): ReactNode {
     case "cascader-select":
       return <CascaderSelect />;
     case "scrollspy-rail":
-      return <ScrollspyRail />;
+      return (
+        <ScrollTrapStage>
+          <ScrollspyRail />
+        </ScrollTrapStage>
+      );
     case "signature-ink-pad":
       return <SignatureInkPad />;
     case "copyable-terminal":
@@ -791,7 +796,9 @@ export function renderPatternSandbox(patternId: string): ReactNode {
         <div
           style={{
             position: "relative",
-            minHeight: 190,
+            width: "100%",
+            height: "100%",
+            minHeight: 224,
             borderRadius: 6,
             border: "1px solid var(--pat-border, rgba(148,163,184,0.22))",
             background: "var(--pat-canvas, transparent)",
@@ -804,9 +811,17 @@ export function renderPatternSandbox(patternId: string): ReactNode {
         </div>
       );
     case "inertia-scroll-frame":
-      return <InertiaScrollFrame height={175} />;
+      return (
+        <ScrollTrapStage>
+          <InertiaScrollFrame height={175} />
+        </ScrollTrapStage>
+      );
     case "chapter-theme-morph":
-      return <ChapterThemeMorph />;
+      return (
+        <ScrollTrapStage>
+          <ChapterThemeMorph />
+        </ScrollTrapStage>
+      );
     default:
       return null;
   }

@@ -10,6 +10,7 @@ import { HorizontalScrollTrack } from "@vault/animations/page-flow/horizontal-sc
 import { CurtainStackSections } from "@vault/animations/page-flow/curtain-stack-sections";
 import { ClipRevealMedia } from "@vault/animations/page-flow/clip-reveal-media";
 import { StickyCurtainFooter } from "@vault/animations/page-flow/sticky-curtain-footer";
+import { ScrollTrapStage } from "../components/ScrollTrapStage";
 import type { DemoMap, DemoProps } from "./types";
 
 function CurtainWipeDemo({ motionEpoch }: DemoProps) {
@@ -228,98 +229,130 @@ function CursorMediaListDemo({ motionEpoch }: DemoProps) {
 function HorizontalScrollTrackDemo({ motionEpoch }: DemoProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   return (
-    <div
-      key={motionEpoch}
-      ref={scrollerRef}
-      style={{
-        width: "100%",
-        height: 165,
-        overflowY: "auto",
-        borderRadius: 6,
-        border: "1px solid var(--fui-border)",
-        padding: 10,
-      }}
-    >
-      <HorizontalScrollTrack
-        scrollContainerRef={scrollerRef}
-        style={{ minHeight: 340 }}
-      />
-    </div>
+    <ScrollTrapStage scrollTargetRef={scrollerRef}>
+      <div
+        key={motionEpoch}
+        ref={scrollerRef}
+        data-scroll-trap-target="true"
+        style={{
+          width: "100%",
+          height: 190,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+          borderRadius: 6,
+          border: "1px solid var(--fui-border)",
+          padding: 10,
+        }}
+      >
+        <HorizontalScrollTrack
+          scrollContainerRef={scrollerRef}
+          progressMode="container"
+          style={{ minHeight: 420 }}
+        />
+      </div>
+    </ScrollTrapStage>
   );
 }
 
 function CurtainStackSectionsDemo({ motionEpoch }: DemoProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   return (
-    <div
-      key={motionEpoch}
-      ref={scrollerRef}
-      style={{
-        width: "100%",
-        height: 170,
-        overflowY: "auto",
-        borderRadius: 6,
-        border: "1px solid var(--fui-border)",
-        padding: 10,
-      }}
-    >
-      <CurtainStackSections scrollContainerRef={scrollerRef} />
-    </div>
+    <ScrollTrapStage scrollTargetRef={scrollerRef}>
+      <div
+        key={motionEpoch}
+        ref={scrollerRef}
+        data-scroll-trap-target="true"
+        style={{
+          width: "100%",
+          height: 185,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+          borderRadius: 6,
+          border: "1px solid var(--fui-border)",
+          padding: 10,
+        }}
+      >
+        <CurtainStackSections scrollContainerRef={scrollerRef} />
+      </div>
+    </ScrollTrapStage>
   );
 }
 
 function ClipRevealMediaDemo({ motionEpoch }: DemoProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   return (
-    <div
-      key={motionEpoch}
-      ref={scrollerRef}
-      style={{
-        width: "100%",
-        height: 165,
-        overflowY: "auto",
-        borderRadius: 6,
-        border: "1px solid var(--fui-border)",
-        padding: 10,
-      }}
-    >
-      <div style={{ height: 40, fontSize: 10, fontFamily: "var(--font-mono)", opacity: 0.7 }}>
-        ↓ SCROLL TO SCRUB CLIP-PATH
+    <ScrollTrapStage scrollTargetRef={scrollerRef}>
+      <div
+        key={motionEpoch}
+        ref={scrollerRef}
+        data-scroll-trap-target="true"
+        style={{
+          width: "100%",
+          height: 196,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+          borderRadius: 6,
+          border: "1px solid var(--fui-border)",
+          padding: "8px 10px",
+        }}
+      >
+        <div style={{ minHeight: 380, position: "relative" }}>
+          <div
+            style={{
+              position: "sticky",
+              top: 4,
+              display: "flex",
+              flexDirection: "column",
+              gap: 4,
+            }}
+          >
+            <div style={{ fontSize: 9.5, fontFamily: "var(--font-mono)", opacity: 0.72 }}>
+              ↓ WHEEL INSIDE FRAME TO SCRUB CLIP-PATH (0% → 100%)
+            </div>
+            <ClipRevealMedia
+              scrollContainerRef={scrollerRef}
+              progressMode="container"
+              aspectRatio="16 / 6.5"
+            />
+          </div>
+        </div>
       </div>
-      <ClipRevealMedia scrollContainerRef={scrollerRef} aspectRatio="16 / 8" />
-      <div style={{ height: 48 }} />
-    </div>
+    </ScrollTrapStage>
   );
 }
 
 function StickyCurtainFooterDemo({ motionEpoch }: DemoProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   return (
-    <div
-      key={motionEpoch}
-      ref={scrollerRef}
-      style={{
-        width: "100%",
-        height: 165,
-        overflowY: "auto",
-        borderRadius: 6,
-        border: "1px solid var(--fui-border)",
-      }}
-    >
-      <StickyCurtainFooter
-        scrollContainerRef={scrollerRef}
-        content={
-          <div style={{ padding: 14, minHeight: 155 }}>
-            <div className="fui-mono-label" style={{ color: "var(--fui-signal-active)" }}>
-              SURFACE CONTENT (Z-INDEX 2)
+    <ScrollTrapStage scrollTargetRef={scrollerRef}>
+      <div
+        key={motionEpoch}
+        ref={scrollerRef}
+        data-scroll-trap-target="true"
+        style={{
+          width: "100%",
+          height: 180,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+          borderRadius: 6,
+          border: "1px solid var(--fui-border)",
+        }}
+      >
+        <StickyCurtainFooter
+          scrollContainerRef={scrollerRef}
+          content={
+            <div style={{ padding: 14, minHeight: 165 }}>
+              <div className="fui-mono-label" style={{ color: "var(--fui-signal-active)" }}>
+                SURFACE CONTENT (Z-INDEX 2)
+              </div>
+              <p style={{ fontSize: 12, margin: "8px 0 0", opacity: 0.8 }}>
+                Scroll down inside this frame to unveil the tucked curtain footer beneath.
+              </p>
             </div>
-            <p style={{ fontSize: 12, margin: "8px 0 0", opacity: 0.8 }}>
-              Scroll down inside this frame to unveil the tucked curtain footer beneath.
-            </p>
-          </div>
-        }
-      />
-    </div>
+          }
+        />
+      </div>
+    </ScrollTrapStage>
   );
 }
 

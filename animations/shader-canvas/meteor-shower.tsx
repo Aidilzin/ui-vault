@@ -14,12 +14,17 @@ export interface MeteorShowerProps {
 
 const KEYFRAMES = `
 @keyframes uv-meteor-fall {
-  0% { transform: rotate(215deg) translateX(0); opacity: 0.9; }
-  70% { opacity: 0.9; }
+  0% { transform: rotate(215deg) translateX(0); opacity: 0; }
+  8% { opacity: 0.92; }
+  70% { opacity: 0.85; }
   100% { transform: rotate(215deg) translateX(-280px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .uv-meteor-streak { animation: none !important; opacity: 0.25 !important; }
+  .uv-meteor-streak {
+    animation: none !important;
+    transform: rotate(215deg) !important;
+    opacity: 0.25 !important;
+  }
 }
 `;
 
@@ -29,12 +34,17 @@ export function MeteorShower({
   children,
   style,
 }: MeteorShowerProps) {
-  const streaks = Array.from({ length: count }, (_, i) => ({
-    left: `${12 + ((i * 19) % 82)}%`,
-    top: `${-8 + ((i * 13) % 36)}%`,
-    delay: `${(i * 0.45).toFixed(2)}s`,
-    duration: `${(1.8 + (i % 4) * 0.55).toFixed(2)}s`,
-  }));
+  const streaks = Array.from({ length: count }, (_, i) => {
+    const durationNum = 1.8 + (i % 4) * 0.55;
+    // Negative delays distribute streaks mid-flight on frame 1 so none stall unrotated at top.
+    const negativeDelay = -(((i + 0.35) / Math.max(1, count)) * durationNum);
+    return {
+      left: `${12 + ((i * 19) % 82)}%`,
+      top: `${-8 + ((i * 13) % 36)}%`,
+      delay: `${negativeDelay.toFixed(2)}s`,
+      duration: `${durationNum.toFixed(2)}s`,
+    };
+  });
 
   return (
     <div
@@ -61,7 +71,9 @@ export function MeteorShower({
             height: 1.5,
             borderRadius: 999,
             background: `linear-gradient(90deg, ${color}, transparent)`,
-            animation: `uv-meteor-fall ${s.duration} linear ${s.delay} infinite`,
+            transform: "rotate(215deg)",
+            opacity: 0,
+            animation: `uv-meteor-fall ${s.duration} linear ${s.delay} infinite both`,
             pointerEvents: "none",
           }}
         />

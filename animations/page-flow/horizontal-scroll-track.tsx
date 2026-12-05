@@ -18,6 +18,11 @@ export interface HorizontalTrackItem {
 export interface HorizontalScrollTrackProps {
   items?: HorizontalTrackItem[];
   scrollContainerRef?: RefObject<HTMLElement | null>;
+  /**
+   * "element" (default): scrub based on the track's own vertical height inside a multi-section scroller.
+   * "container": scrub 0% -> 100% across the entire scrollable range of scrollContainerRef (for compact demos).
+   */
+  progressMode?: "element" | "container";
   reducedMotion?: boolean;
   className?: string;
   style?: CSSProperties;
@@ -38,6 +43,7 @@ const DEFAULT_ITEMS: HorizontalTrackItem[] = [
 export function HorizontalScrollTrack({
   items = DEFAULT_ITEMS,
   scrollContainerRef,
+  progressMode = "element",
   reducedMotion = false,
   className = "",
   style,
@@ -62,6 +68,13 @@ export function HorizontalScrollTrack({
     const target: HTMLElement | Window = scroller ?? window;
 
     const update = () => {
+      if (progressMode === "container" && scroller) {
+        const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+        const next = Math.max(0, Math.min(1, scroller.scrollTop / maxScroll));
+        setProgress(next);
+        return;
+      }
+
       const outer = outerRef.current;
       if (!outer) return;
       const rect = outer.getBoundingClientRect();
@@ -80,7 +93,7 @@ export function HorizontalScrollTrack({
       target.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [prefersReduced, scrollContainerRef]);
+  }, [prefersReduced, progressMode, scrollContainerRef]);
 
   if (prefersReduced) {
     return (
@@ -136,13 +149,13 @@ export function HorizontalScrollTrack({
         ...style,
       }}
     >
-      <div style={{ position: "sticky", top: 12, overflow: "hidden" }}>
+      <div style={{ position: "sticky", top: 4, overflow: "hidden" }}>
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: 8,
+            marginBottom: 6,
             fontFamily: "var(--font-mono, ui-monospace, monospace)",
             fontSize: 10,
             color: "var(--flow-muted, var(--fui-muted, #8b94a3))",
@@ -159,7 +172,7 @@ export function HorizontalScrollTrack({
             height: 2,
             width: "100%",
             background: "var(--flow-border, var(--fui-border, rgba(148,163,184,0.22)))",
-            marginBottom: 12,
+            marginBottom: 10,
             overflow: "hidden",
           }}
         >
@@ -187,16 +200,16 @@ export function HorizontalScrollTrack({
             <article
               key={item.id}
               style={{
-                flex: "0 0 220px",
-                minHeight: 140,
-                padding: 14,
+                flex: "0 0 210px",
+                minHeight: 112,
+                padding: 12,
                 borderRadius: "var(--fui-radius, 6px)",
                 border: "1px solid var(--flow-border, var(--fui-border, rgba(148,163,184,0.24)))",
                 background: "var(--flow-surface, var(--fui-surface, #15181e))",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                gap: 8,
+                gap: 6,
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "var(--font-mono, monospace)", fontSize: 9.5 }}>

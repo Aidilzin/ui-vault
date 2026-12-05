@@ -79,6 +79,9 @@ export function ChapterThemeMorph({
   const [activeId, setActiveId] = useState(chapters[0]?.id ?? "");
   const localScrollRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const wheelLockUntilRef = useRef(0);
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -97,6 +100,45 @@ export function ChapterThemeMorph({
 
     itemRefs.current.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
+  }, [chapters, scrollContainerRef]);
+
+  useEffect(() => {
+    if (scrollContainerRef) return;
+    const el = localScrollRef.current;
+    if (!el || chapters.length <= 1) return;
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      if (Math.abs(e.deltaY) < 4) return;
+
+      const now = performance.now();
+      if (now < wheelLockUntilRef.current) return;
+
+      const currentIdx = Math.max(
+        0,
+        chapters.findIndex((c) => c.id === activeIdRef.current)
+      );
+      const step = e.deltaY > 0 ? 1 : -1;
+      const nextIdx = Math.max(0, Math.min(chapters.length - 1, currentIdx + step));
+      if (nextIdx === currentIdx) return;
+
+      wheelLockUntilRef.current = now + 260;
+      const nextChapter = chapters[nextIdx];
+      if (!nextChapter) return;
+      setActiveId(nextChapter.id);
+
+      const prefersReduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollTo({
+        top: nextIdx * el.clientHeight,
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
   }, [chapters, scrollContainerRef]);
 
   const active = chapters.find((c) => c.id === activeId) ?? chapters[0];

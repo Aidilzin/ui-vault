@@ -9,6 +9,11 @@ import {
 
 export interface ClipRevealMediaProps {
   scrollContainerRef?: RefObject<HTMLElement | null>;
+  /**
+   * "element" (default): scrub as the figure enters and travels through the viewport/container.
+   * "container": scrub 0% -> 100% across the entire scrollable range of scrollContainerRef (for compact demos).
+   */
+  progressMode?: "element" | "container";
   direction?: "up" | "left" | "center";
   aspectRatio?: string;
   caption?: string;
@@ -24,6 +29,7 @@ export interface ClipRevealMediaProps {
  */
 export function ClipRevealMedia({
   scrollContainerRef,
+  progressMode = "element",
   direction = "up",
   aspectRatio = "16 / 9",
   caption = "FIG. 01 // SCROLL-SCRUBBED CLIP REVEAL",
@@ -33,7 +39,7 @@ export function ClipRevealMedia({
   style,
 }: ClipRevealMediaProps) {
   const frameRef = useRef<HTMLDivElement>(null);
-  const [reveal, setReveal] = useState(0.75);
+  const [reveal, setReveal] = useState(progressMode === "container" ? 0 : 0.75);
 
   const prefersReduced =
     reducedMotion ||
@@ -50,6 +56,13 @@ export function ClipRevealMedia({
     const target: HTMLElement | Window = scroller ?? window;
 
     const update = () => {
+      if (progressMode === "container" && scroller) {
+        const maxScroll = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+        const t = scroller.scrollTop / maxScroll;
+        setReveal(Math.max(0, Math.min(1, t)));
+        return;
+      }
+
       const el = frameRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -70,7 +83,7 @@ export function ClipRevealMedia({
       target.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [prefersReduced, scrollContainerRef]);
+  }, [prefersReduced, progressMode, scrollContainerRef]);
 
   const insetPct = Math.round((1 - reveal) * 28);
   const clipPath =

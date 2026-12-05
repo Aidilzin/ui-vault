@@ -3,12 +3,13 @@
  */
 
 .pat-ctm-root {
+  width: 100%;
   background: var(--pat-canvas, #0f1115);
   color: var(--pat-ink, #e8ecf2);
   border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.24));
   border-radius: var(--pat-radius, 6px);
   overflow: hidden;
-  transition: background-color 380ms ease, color 320ms ease, border-color 320ms ease;
+  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease;
 }
 
 .pat-ctm-bar {
@@ -19,7 +20,7 @@
   padding: 8px 12px;
   border-bottom: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
   background: var(--pat-surface, rgba(255, 255, 255, 0.04));
-  transition: background-color 380ms ease;
+  transition: background-color 360ms ease, border-color 360ms ease;
 }
 
 .pat-ctm-tab {
@@ -34,6 +35,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: border-color 360ms ease, color 360ms ease;
 }
 
 .pat-ctm-tab[data-active="true"] {
@@ -49,8 +51,13 @@
 }
 
 .pat-ctm-stream[data-nested="true"] {
-  max-height: 200px;
+  height: 168px;
+  max-height: 168px;
+  padding: 0;
+  gap: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
 }
 
 .pat-ctm-section {
@@ -58,7 +65,21 @@
   border-radius: var(--pat-radius, 6px);
   border: 1px solid var(--pat-border, rgba(148, 163, 184, 0.2));
   background: var(--pat-surface, rgba(255, 255, 255, 0.04));
-  transition: background-color 380ms ease, border-color 320ms ease;
+  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease;
+}
+
+.pat-ctm-stream[data-nested="true"] .pat-ctm-section {
+  min-height: 100%;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .pat-ctm-eyebrow {
