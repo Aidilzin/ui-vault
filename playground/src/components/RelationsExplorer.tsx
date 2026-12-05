@@ -1,124 +1,255 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowUpRight,
+  Check,
   CheckCircle2,
+  Eye,
+  FileText,
   FlaskConical,
   GitFork,
   Layers,
-  RotateCcw,
+  Plus,
   Search,
+  Sparkles,
   Terminal,
+  Trash2,
   X,
 } from "lucide-react";
 import {
-  animationNodes,
-  clusterList,
+  animationRawById,
+  audioRawById,
   formatNodeLabel,
   getHybridBundleCommand,
-  getRelationStatus,
   getShadcnAddCommand,
+  layoutMdById,
+  motifRawById,
   nodeById,
-  styleNodes,
+  patternMdById,
+  styleRawById,
+  telemetryRawById,
+  textureRawById,
+  typographyRawById,
   vaultRelations,
-  type ClusterId,
   type HybridRecipe,
-  type MechanicId,
-  type RelationStatus,
+  type VaultNode,
 } from "../lib/vault-data";
-import { resolveStyleTheme } from "../lib/style-theme";
+import {
+  EMPTY_CUSTOM_MIX,
+  MAX_LAB_ANIMATIONS,
+  MAX_LAB_MOTIFS,
+  MAX_LAB_PATTERNS,
+  MAX_LAB_TELEMETRY,
+  buildLabShadcnCommand,
+  evaluateLabMix,
+  inferLabTemplateFromMix,
+  resolveBestStyleForMix,
+  type CustomLabMix,
+} from "../lib/lab-helpers";
+import {
+  LAYER_META,
+  LAYER_ORDER,
+  getKnowledgeGraphData,
+  type VaultLayerKind,
+} from "../lib/graph-layout";
+import { KnowledgeGraphCanvas } from "./KnowledgeGraphCanvas";
+import { MarkdownSpec } from "./MarkdownSpec";
 
 type RelationsSubView = "graph" | "hybrids";
-type RelationFilterMode = "all" | "matches" | "pairs" | "clashes";
-
-const RELATION_RANK: Record<RelationStatus, number> = {
-  selected: 0,
-  pairs: 1,
-  clashes: 2,
-  neutral: 3,
-};
 
 interface RelationsExplorerProps {
   searchQuery: string;
+  activeLabStyleId: string;
   onClearGlobalSearch: () => void;
   onCopy: (text: string, label: string) => void;
   onJumpToNode: (nodeId: string) => void;
   onOpenNodeInLab: (nodeId: string) => void;
   onOpenHybridInLab: (hybrid: HybridRecipe) => void;
+  onOpenMixInLab: (mix: CustomLabMix) => void;
+}
+
+function getSpecOrSource(node: VaultNode): {
+  mode: "markdown" | "code";
+  label: string;
+  content: string;
+} {
+  switch (node.kind) {
+    case "style":
+      return { mode: "markdown", label: "STYLE.md", content: styleRawById[node.id] ?? "" };
+    case "layout":
+      return { mode: "markdown", label: "LAYOUT.md", content: layoutMdById[node.id] ?? "" };
+    case "typography":
+      return { mode: "markdown", label: "TYPOGRAPHY.md", content: typographyRawById[node.id] ?? "" };
+    case "pattern":
+      return { mode: "markdown", label: "PATTERN.md", content: patternMdById[node.id] ?? "" };
+    case "animation":
+      return { mode: "code", label: node.path, content: animationRawById[node.id] ?? "" };
+    case "texture":
+      return { mode: "code", label: node.path, content: textureRawById[node.id] ?? "" };
+    case "telemetry":
+      return { mode: "code", label: node.path, content: telemetryRawById[node.id] ?? "" };
+    case "motif":
+      return { mode: "code", label: node.path, content: motifRawById[node.id] ?? "" };
+    case "audio":
+      return { mode: "code", label: node.path, content: audioRawById[node.id] ?? "" };
+  }
+}
+
+function getMixNodeIds(mix: CustomLabMix): string[] {
+  return [
+    ...(mix.styleId ? [mix.styleId] : []),
+    ...(mix.layoutId ? [mix.layoutId] : []),
+    ...(mix.typographyId ? [mix.typographyId] : []),
+    ...(mix.textureId ? [mix.textureId] : []),
+    ...(mix.audioId ? [mix.audioId] : []),
+    ...mix.animationIds,
+    ...mix.telemetryIds,
+    ...mix.patternIds,
+    ...mix.motifIds,
+  ];
+}
+
+function toggleNodeInMix(prev: CustomLabMix, nodeId: string): CustomLabMix {
+  const node = nodeById.get(nodeId);
+  if (!node) return prev;
+
+  switch (node.kind) {
+    case "style":
+      return { ...prev, styleId: prev.styleId === node.id ? null : node.id };
+    case "layout":
+      return { ...prev, layoutId: prev.layoutId === node.id ? null : node.id };
+    case "texture":
+      return { ...prev, textureId: prev.textureId === node.id ? null : node.id };
+    case "typography":
+      return { ...prev, typographyId: prev.typographyId === node.id ? null : node.id };
+    case "audio":
+      return { ...prev, audioId: prev.audioId === node.id ? null : node.id };
+    case "animation":
+      return {
+        ...prev,
+        animationIds: prev.animationIds.includes(node.id)
+          ? prev.animationIds.filter((id) => id !== node.id)
+          : [...prev.animationIds, node.id].slice(-MAX_LAB_ANIMATIONS),
+      };
+    case "telemetry":
+      return {
+        ...prev,
+        telemetryIds: prev.telemetryIds.includes(node.id)
+          ? prev.telemetryIds.filter((id) => id !== node.id)
+          : [...prev.telemetryIds, node.id].slice(-MAX_LAB_TELEMETRY),
+      };
+    case "pattern":
+      return {
+        ...prev,
+        patternIds: prev.patternIds.includes(node.id)
+          ? prev.patternIds.filter((id) => id !== node.id)
+          : [...prev.patternIds, node.id].slice(-MAX_LAB_PATTERNS),
+      };
+    case "motif":
+      return {
+        ...prev,
+        motifIds: prev.motifIds.includes(node.id)
+          ? prev.motifIds.filter((id) => id !== node.id)
+          : [...prev.motifIds, node.id].slice(-MAX_LAB_MOTIFS),
+      };
+  }
 }
 
 export function RelationsExplorer({
   searchQuery,
+  activeLabStyleId,
   onClearGlobalSearch,
   onCopy,
   onJumpToNode,
   onOpenNodeInLab,
   onOpenHybridInLab,
+  onOpenMixInLab,
 }: RelationsExplorerProps) {
-  const [subView, setSubView] = useState<RelationsSubView>("graph");
-  const [selectedId, setSelectedId] = useState<string | null>("fui-tactical");
-  const [relationFilter, setRelationFilter] = useState<RelationFilterMode>("all");
+  const graph = useMemo(() => getKnowledgeGraphData(), []);
 
-  // Independent per-column filters
-  const [styleSearch, setStyleSearch] = useState("");
-  const [styleCluster, setStyleCluster] = useState<ClusterId | "all">("all");
-  const [animSearch, setAnimSearch] = useState("");
-  const [animMechanic, setAnimMechanic] = useState<MechanicId | "all">("all");
+  const [subView, setSubView] = useState<RelationsSubView>("graph");
+  const [focusedId, setFocusedId] = useState<string | null>("fui-tactical");
+  const [enabledLayers, setEnabledLayers] = useState<Set<VaultLayerKind>>(
+    () => new Set(LAYER_ORDER)
+  );
+  const [graphSearch, setGraphSearch] = useState("");
+  const [focusNeighborhood, setFocusNeighborhood] = useState(false);
+  const [focusRequest, setFocusRequest] = useState<{ id: string; seq: number } | null>(null);
+  const [customMix, setCustomMix] = useState<CustomLabMix>(EMPTY_CUSTOM_MIX);
+  const [specDrawerNode, setSpecDrawerNode] = useState<VaultNode | null>(null);
   const [hybridSearch, setHybridSearch] = useState("");
 
+  useEffect(() => {
+    if (!specDrawerNode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSpecDrawerNode(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [specDrawerNode]);
+
   const globalQ = searchQuery.trim().toLowerCase();
-  const selectedNode = selectedId ? nodeById.get(selectedId) ?? null : null;
+  const focusedNode = focusedId ? nodeById.get(focusedId) ?? null : null;
+  const focusedAdj = focusedId
+    ? graph.neighborsById.get(focusedId) ?? { pairs: [], clashes: [] }
+    : { pairs: [], clashes: [] };
 
-  const matchesRelationFilter = (status: RelationStatus): boolean => {
-    if (!selectedId || relationFilter === "all") return true;
-    if (status === "selected") return true;
-    if (relationFilter === "matches") {
-      return status === "pairs" || status === "clashes";
-    }
-    if (relationFilter === "pairs") return status === "pairs";
-    if (relationFilter === "clashes") return status === "clashes";
-    return true;
-  };
+  const mixIdList = useMemo(() => getMixNodeIds(customMix), [customMix]);
+  const mixIdSet = useMemo(() => new Set(mixIdList), [mixIdList]);
 
-  const visibleStyles = useMemo(() => {
-    const q = styleSearch.trim().toLowerCase();
-    const filtered = styleNodes.filter((n) => {
-      if (styleCluster !== "all" && n.cluster !== styleCluster) return false;
-      const status = getRelationStatus(selectedId, n.id);
-      if (!matchesRelationFilter(status)) return false;
-      const hay = `${n.id} ${n.cluster} ${n.tier} ${formatNodeLabel(n.id)}`.toLowerCase();
-      if (q && !hay.includes(q)) return false;
-      return true;
-    });
+  const effectiveStyleId = useMemo(
+    () => resolveBestStyleForMix(customMix, activeLabStyleId),
+    [customMix, activeLabStyleId]
+  );
 
-    if (!selectedId) return filtered;
-    return [...filtered].sort((a, b) => {
-      const ra = RELATION_RANK[getRelationStatus(selectedId, a.id)];
-      const rb = RELATION_RANK[getRelationStatus(selectedId, b.id)];
-      if (ra !== rb) return ra - rb;
-      return a.id.localeCompare(b.id);
-    });
-  }, [styleSearch, styleCluster, selectedId, relationFilter]);
+  const mixEval = useMemo(
+    () =>
+      evaluateLabMix(
+        effectiveStyleId,
+        customMix.animationIds,
+        customMix.textureId,
+        customMix.typographyId,
+        customMix.layoutId,
+        customMix.telemetryIds,
+        customMix.patternIds,
+        customMix.motifIds,
+        customMix.audioId
+      ),
+    [effectiveStyleId, customMix]
+  );
 
-  const visibleAnimations = useMemo(() => {
-    const q = animSearch.trim().toLowerCase();
-    const filtered = animationNodes.filter((n) => {
-      if (animMechanic !== "all" && n.mechanic !== animMechanic) return false;
-      const status = getRelationStatus(selectedId, n.id);
-      if (!matchesRelationFilter(status)) return false;
-      const hay = `${n.id} ${n.mechanic} ${n.tier} ${n.engine.join(" ")} ${formatNodeLabel(n.id)}`.toLowerCase();
-      if (q && !hay.includes(q)) return false;
-      return true;
-    });
+  const inferredTemplate = useMemo(
+    () => inferLabTemplateFromMix(customMix),
+    [customMix]
+  );
 
-    if (!selectedId) return filtered;
-    return [...filtered].sort((a, b) => {
-      const ra = RELATION_RANK[getRelationStatus(selectedId, a.id)];
-      const rb = RELATION_RANK[getRelationStatus(selectedId, b.id)];
-      if (ra !== rb) return ra - rb;
-      return a.id.localeCompare(b.id);
-    });
-  }, [animSearch, animMechanic, selectedId, relationFilter]);
+  const mixCliCmd = useMemo(
+    () =>
+      buildLabShadcnCommand(
+        effectiveStyleId,
+        customMix.animationIds,
+        customMix.textureId,
+        customMix.typographyId,
+        customMix.layoutId,
+        customMix.telemetryIds,
+        customMix.patternIds,
+        customMix.motifIds,
+        customMix.audioId
+      ),
+    [effectiveStyleId, customMix]
+  );
+
+  const searchSuggestions = useMemo(() => {
+    const q = graphSearch.trim().toLowerCase();
+    if (!q) return [];
+    return graph.nodes
+      .filter(
+        (n) =>
+          enabledLayers.has(n.kind) &&
+          (n.id.toLowerCase().includes(q) || n.label.toLowerCase().includes(q))
+      )
+      .slice(0, 6);
+  }, [graph.nodes, graphSearch, enabledLayers]);
 
   const visibleHybrids = useMemo(() => {
     const q = (hybridSearch.trim() || globalQ).toLowerCase();
@@ -130,39 +261,41 @@ export function RelationsExplorer({
     );
   }, [hybridSearch, globalQ]);
 
-  const pairCount = useMemo(() => {
-    if (!selectedId) return 0;
-    return vaultRelations.nodes.filter(
-      (n) => getRelationStatus(selectedId, n.id) === "pairs"
-    ).length;
-  }, [selectedId]);
-
-  const clashCount = useMemo(() => {
-    if (!selectedId) return 0;
-    return vaultRelations.nodes.filter(
-      (n) => getRelationStatus(selectedId, n.id) === "clashes"
-    ).length;
-  }, [selectedId]);
-
-  const copySelectedPairBundle = () => {
-    if (!selectedNode) return;
-    const pairedNodes = vaultRelations.nodes.filter(
-      (n) => getRelationStatus(selectedNode.id, n.id) === "pairs"
-    );
-    const items = [
-      selectedNode.registryItem,
-      ...pairedNodes.map((n) => n.registryItem),
-    ];
-    onCopy(
-      getShadcnAddCommand(items),
-      `Copied ${selectedNode.id} + ${pairedNodes.length} paired items`
-    );
+  const toggleLayer = (kind: VaultLayerKind) => {
+    setEnabledLayers((prev) => {
+      const next = new Set(prev);
+      if (next.has(kind)) {
+        if (next.size > 1) next.delete(kind);
+      } else {
+        next.add(kind);
+      }
+      return next;
+    });
   };
+
+  const focusAndCenterNode = (id: string) => {
+    const node = nodeById.get(id);
+    if (!node) return;
+    setEnabledLayers((prev) => {
+      if (prev.has(node.kind)) return prev;
+      const next = new Set(prev);
+      next.add(node.kind);
+      return next;
+    });
+    setFocusedId(id);
+    setFocusRequest((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
+  };
+
+  const handleToggleMixNode = (id: string) => {
+    setCustomMix((prev) => toggleNodeInMix(prev, id));
+  };
+
+  const specDrawerPayload = specDrawerNode ? getSpecOrSource(specDrawerNode) : null;
 
   return (
     <section
       className="rel-workbench"
-      aria-label="Relations and Hybrids Explorer"
+      aria-label="Relations Knowledge Graph and Hybrids Explorer"
     >
       {/* Compact Header + Sub-view Switcher */}
       <div className="rel-top-bar">
@@ -180,7 +313,7 @@ export function RelationsExplorer({
               onClick={() => setSubView("graph")}
             >
               <GitFork size={11} style={{ marginRight: 5, verticalAlign: "-1px" }} />
-              Graph Explorer
+              Knowledge Graph ({graph.nodes.length})
             </button>
             <button
               type="button"
@@ -203,345 +336,401 @@ export function RelationsExplorer({
               className="badge badge-amber"
               style={{ cursor: "pointer" }}
               onClick={onClearGlobalSearch}
-              title="Relations uses independent column search. Click to clear top-bar search."
+              title="Relations uses local graph search. Click to clear top-bar search."
             >
               <span>Top search: "{searchQuery}"</span>
               <X size={10} />
             </button>
           )}
-          <span className="badge badge-cyan">ACTIVE</span>
+          <span className="badge badge-cyan">IN MIX</span>
           <span className="badge badge-emerald">PAIRS</span>
           <span className="badge badge-crimson">CLASHES</span>
         </div>
       </div>
 
       {subView === "graph" ? (
-        <>
-          {/* Pinned Compact Inspector Bar */}
-          <div className="rel-inspector-bar">
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", minWidth: 0 }}>
-              <GitFork size={13} color="#38bdf8" style={{ flexShrink: 0 }} />
-              {selectedNode ? (
-                <>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: "var(--fui-ink)",
-                    }}
+        <div className="kg-shell">
+          {/* Layer Filter Pills + Search-to-Focus + Focus Neighborhood */}
+          <div className="kg-toolbar">
+            <div className="kg-layer-pills" role="group" aria-label="Filter 9 vault layers">
+              <button
+                type="button"
+                className="pill-btn rel-mini-pill"
+                data-active={enabledLayers.size === LAYER_ORDER.length}
+                onClick={() => setEnabledLayers(new Set(LAYER_ORDER))}
+              >
+                All ({graph.nodes.length})
+              </button>
+              {LAYER_ORDER.map((kind) => {
+                const meta = LAYER_META[kind];
+                const anchor = graph.anchors.find((a) => a.kind === kind);
+                const active = enabledLayers.has(kind);
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="pill-btn rel-mini-pill kg-layer-pill"
+                    data-active={active}
+                    onClick={() => toggleLayer(kind)}
+                    title={`Toggle ${meta.label} layer`}
                   >
-                    {selectedNode.id}
-                  </span>
-                  <span className="badge">{selectedNode.kind}</span>
-                  <span className="badge badge-emerald">
-                    <CheckCircle2 size={10} />
-                    {pairCount} pairs
-                  </span>
-                  <span className="badge badge-crimson">
-                    <AlertTriangle size={10} />
-                    {clashCount} clashes
-                  </span>
+                    <span
+                      className="kg-layer-dot"
+                      style={{
+                        background: meta.color,
+                        opacity: active ? 1 : 0.35,
+                      }}
+                    />
+                    <span>{meta.label}</span>
+                    <span style={{ opacity: 0.65 }}>{anchor?.count ?? 0}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="kg-toolbar-right">
+              <div className="rel-pane-search-wrap" style={{ width: 205 }}>
+                <Search size={11} className="rel-pane-search-icon" />
+                <input
+                  type="text"
+                  className="rel-pane-search"
+                  value={graphSearch}
+                  onChange={(e) => setGraphSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && searchSuggestions[0]) {
+                      focusAndCenterNode(searchSuggestions[0].id);
+                    }
+                  }}
+                  placeholder="Search & focus node..."
+                  aria-label="Search knowledge graph nodes"
+                />
+                {graphSearch && (
+                  <button
+                    type="button"
+                    className="rel-pane-search-clear"
+                    onClick={() => setGraphSearch("")}
+                    aria-label="Clear graph search"
+                  >
+                    <X size={10} />
+                  </button>
+                )}
+                {searchSuggestions.length > 0 && (
+                  <div className="kg-search-dropdown" role="listbox">
+                    {searchSuggestions.map((hit) => (
+                      <button
+                        key={hit.id}
+                        type="button"
+                        className="kg-search-option"
+                        onClick={() => {
+                          focusAndCenterNode(hit.id);
+                          setGraphSearch("");
+                        }}
+                      >
+                        <span
+                          className="kg-layer-dot"
+                          style={{ background: LAYER_META[hit.kind].color }}
+                        />
+                        <span className="kg-search-option-id">{hit.id}</span>
+                        <span className="kg-search-option-kind">{hit.kind}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="pill-btn rel-mini-pill"
+                data-active={focusNeighborhood}
+                disabled={!focusedId}
+                onClick={() => setFocusNeighborhood((v) => !v)}
+                title="Isolate focused node and its direct pairs/clashes"
+              >
+                <Eye size={11} style={{ marginRight: 4, verticalAlign: "-1px" }} />
+                Focus Neighborhood
+              </button>
+            </div>
+          </div>
+
+          {/* Main Graph Stage + Right Inspector Card */}
+          <div className="kg-main-grid">
+            <KnowledgeGraphCanvas
+              graph={graph}
+              enabledLayers={enabledLayers}
+              focusedId={focusedId}
+              mixIds={mixIdSet}
+              searchQuery={graphSearch}
+              focusNeighborhood={focusNeighborhood}
+              focusRequest={focusRequest}
+              onSelectNode={setFocusedId}
+              onToggleMixNode={handleToggleMixNode}
+            />
+
+            {/* Right Inspector Card */}
+            <aside className="fui-card kg-inspector" aria-label="Node Inspector">
+              {focusedNode ? (
+                <>
+                  <div className="kg-inspector-head">
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                        <span
+                          className="kg-layer-dot"
+                          style={{ background: LAYER_META[focusedNode.kind].color }}
+                        />
+                        <span className="fui-mono-label" style={{ color: LAYER_META[focusedNode.kind].color }}>
+                          {focusedNode.kind}
+                        </span>
+                        <span className={`badge badge-${focusedNode.tier === "production" ? "emerald" : focusedNode.tier === "viral" ? "cyan" : "amber"}`}>
+                          {focusedNode.tier}
+                        </span>
+                      </div>
+                      <h2 className="kg-inspector-title">
+                        {"name" in focusedNode && focusedNode.name
+                          ? focusedNode.name
+                          : formatNodeLabel(focusedNode.id)}
+                      </h2>
+                      <div className="fui-mono-label" style={{ opacity: 0.7 }}>
+                        {focusedNode.id}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="kg-inspector-stats">
+                    <span className="badge badge-emerald">
+                      <CheckCircle2 size={10} />
+                      {focusedAdj.pairs.length} pairs
+                    </span>
+                    <span className="badge badge-crimson">
+                      <AlertTriangle size={10} />
+                      {focusedAdj.clashes.length} clashes
+                    </span>
+                  </div>
+
+                  <div className="kg-inspector-actions">
+                    <button
+                      type="button"
+                      className={`btn-fui ${mixIdSet.has(focusedNode.id) ? "" : "btn-fui-primary"}`}
+                      data-testid="inspector-add-to-mix"
+                      onClick={() => handleToggleMixNode(focusedNode.id)}
+                    >
+                      {mixIdSet.has(focusedNode.id) ? (
+                        <>
+                          <Check size={12} />
+                          <span>In Mix</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus size={12} />
+                          <span>Add to Mix</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-fui"
+                      onClick={() => setSpecDrawerNode(focusedNode)}
+                    >
+                      <FileText size={12} />
+                      <span>View Spec</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-fui"
+                      onClick={() => onOpenNodeInLab(focusedNode.id)}
+                      title="Open this single node in Labs"
+                    >
+                      <ArrowUpRight size={12} />
+                      <span>Solo Lab</span>
+                    </button>
+                  </div>
+
+                  <div className="kg-inspector-scroll">
+                    <div className="kg-neighbor-section">
+                      <div className="filter-label">Paired Neighbors ({focusedAdj.pairs.length})</div>
+                      {focusedAdj.pairs.length === 0 ? (
+                        <div className="fui-mono-label" style={{ opacity: 0.6 }}>None declared</div>
+                      ) : (
+                        <div className="kg-neighbor-chips">
+                          {focusedAdj.pairs.map((pid) => {
+                            const pNode = nodeById.get(pid);
+                            const inMix = mixIdSet.has(pid);
+                            return (
+                              <div key={pid} className="kg-neighbor-chip-wrap">
+                                <button
+                                  type="button"
+                                  className="rel-chip rel-chip-pair"
+                                  onClick={() => focusAndCenterNode(pid)}
+                                  title={`Focus ${pid} (${pNode?.kind ?? "node"})`}
+                                >
+                                  <span
+                                    className="kg-layer-dot"
+                                    style={{
+                                      background: pNode ? LAYER_META[pNode.kind].color : "#34d399",
+                                    }}
+                                  />
+                                  <span>{pid}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="kg-chip-add-btn"
+                                  data-active={inMix}
+                                  onClick={() => handleToggleMixNode(pid)}
+                                  title={inMix ? `Remove ${pid} from mix` : `Add ${pid} to mix`}
+                                  aria-label={inMix ? `Remove ${pid} from mix` : `Add ${pid} to mix`}
+                                >
+                                  {inMix ? <Check size={10} /> : <Plus size={10} />}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {focusedAdj.clashes.length > 0 && (
+                      <div className="kg-neighbor-section">
+                        <div className="filter-label">Clashes ({focusedAdj.clashes.length})</div>
+                        <div className="kg-neighbor-chips">
+                          {focusedAdj.clashes.map((cid) => (
+                            <button
+                              key={cid}
+                              type="button"
+                              className="rel-chip rel-chip-clash"
+                              onClick={() => focusAndCenterNode(cid)}
+                            >
+                              ! {cid}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </>
               ) : (
-                <span className="fui-mono-label">
-                  Select any style or animation below to pin its pairings to the top
+                <div className="rel-empty-inline">
+                  Click any node on the 9-layer graph to inspect its pairings, spec, or add it to your Custom Mix.
+                </div>
+              )}
+            </aside>
+          </div>
+
+          {/* Live Mix-and-Match Composer ("Mish-Mash Dock") */}
+          <div className="fui-card kg-mix-dock" data-testid="knowledge-graph-mix-dock">
+            <div className="kg-mix-dock-left">
+              <div className="kg-mix-dock-header">
+                <span className="kg-mix-title">
+                  <Sparkles size={12} color="#38bdf8" />
+                  <span>Custom Mix ({mixIdList.length})</span>
                 </span>
+                {mixIdList.length > 0 ? (
+                  <span
+                    data-testid="mix-compatibility-badge"
+                    className={`badge ${
+                      mixEval.status === "HARMONIOUS"
+                        ? "badge-emerald"
+                        : mixEval.status === "CLASH DETECTED"
+                          ? "badge-crimson"
+                          : "badge-amber"
+                    }`}
+                  >
+                    {mixEval.status}
+                    {mixEval.pairs.length > 0 ? ` · ${mixEval.pairs.length}p` : ""}
+                    {mixEval.clashes.length > 0 ? ` · ${mixEval.clashes.length}c` : ""}
+                  </span>
+                ) : (
+                  <span className="fui-mono-label" style={{ opacity: 0.72 }}>
+                    Click + Add to Mix or Shift+Click graph nodes across all 9 layers
+                  </span>
+                )}
+                {mixIdList.length > 0 && !customMix.styleId && (
+                  <span className="badge" title="Auto-matched compatible base style when opening in Labs">
+                    auto-style: {effectiveStyleId}
+                  </span>
+                )}
+                {mixIdList.length > 0 && (
+                  <span className="badge badge-cyan" title="Auto-routed Labs archetype template">
+                    tpl: {inferredTemplate}
+                  </span>
+                )}
+              </div>
+
+              {mixIdList.length > 0 && (
+                <div className="kg-mix-chips" data-testid="mix-dock-chips">
+                  {mixIdList.map((id) => {
+                    const node = nodeById.get(id);
+                    if (!node) return null;
+                    const meta = LAYER_META[node.kind];
+                    return (
+                      <span
+                        key={id}
+                        className="kg-mix-chip"
+                        style={{
+                          borderColor: `${meta.color}66`,
+                          background: meta.bgTint,
+                        }}
+                      >
+                        <span
+                          className="kg-layer-dot"
+                          style={{ background: meta.color }}
+                        />
+                        <span className="kg-mix-chip-kind">{meta.shortLabel}:</span>
+                        <button
+                          type="button"
+                          className="kg-mix-chip-label"
+                          onClick={() => focusAndCenterNode(id)}
+                        >
+                          {id}
+                        </button>
+                        <button
+                          type="button"
+                          className="kg-mix-chip-remove"
+                          onClick={() => handleToggleMixNode(id)}
+                          aria-label={`Remove ${id} from mix`}
+                        >
+                          <X size={10} />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
               )}
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-              {/* Relation filter pills */}
-              <div className="rel-filter-group" role="group" aria-label="Filter by compatibility">
-                {(
-                  [
-                    { id: "all", label: "All" },
-                    { id: "matches", label: "Matches Only" },
-                    { id: "pairs", label: "Pairs" },
-                    { id: "clashes", label: "Clashes" },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="pill-btn"
-                    style={{ padding: "3px 8px", fontSize: 10 }}
-                    data-active={relationFilter === item.id}
-                    disabled={!selectedId && item.id !== "all"}
-                    onClick={() => setRelationFilter(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-
-              {selectedNode && (
-                <>
-                  <button
-                    type="button"
-                    className="btn-fui btn-fui-primary"
-                    onClick={() => onOpenNodeInLab(selectedNode.id)}
-                  >
-                    <FlaskConical size={12} />
-                    <span>Open in Lab →</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-fui"
-                    onClick={() => onJumpToNode(selectedNode.id)}
-                    title={`Open ${selectedNode.kind === "style" ? "Style Spec" : "Live Demo"}`}
-                  >
-                    <ArrowUpRight size={12} />
-                    <span>{selectedNode.kind === "style" ? "Spec" : "Demo"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-fui"
-                    onClick={copySelectedPairBundle}
-                    title="Copy shadcn CLI command for selected node + all paired nodes"
-                  >
-                    <Terminal size={12} />
-                    <span>Paired CLI</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-fui"
-                    onClick={() => {
-                      setSelectedId(null);
-                      setRelationFilter("all");
-                    }}
-                    title="Clear selection"
-                  >
-                    <RotateCcw size={11} />
-                  </button>
-                </>
-              )}
+            <div className="kg-mix-dock-actions">
+              <button
+                type="button"
+                className="btn-fui btn-fui-primary"
+                data-testid="open-mix-in-labs"
+                disabled={mixIdList.length === 0}
+                onClick={() => onOpenMixInLab(customMix)}
+              >
+                <FlaskConical size={12} />
+                <span>Open Mix in Labs →</span>
+              </button>
+              <button
+                type="button"
+                className="btn-fui"
+                disabled={mixIdList.length === 0}
+                onClick={() =>
+                  onCopy(mixCliCmd, `Copied CLI for ${mixIdList.length}-item custom mix`)
+                }
+              >
+                <Terminal size={12} />
+                <span>Copy CLI</span>
+              </button>
+              <button
+                type="button"
+                className="btn-fui"
+                disabled={mixIdList.length === 0}
+                onClick={() => setCustomMix(EMPTY_CUSTOM_MIX)}
+                title="Clear custom mix"
+              >
+                <Trash2 size={12} />
+                <span>Clear Mix</span>
+              </button>
             </div>
           </div>
-
-          {/* Viewport-Locked Side-by-Side Independent Scroll Panels */}
-          <div className="rel-columns">
-            {/* LEFT PANEL: STYLES */}
-            <div className="fui-card rel-pane">
-              <div className="rel-pane-header">
-                <div className="rel-pane-title-row">
-                  <span className="fui-mono-label" style={{ color: "var(--fui-ink)" }}>
-                    Styles ({visibleStyles.length}/{styleNodes.length})
-                  </span>
-                  <div className="rel-pane-search-wrap">
-                    <Search size={11} className="rel-pane-search-icon" />
-                    <input
-                      type="text"
-                      className="rel-pane-search"
-                      value={styleSearch}
-                      onChange={(e) => setStyleSearch(e.target.value)}
-                      placeholder="Filter styles..."
-                      aria-label="Filter styles column"
-                    />
-                    {styleSearch && (
-                      <button
-                        type="button"
-                        className="rel-pane-search-clear"
-                        onClick={() => setStyleSearch("")}
-                        aria-label="Clear style filter"
-                      >
-                        <X size={10} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rel-chip-strip">
-                  <button
-                    type="button"
-                    className="pill-btn rel-mini-pill"
-                    data-active={styleCluster === "all"}
-                    onClick={() => setStyleCluster("all")}
-                  >
-                    all
-                  </button>
-                  {clusterList.map((cl) => (
-                    <button
-                      key={cl.id}
-                      type="button"
-                      className="pill-btn rel-mini-pill"
-                      data-active={styleCluster === cl.id}
-                      onClick={() => setStyleCluster(cl.id)}
-                      title={`${cl.id}: ${cl.label}`}
-                    >
-                      {cl.id.slice(0, 2)} · {cl.label.split(" ")[0]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rel-pane-scroll" data-testid="relations-styles-scroll">
-                {visibleStyles.length === 0 ? (
-                  <div className="rel-empty-inline">
-                    No styles match current filter.
-                  </div>
-                ) : (
-                  <div className="rel-dense-list">
-                    {visibleStyles.map((style) => {
-                      const status = getRelationStatus(selectedId, style.id);
-                      const dimmed = Boolean(selectedId) && status === "neutral";
-                      const theme = resolveStyleTheme(style.id);
-                      return (
-                        <button
-                          key={style.id}
-                          type="button"
-                          className="rel-dense-row"
-                          data-status={status}
-                          data-dimmed={dimmed}
-                          onClick={() =>
-                            setSelectedId((prev) => (prev === style.id ? null : style.id))
-                          }
-                        >
-                          <div className="rel-dense-left">
-                            <span
-                              className="rel-swatch-dots"
-                              aria-hidden="true"
-                              title={`${theme.canvas} / ${theme.accent}`}
-                            >
-                              <span style={{ background: theme.canvas }} />
-                              <span style={{ background: theme.accent }} />
-                            </span>
-                            <span className="rel-dense-name">
-                              {formatNodeLabel(style.id)}
-                            </span>
-                            <span className="rel-dense-meta">
-                              {style.cluster.slice(0, 2)}
-                            </span>
-                          </div>
-
-                          <div className="rel-dense-right">
-                            <span
-                              className={`tier-dot tier-dot-${style.tier}`}
-                              title={`Tier: ${style.tier}`}
-                            />
-                            {status === "selected" && (
-                              <span className="badge badge-cyan rel-status-tag">SEL</span>
-                            )}
-                            {status === "pairs" && (
-                              <span className="badge badge-emerald rel-status-tag">PAIR</span>
-                            )}
-                            {status === "clashes" && (
-                              <span className="badge badge-crimson rel-status-tag">CLASH</span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* RIGHT PANEL: ANIMATIONS */}
-            <div className="fui-card rel-pane">
-              <div className="rel-pane-header">
-                <div className="rel-pane-title-row">
-                  <span className="fui-mono-label" style={{ color: "var(--fui-ink)" }}>
-                    Animations ({visibleAnimations.length}/{animationNodes.length})
-                  </span>
-                  <div className="rel-pane-search-wrap">
-                    <Search size={11} className="rel-pane-search-icon" />
-                    <input
-                      type="text"
-                      className="rel-pane-search"
-                      value={animSearch}
-                      onChange={(e) => setAnimSearch(e.target.value)}
-                      placeholder="Filter animations..."
-                      aria-label="Filter animations column"
-                    />
-                    {animSearch && (
-                      <button
-                        type="button"
-                        className="rel-pane-search-clear"
-                        onClick={() => setAnimSearch("")}
-                        aria-label="Clear animation filter"
-                      >
-                        <X size={10} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="rel-chip-strip">
-                  <button
-                    type="button"
-                    className="pill-btn rel-mini-pill"
-                    data-active={animMechanic === "all"}
-                    onClick={() => setAnimMechanic("all")}
-                  >
-                    all
-                  </button>
-                  {vaultRelations.mechanics.map((mech) => (
-                    <button
-                      key={mech}
-                      type="button"
-                      className="pill-btn rel-mini-pill"
-                      data-active={animMechanic === mech}
-                      onClick={() => setAnimMechanic(mech)}
-                    >
-                      {mech}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rel-pane-scroll" data-testid="relations-anims-scroll">
-                {visibleAnimations.length === 0 ? (
-                  <div className="rel-empty-inline">
-                    No animations match current filter.
-                  </div>
-                ) : (
-                  <div className="rel-anim-dense-grid">
-                    {visibleAnimations.map((anim) => {
-                      const status = getRelationStatus(selectedId, anim.id);
-                      const dimmed = Boolean(selectedId) && status === "neutral";
-                      return (
-                        <button
-                          key={anim.id}
-                          type="button"
-                          className="rel-dense-row"
-                          data-status={status}
-                          data-dimmed={dimmed}
-                          onClick={() =>
-                            setSelectedId((prev) => (prev === anim.id ? null : anim.id))
-                          }
-                        >
-                          <div className="rel-dense-left">
-                            <span className="rel-dense-name">
-                              {formatNodeLabel(anim.id)}
-                            </span>
-                            <span className="rel-dense-meta">{anim.mechanic}</span>
-                          </div>
-
-                          <div className="rel-dense-right">
-                            <span
-                              className={`tier-dot tier-dot-${anim.tier}`}
-                              title={`Tier: ${anim.tier}`}
-                            />
-                            {status === "selected" && (
-                              <span className="badge badge-cyan rel-status-tag">SEL</span>
-                            )}
-                            {status === "pairs" && (
-                              <span className="badge badge-emerald rel-status-tag">PAIR</span>
-                            )}
-                            {status === "clashes" && (
-                              <span className="badge badge-crimson rel-status-tag">CLASH</span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </>
+        </div>
       ) : (
         /* PROVEN HYBRIDS SUB-VIEW */
         <div className="rel-hybrids-pane">
@@ -602,7 +791,7 @@ export function RelationsExplorer({
                           type="button"
                           className="rel-chip rel-chip-pair"
                           onClick={() => {
-                            setSelectedId(hybrid.baseStyle);
+                            focusAndCenterNode(hybrid.baseStyle);
                             setSubView("graph");
                           }}
                         >
@@ -668,7 +857,7 @@ export function RelationsExplorer({
                               className="pill-btn"
                               style={{ padding: "2px 6px", fontSize: 10 }}
                               onClick={() => {
-                                setSelectedId(acc);
+                                focusAndCenterNode(acc);
                                 setSubView("graph");
                               }}
                               title={kind ? `Inspect ${kind}: ${acc}` : acc}
@@ -714,6 +903,88 @@ export function RelationsExplorer({
                   </article>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Spec / Source Drawer for Knowledge Graph Inspector */}
+      {specDrawerNode && specDrawerPayload && (
+        <div
+          className="drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${specDrawerNode.id} specification`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSpecDrawerNode(null);
+          }}
+        >
+          <div className="drawer-panel">
+            <div className="drawer-header">
+              <div>
+                <div className="fui-mono-label" style={{ color: "var(--fui-signal-active)" }}>
+                  {specDrawerNode.kind} // {specDrawerPayload.label}
+                </div>
+                <h2 style={{ margin: "2px 0 0", fontSize: 16, fontWeight: 600 }}>
+                  {"name" in specDrawerNode && specDrawerNode.name
+                    ? specDrawerNode.name
+                    : formatNodeLabel(specDrawerNode.id)}
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="btn-fui"
+                onClick={() => setSpecDrawerNode(null)}
+                aria-label="Close spec drawer"
+              >
+                <X size={13} />
+                <span>Close</span>
+              </button>
+            </div>
+            <div className="drawer-body">
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn-fui btn-fui-primary"
+                  onClick={() => handleToggleMixNode(specDrawerNode.id)}
+                >
+                  {mixIdSet.has(specDrawerNode.id) ? <Check size={12} /> : <Plus size={12} />}
+                  <span>{mixIdSet.has(specDrawerNode.id) ? "In Mix" : "Add to Mix"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-fui"
+                  onClick={() =>
+                    onCopy(
+                      getShadcnAddCommand(specDrawerNode.registryItem),
+                      `Copied CLI for ${specDrawerNode.id}`
+                    )
+                  }
+                >
+                  <Terminal size={12} />
+                  <span>Copy shadcn Add</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-fui"
+                  onClick={() => {
+                    const id = specDrawerNode.id;
+                    setSpecDrawerNode(null);
+                    onJumpToNode(id);
+                  }}
+                >
+                  <ArrowUpRight size={12} />
+                  <span>Open in Gallery</span>
+                </button>
+              </div>
+
+              {specDrawerPayload.mode === "markdown" ? (
+                <MarkdownSpec markdown={specDrawerPayload.content} stripFirstH1 />
+              ) : (
+                <pre className="code-block">
+                  <code>{specDrawerPayload.content || "// Source unavailable"}</code>
+                </pre>
+              )}
             </div>
           </div>
         </div>

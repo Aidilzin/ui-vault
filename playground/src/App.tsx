@@ -26,9 +26,12 @@ import {
   type HybridRecipe,
 } from "./lib/vault-data";
 import {
+  inferLabTemplateFromMix,
   readUrlState,
+  resolveBestStyleForMix,
   resolveHybridToLabMix,
   syncUrlState,
+  type CustomLabMix,
   type LabState,
 } from "./lib/lab-helpers";
 
@@ -298,6 +301,34 @@ export function App() {
     setActiveTab("labs");
   }, []);
 
+  const handleOpenMixInLab = useCallback((mix: CustomLabMix) => {
+    setLabState((prev) => {
+      const styleId = resolveBestStyleForMix(mix, prev.styleId);
+      const texNode = mix.textureId ? nodeById.get(mix.textureId) : undefined;
+      const textureOpacity =
+        texNode && texNode.kind === "texture"
+          ? texNode.defaultOpacity
+          : prev.textureOpacity;
+
+      return {
+        ...prev,
+        styleId,
+        layoutId: mix.layoutId,
+        animationIds: mix.animationIds,
+        textureId: mix.textureId,
+        textureOpacity,
+        typographyId: mix.typographyId,
+        telemetryIds: mix.telemetryIds,
+        patternIds: mix.patternIds,
+        motifIds: mix.motifIds,
+        audioId: mix.audioId,
+        audioMuted: mix.audioId ? false : prev.audioMuted,
+        template: inferLabTemplateFromMix(mix),
+      };
+    });
+    setActiveTab("labs");
+  }, []);
+
   const isViewportLocked = activeTab === "relations" || activeTab === "labs";
 
   return (
@@ -363,11 +394,13 @@ export function App() {
         {activeTab === "relations" && (
           <RelationsExplorer
             searchQuery={searchQuery}
+            activeLabStyleId={labState.styleId}
             onClearGlobalSearch={() => setSearchQuery("")}
             onCopy={handleCopy}
             onJumpToNode={handleJumpToNode}
             onOpenNodeInLab={handleOpenNodeInLab}
             onOpenHybridInLab={handleOpenHybridInLab}
+            onOpenMixInLab={handleOpenMixInLab}
           />
         )}
 

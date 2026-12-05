@@ -28,6 +28,119 @@ export type LabTemplateId = "landing" | "workbench" | "editorial" | "studio";
 
 export type LabViewportMode = "desktop" | "tablet" | "mobile";
 
+export interface CustomLabMix {
+  styleId: string | null;
+  layoutId: string | null;
+  textureId: string | null;
+  typographyId: string | null;
+  audioId: string | null;
+  animationIds: string[];
+  telemetryIds: string[];
+  patternIds: string[];
+  motifIds: string[];
+}
+
+export const EMPTY_CUSTOM_MIX: CustomLabMix = {
+  styleId: null,
+  layoutId: null,
+  textureId: null,
+  typographyId: null,
+  audioId: null,
+  animationIds: [],
+  telemetryIds: [],
+  patternIds: [],
+  motifIds: [],
+};
+
+/**
+ * Smart Labs archetype auto-routing for custom 9-layer mixes:
+ * 1. studio: any page-flow animation, fullscreen-editorial-menu, studio-showcase-curtain, horizontal-exhibition-rail
+ * 2. workbench: any ai-agentic animation, file-tree-explorer, resizable-split-pane, split-ai-ide, triage-workbench
+ * 3. editorial: chapter-theme-morph, scrollspy-rail, swiss-editorial-grid, editorial-index-preview
+ * 4. landing: default
+ */
+export function inferLabTemplateFromMix(mix: CustomLabMix): LabTemplateId {
+  const hasPageFlow = mix.animationIds.some(
+    (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "page-flow"
+  );
+  if (
+    hasPageFlow ||
+    mix.patternIds.includes("fullscreen-editorial-menu") ||
+    mix.layoutId === "studio-showcase-curtain" ||
+    mix.layoutId === "horizontal-exhibition-rail"
+  ) {
+    return "studio";
+  }
+
+  const hasAgentic = mix.animationIds.some(
+    (id) => (nodeById.get(id) as AnimationNode | undefined)?.mechanic === "ai-agentic"
+  );
+  if (
+    hasAgentic ||
+    mix.patternIds.includes("file-tree-explorer") ||
+    mix.patternIds.includes("resizable-split-pane") ||
+    mix.layoutId === "split-ai-ide" ||
+    mix.layoutId === "triage-workbench"
+  ) {
+    return "workbench";
+  }
+
+  if (
+    mix.patternIds.includes("chapter-theme-morph") ||
+    mix.patternIds.includes("scrollspy-rail") ||
+    mix.layoutId === "swiss-editorial-grid" ||
+    mix.layoutId === "editorial-index-preview"
+  ) {
+    return "editorial";
+  }
+
+  return "landing";
+}
+
+/**
+ * Resolves the highest-pairing compatible style when a user launches a custom mix
+ * without explicitly picking a base style.
+ */
+export function resolveBestStyleForMix(
+  mix: CustomLabMix,
+  fallbackStyleId: string
+): string {
+  if (mix.styleId && nodeById.get(mix.styleId)?.kind === "style") {
+    return mix.styleId;
+  }
+
+  const otherIds = [
+    ...(mix.layoutId ? [mix.layoutId] : []),
+    ...(mix.textureId ? [mix.textureId] : []),
+    ...(mix.typographyId ? [mix.typographyId] : []),
+    ...(mix.audioId ? [mix.audioId] : []),
+    ...mix.animationIds,
+    ...mix.telemetryIds,
+    ...mix.patternIds,
+    ...mix.motifIds,
+  ];
+
+  if (otherIds.length === 0) return fallbackStyleId;
+
+  let bestId = fallbackStyleId;
+  let bestScore = 0;
+
+  for (const style of styleNodes) {
+    let score = 0;
+    for (const id of otherIds) {
+      const rel = getRelationStatus(style.id, id);
+      if (rel === "pairs") score += 2;
+      else if (rel === "clashes") score -= 3;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = style.id;
+    }
+  }
+
+  return bestId;
+}
+
 export interface LabState {
   styleId: string;
   layoutId: string | null;
