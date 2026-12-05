@@ -14,8 +14,10 @@ A curated, zero-bloat registry of **253 design primitives** across 9 composable 
 **[Open Live Playground ↗](https://aidilzin.github.io/ui-vault/)** · **[Launch Mix & Match Labs ↗](https://aidilzin.github.io/ui-vault/?tab=labs)** · **[Browse Full Catalog (253)](docs/catalog/styles.md)** · **[Agent Skill Spec](SKILL.md)**
 
 <a href="https://aidilzin.github.io/ui-vault/?tab=labs">
-  <img src="docs/assets/playground-labs.png" alt="UI Vault Mix & Match Labs — 9-Layer Live Dummy Website Studio" width="100%" />
+  <img src="docs/assets/playground-labs.png" alt="UI Vault Mix & Match Labs — 9-Layer Live Website Studio (AI Workbench Archetype)" width="100%" />
 </a>
+
+*Mix &amp; Match Labs renders live, container-responsive websites across 4 art-directed archetypes (**SaaS Landing**, **AI Workbench**, **Editorial**, and **Studio**) with native motif integration and real-time compatibility telemetry.*
 
 ---
 
@@ -110,9 +112,21 @@ View all 23 hybrid recipes & copyable one-line `shadcn` install commands → [do
       <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=foundations">Foundations ↗</a></strong> — Textures, fluid typography, container-query layouts, telemetry charts, motifs, and Web Audio recipes.</sub>
     </td>
     <td width="50%">
-      <a href="https://aidilzin.github.io/ui-vault/?tab=relations"><img src="docs/assets/playground-relations.png" alt="UI Vault Relations & Hybrids Explorer" width="100%" /></a>
+      <a href="https://aidilzin.github.io/ui-vault/?tab=relations"><img src="docs/assets/playground-relations.png" alt="UI Vault Astral 9-Layer Knowledge Graph and Mix Blueprint Composer" width="100%" /></a>
       <br />
-      <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=relations">Relations &amp; Hybrids ↗</a></strong> — Compatibility graph highlighting verified pairings and aesthetic clashes.</sub>
+      <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=relations">Astral Knowledge Graph &amp; Mix Composer ↗</a></strong> — Interactive 9-layer constellation with curved signal pulses, guided Blueprint Dock, Auto-Complete Mix, and 1-click launch into Labs.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="https://aidilzin.github.io/ui-vault/?tab=labs&tpl=studio"><img src="docs/assets/playground-labs-studio.png" alt="UI Vault Mix & Match Labs — Studio Archetype" width="100%" /></a>
+      <br />
+      <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=labs&tpl=studio">Labs Studio Archetype ↗</a></strong> — Media-first creative studio showcase with native HUD corner brackets, scroll-scrubbed reels, and multi-route transitions.</sub>
+    </td>
+    <td width="50%">
+      <a href="https://aidilzin.github.io/ui-vault/?tab=patterns"><img src="docs/assets/playground-patterns.png" alt="UI Vault Functional UX Patterns Gallery" width="100%" /></a>
+      <br />
+      <sub><strong><a href="https://aidilzin.github.io/ui-vault/?tab=patterns">Functional UX Patterns ↗</a></strong> — 15 keyboard-first workflow primitives (Command Palette, Faceted Filter Bar, Fullscreen Editorial Menu, Chapter Theme Morph).</sub>
     </td>
   </tr>
 </table>

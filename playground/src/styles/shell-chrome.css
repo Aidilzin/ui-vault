@@ -1036,3 +1036,72 @@ a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+
+/* ==========================================================================
+   Lazy Tab Suspense Loading Skeleton
+   ========================================================================== */
+.tab-suspense-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0;
+  width: 100%;
+}
+
+.tab-skel-bar {
+  height: 36px;
+  border-radius: 4px;
+  border: 1px solid var(--fui-border);
+  background: linear-gradient(
+    90deg,
+    var(--fui-surface) 25%,
+    var(--fui-elevated) 50%,
+    var(--fui-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: tabSkelPulse 1.4s ease-in-out infinite;
+}
+
+.tab-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .tab-skel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tab-skel-card {
+  height: 210px;
+  border-radius: 4px;
+  border: 1px solid var(--fui-border);
+  background: linear-gradient(
+    90deg,
+    var(--fui-surface) 25%,
+    var(--fui-elevated) 50%,
+    var(--fui-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: tabSkelPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tabSkelPulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-skel-bar,
+  .tab-skel-card {
+    animation: none;
+    background: var(--fui-surface);
+  }
+}

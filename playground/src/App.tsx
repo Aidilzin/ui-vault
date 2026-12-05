@@ -1,17 +1,45 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { TopCommandBar, type ActiveTab } from "./components/TopCommandBar";
-import { AnimationsLab } from "./components/AnimationsLab";
-import { StylesGallery } from "./components/StylesGallery";
-import { PatternsGallery } from "./components/PatternsGallery";
-import {
-  FoundationsView,
-  type FoundationsSubView,
-} from "./components/foundations";
-import { RelationsExplorer } from "./components/RelationsExplorer";
-import { MixLabsStudio } from "./components/MixLabsStudio";
-import { ReferencesView } from "./components/ReferencesView";
 import { CodeDrawer } from "./components/CodeDrawer";
+import type { FoundationsSubView } from "./components/foundations/FoundationsView";
+
+const AnimationsLab = lazy(() =>
+  import("./components/AnimationsLab").then((m) => ({ default: m.AnimationsLab }))
+);
+const StylesGallery = lazy(() =>
+  import("./components/StylesGallery").then((m) => ({ default: m.StylesGallery }))
+);
+const PatternsGallery = lazy(() =>
+  import("./components/PatternsGallery").then((m) => ({ default: m.PatternsGallery }))
+);
+const FoundationsView = lazy(() =>
+  import("./components/foundations/FoundationsView").then((m) => ({
+    default: m.FoundationsView,
+  }))
+);
+const RelationsExplorer = lazy(() =>
+  import("./components/RelationsExplorer").then((m) => ({ default: m.RelationsExplorer }))
+);
+const MixLabsStudio = lazy(() =>
+  import("./components/MixLabsStudio").then((m) => ({ default: m.MixLabsStudio }))
+);
+const ReferencesView = lazy(() =>
+  import("./components/ReferencesView").then((m) => ({ default: m.ReferencesView }))
+);
+
+function TabLoadingSkeleton() {
+  return (
+    <div className="tab-suspense-skeleton" role="status" aria-label="Loading view">
+      <div className="tab-skel-bar" />
+      <div className="tab-skel-grid">
+        <div className="tab-skel-card" />
+        <div className="tab-skel-card" />
+        <div className="tab-skel-card" />
+      </div>
+    </div>
+  );
+}
 import {
   getSystemReducedMotion,
   initReducedMotionSimulator,
@@ -347,77 +375,79 @@ export function App() {
       />
 
       <main className="vault-main" data-locked={isViewportLocked}>
-        {activeTab === "animations" && (
-          <AnimationsLab
-            searchQuery={searchQuery}
-            motionEpoch={motionEpoch}
-            reducedMotion={reducedMotion}
-            focusedAnimationId={focusedAnimationId}
-            onClearFocus={() => setFocusedAnimationId(null)}
-            onCopy={handleCopy}
-            onInspectCode={setCodeDrawerAnim}
-            onJumpToNode={handleJumpToNode}
-          />
-        )}
+        <Suspense fallback={<TabLoadingSkeleton />}>
+          {activeTab === "animations" && (
+            <AnimationsLab
+              searchQuery={searchQuery}
+              motionEpoch={motionEpoch}
+              reducedMotion={reducedMotion}
+              focusedAnimationId={focusedAnimationId}
+              onClearFocus={() => setFocusedAnimationId(null)}
+              onCopy={handleCopy}
+              onInspectCode={setCodeDrawerAnim}
+              onJumpToNode={handleJumpToNode}
+            />
+          )}
 
-        {activeTab === "styles" && (
-          <StylesGallery
-            searchQuery={searchQuery}
-            activeStyleId={activeStyleId}
-            onSelectStyle={setActiveStyleId}
-            onCopy={handleCopy}
-            onJumpToNode={handleJumpToNode}
-          />
-        )}
+          {activeTab === "styles" && (
+            <StylesGallery
+              searchQuery={searchQuery}
+              activeStyleId={activeStyleId}
+              onSelectStyle={setActiveStyleId}
+              onCopy={handleCopy}
+              onJumpToNode={handleJumpToNode}
+            />
+          )}
 
-        {activeTab === "patterns" && (
-          <PatternsGallery
-            searchQuery={searchQuery}
-            onCopy={handleCopy}
-            onJumpToNode={handleJumpToNode}
-            onOpenNodeInLab={handleOpenNodeInLab}
-          />
-        )}
+          {activeTab === "patterns" && (
+            <PatternsGallery
+              searchQuery={searchQuery}
+              onCopy={handleCopy}
+              onJumpToNode={handleJumpToNode}
+              onOpenNodeInLab={handleOpenNodeInLab}
+            />
+          )}
 
-        {activeTab === "foundations" && (
-          <FoundationsView
-            subView={foundationsSubView}
-            onSubViewChange={setFoundationsSubView}
-            searchQuery={searchQuery}
-            reducedMotion={reducedMotion}
-            onCopy={handleCopy}
-            onJumpToNode={handleJumpToNode}
-            onOpenNodeInLab={handleOpenNodeInLab}
-          />
-        )}
+          {activeTab === "foundations" && (
+            <FoundationsView
+              subView={foundationsSubView}
+              onSubViewChange={setFoundationsSubView}
+              searchQuery={searchQuery}
+              reducedMotion={reducedMotion}
+              onCopy={handleCopy}
+              onJumpToNode={handleJumpToNode}
+              onOpenNodeInLab={handleOpenNodeInLab}
+            />
+          )}
 
-        {activeTab === "relations" && (
-          <RelationsExplorer
-            searchQuery={searchQuery}
-            activeLabStyleId={labState.styleId}
-            reducedMotion={reducedMotion}
-            onClearGlobalSearch={() => setSearchQuery("")}
-            onCopy={handleCopy}
-            onJumpToNode={handleJumpToNode}
-            onOpenNodeInLab={handleOpenNodeInLab}
-            onOpenHybridInLab={handleOpenHybridInLab}
-            onOpenMixInLab={handleOpenMixInLab}
-          />
-        )}
+          {activeTab === "relations" && (
+            <RelationsExplorer
+              searchQuery={searchQuery}
+              activeLabStyleId={labState.styleId}
+              reducedMotion={reducedMotion}
+              onClearGlobalSearch={() => setSearchQuery("")}
+              onCopy={handleCopy}
+              onJumpToNode={handleJumpToNode}
+              onOpenNodeInLab={handleOpenNodeInLab}
+              onOpenHybridInLab={handleOpenHybridInLab}
+              onOpenMixInLab={handleOpenMixInLab}
+            />
+          )}
 
-        {activeTab === "labs" && (
-          <MixLabsStudio
-            labState={labState}
-            onUpdateLabState={setLabState}
-            motionEpoch={motionEpoch}
-            reducedMotion={reducedMotion}
-            onCopy={handleCopy}
-          />
-        )}
+          {activeTab === "labs" && (
+            <MixLabsStudio
+              labState={labState}
+              onUpdateLabState={setLabState}
+              motionEpoch={motionEpoch}
+              reducedMotion={reducedMotion}
+              onCopy={handleCopy}
+            />
+          )}
 
-        {activeTab === "references" && (
-          <ReferencesView searchQuery={searchQuery} onCopy={handleCopy} />
-        )}
+          {activeTab === "references" && (
+            <ReferencesView searchQuery={searchQuery} onCopy={handleCopy} />
+          )}
+        </Suspense>
       </main>
 
       <CodeDrawer
